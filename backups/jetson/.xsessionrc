@@ -1,0 +1,2 @@
+# Sourced by /etc/X11/Xsession for every X session (xrdp included).
+# Keep this minimal: the session itself is chosen by ~/.xsession.

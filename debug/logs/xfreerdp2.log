@@ -1,0 +1,21 @@
+[15:34:45:023] [21400:21400] [ERROR][com.freerdp.utils] - Caught signal 'Terminated' [15]
+[15:34:45:024] [21400:21400] [ERROR][com.freerdp.utils] - 0: /lib/aarch64-linux-gnu/libwinpr2.so.2(winpr_backtrace+0x4c) [0xffffa3c9a58c]
+
+[15:34:45:024] [21400:21400] [ERROR][com.freerdp.utils] - 1: /lib/aarch64-linux-gnu/libwinpr2.so.2(winpr_log_backtrace_ex+0x38) [0xffffa3c9a718]
+
+[15:34:45:024] [21400:21400] [ERROR][com.freerdp.utils] - 2: /lib/aarch64-linux-gnu/libfreerdp2.so.2(+0x2b5b8) [0xffffa3e755b8]
+
+[15:34:45:024] [21400:21400] [ERROR][com.freerdp.utils] - 3: linux-vdso.so.1(__kernel_rt_sigreturn+0) [0xffffa43357c0]
+
+[15:34:45:024] [21400:21400] [ERROR][com.freerdp.utils] - 4: /lib/aarch64-linux-gnu/libc.so.6(__poll+0xec) [0xffffa3b9df0c]
+
+[15:34:45:024] [21400:21400] [ERROR][com.freerdp.utils] - 5: /lib/aarch64-linux-gnu/libwinpr2.so.2(+0x37e0c) [0xffffa3c80e0c]
+
+[15:34:45:024] [21400:21400] [ERROR][com.freerdp.utils] - 6: /lib/aarch64-linux-gnu/libwinpr2.so.2(WaitForSingleObjectEx+0x398) [0xffffa3c83130]
+
+[15:34:45:024] [21400:21400] [ERROR][com.freerdp.utils] - 7: xfreerdp(+0x7028) [0xaaaaaf557028]
+
+[15:34:45:024] [21400:21400] [ERROR][com.freerdp.utils] - 8: /lib/aarch64-linux-gnu/libc.so.6(__libc_start_main+0xe8) [0xffffa3af6e10]
+
+[15:34:45:024] [21400:21400] [ERROR][com.freerdp.utils] - 9: xfreerdp(+0x70e4) [0xaaaaaf5570e4]
+

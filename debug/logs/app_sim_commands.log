@@ -1,0 +1,27 @@
+[15:45:52] $ -u /home/jetson/Rosmaster-App/rosmaster/rosmaster_test.py 1 20
+[15:45:52] cmd:1
+[15:45:52] speed:20
+[15:45:52] cmd_delay=0.002s
+[15:45:52] Rosmaster Serial Opened! Baudrate=115200
+[15:45:52] uartServo_torque: [255, 252, 4, 34, 1, 39]
+[15:45:52] ----------------create receive threading--------------
+[15:45:52] car_run: ['0xff', '0xfc', '0x7', '0x11', '0x1', '0x1', '0x14', '0x0', '0x2e']
+[15:45:53] $ -u /home/jetson/Rosmaster-App/rosmaster/rosmaster_test.py 7 20
+[15:45:53] cmd:7
+[15:45:53] speed:20
+[15:45:53] cmd_delay=0.002s
+[15:45:53] Rosmaster Serial Opened! Baudrate=115200
+[15:45:53] uartServo_torque: [255, 252, 4, 34, 1, 39]
+[15:45:53] ----------------create receive threading--------------
+[15:45:53] car_run: ['0xff', '0xfc', '0x7', '0x11', '0x1', '0x7', '0x14', '0x0', '0x34']
+[15:45:53] stop running
+[15:45:53] <子进程退出码 255>
+[15:45:56] $ -u /home/jetson/Rosmaster-App/rosmaster/rosmaster_test.py 7 20
+[15:45:56] cmd:7
+[15:45:56] speed:20
+[15:45:56] cmd_delay=0.002s
+[15:45:56] Rosmaster Serial Opened! Baudrate=115200
+[15:45:56] uartServo_torque: [255, 252, 4, 34, 1, 39]
+[15:45:56] ----------------create receive threading--------------
+[15:45:56] car_run: ['0xff', '0xfc', '0x7', '0x11', '0x1', '0x7', '0x14', '0x0', '0x34']
+[15:45:56] stop running
