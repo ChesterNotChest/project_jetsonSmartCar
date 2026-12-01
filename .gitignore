@@ -1,3 +1,16 @@
 *.docx
 *.pdf
 *PASSCODE
+
+/debug/
+/backup/
+/backups/
+.obsidian/
+.obisidian/
+__pycache__/
+*.py[cod]
+.serial-share-local/
+/connection.json
+/server.json
+/server.key
+/server.crt
