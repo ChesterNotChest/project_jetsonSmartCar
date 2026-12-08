@@ -1,0 +1,160 @@
+{
+  "product": "course_encoder",
+  "kind": "encoder",
+  "build_dir": "/home/chest/ohos-task4-course/out/slhsp104/course_encoder",
+  "toolchain": "arm-none-eabi-gcc (GNU Arm Embedded Toolchain 10.3-2021.10) 10.3.1 20210824 (release)",
+  "image": {
+    "bytes": 154988,
+    "sha256": "23f2a6887b6e5026ea1315c42c751e238f6cce235ba8660ea74a7aabcfb3eaee",
+    "initial_stack": "0x20018000",
+    "reset_vector": "0x0800d295",
+    "vector_table_words": 97
+  },
+  "symbols": {
+    "main": {
+      "address": 134272988,
+      "type": "T"
+    },
+    "LOS_KernelInit": {
+      "address": 134240792,
+      "type": "T"
+    },
+    "LOS_Start": {
+      "address": 134240776,
+      "type": "T"
+    },
+    "OHOS_SystemInit": {
+      "address": 134223040,
+      "type": "T"
+    },
+    "EncoderEntry": {
+      "address": 134230268,
+      "type": "t"
+    },
+    "EncoderTask": {
+      "address": 134229892,
+      "type": "t"
+    },
+    "encoder_init": {
+      "address": 134228644,
+      "type": "T"
+    },
+    "encoder_read_and_clear": {
+      "address": 134228996,
+      "type": "T"
+    },
+    "encoder_log_config": {
+      "address": 134229108,
+      "type": "T"
+    },
+    "EXINT0_IRQHandler": {
+      "address": 134228432,
+      "type": "T"
+    },
+    "EXINT2_IRQHandler": {
+      "address": 134228364,
+      "type": "T"
+    },
+    "EXINT9_5_IRQHandler": {
+      "address": 134228572,
+      "type": "T"
+    },
+    "EXINT15_10_IRQHandler": {
+      "address": 134228500,
+      "type": "T"
+    },
+    "motor_init": {
+      "address": 134227464,
+      "type": "T"
+    },
+    "Motor_Stop": {
+      "address": 134226580,
+      "type": "T"
+    }
+  },
+  "missing_symbols": [],
+  "forbidden_symbols_present": [],
+  "exint_vectors": {
+    "EXINT0_IRQHandler": {
+      "irq": 6,
+      "vector_index": 22,
+      "entry": "0x080029d1",
+      "expected": "0x080029d1",
+      "match": true
+    },
+    "EXINT2_IRQHandler": {
+      "irq": 8,
+      "vector_index": 24,
+      "entry": "0x0800298d",
+      "expected": "0x0800298d",
+      "match": true
+    },
+    "EXINT9_5_IRQHandler": {
+      "irq": 23,
+      "vector_index": 39,
+      "entry": "0x08002a5d",
+      "expected": "0x08002a5d",
+      "match": true
+    },
+    "EXINT15_10_IRQHandler": {
+      "irq": 40,
+      "vector_index": 56,
+      "entry": "0x08002a15",
+      "expected": "0x08002a15",
+      "match": true
+    }
+  },
+  "entry_disassembly_has_init": true,
+  "main_calls_system_init": true,
+  "checks": {
+    "bin_exists": true,
+    "bin_nonempty_under_1000k": true,
+    "elf_is_arm": true,
+    "elf_hard_float_abi": true,
+    "initial_stack_in_96k_ram": true,
+    "initial_stack_8byte_aligned": true,
+    "initial_stack_matches_estack": true,
+    "reset_vector_thumb_in_image": true,
+    "reset_vector_matches_symbol": true,
+    "common_and_app_symbols_linked": true,
+    "forbidden_symbols_absent": true,
+    "entry_calls_init": true,
+    "flash_approved_false": true,
+    "hardware_tested_false": true,
+    "four_exint_vectors_match": true,
+    "four_exint_handlers_strong": true
+  },
+  "outputs": {
+    "course_encoder.bin": {
+      "path": "/home/chest/ohos-task4-course/out/slhsp104/course_encoder/bin/course_encoder.bin",
+      "bytes": 154988,
+      "sha256": "23f2a6887b6e5026ea1315c42c751e238f6cce235ba8660ea74a7aabcfb3eaee"
+    },
+    "course_encoder.hex": {
+      "path": "/home/chest/ohos-task4-course/out/slhsp104/course_encoder/bin/course_encoder.hex",
+      "bytes": 436020,
+      "sha256": "d85cfe84c26eb36c3106379129d3ac09ee8e224d5fd1714766722385c00d779f"
+    },
+    "course_encoder": {
+      "path": "/home/chest/ohos-task4-course/out/slhsp104/course_encoder/unstripped/bin/course_encoder",
+      "bytes": 1501184,
+      "sha256": "888a53cb545c33d4e920e8f3a5428da1cea1f1081bc7d31632791b61c905ae1a"
+    },
+    "HIHOPE-HH-SLHSP104.map": {
+      "path": "/home/chest/ohos-task4-course/out/slhsp104/course_encoder/bin/HIHOPE-HH-SLHSP104.map",
+      "bytes": 997920,
+      "sha256": "6989bb30e30a57d0bfc76fb98d083de775fea386fee94600df3c8e574fc7c5ba"
+    }
+  },
+  "size": [
+    "text\t   data\t    bss\t    dec\t    hex\tfilename",
+    " 153544\t   1432\t   7032\t 162008\t  278d8\t/home/chest/ohos-task4-course/out/slhsp104/course_encoder/unstripped/bin/course_encoder"
+  ],
+  "hardware_tested": false,
+  "flash_approved": false,
+  "notes": [
+    "No flash, erase, reset, serial or hardware operation was performed.",
+    "The motor/encoder pin maps are taken from the course schematic and remain hardware-unverified.",
+    "The build's hard-coded HIHOPE-HH-SLHSP104.map may describe the aggregate image link; ELF symbols are authoritative here."
+  ]
+}

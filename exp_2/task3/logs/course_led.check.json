@@ -1,0 +1,231 @@
+{
+  "task": "exp_2/task3 LED rebuild with course vendor/device",
+  "generated_at": "2026-12-08T14:19:50+08:00",
+  "isolation": {
+    "root": "/home/chest/ohos-task3-course",
+    "user_tree": "/home/chest/ohos",
+    "user_tree_modified": false,
+    "excluded_from_copy": [
+      "out",
+      ".repo",
+      "vendor",
+      "device"
+    ],
+    "installed_course_vendor": "/mnt/e/project_jetsonSmartCar/exp_2/task2/附件/vendor",
+    "installed_course_device": "/mnt/e/project_jetsonSmartCar/exp_2/task2/附件/device"
+  },
+  "build": {
+    "product": "HIHOPE-HH-SLHSP104",
+    "board": "slhsp104",
+    "soc": "artery/at32f4xx",
+    "kernel": "liteos_m",
+    "command": "/home/chest/miniconda3/envs/jetson/bin/python build.py --python-dir /home/chest/miniconda3/envs/jetson/bin --product-name HIHOPE-HH-SLHSP104 --ccache --no-prebuilt-sdk",
+    "exit_code": 0,
+    "success": true,
+    "steps": "835/835",
+    "cost": "0:00:13",
+    "ccache": "CCACHE_DISABLE=1",
+    "log": "logs/course_full_build.log",
+    "warnings": [
+      "[OHOS INFO] WARNING at the command-line \"--args\":1:1060: Build argument has no effect.",
+      "[OHOS INFO] [0/0] WARNING: //base/security/huks/interfaces/inner_api/huks_lite:huks_3.0_sdk depend part //third_party/mbedtls:mbedtls_static, need set part deps mbedtls info to /home/chest/ohos-task3-course/build/bundle.json.",
+      "[OHOS INFO] [0/0] WARNING:deps validation part_name: 'build_framework', target: '//base/security/huks/interfaces/inner_api/huks_lite:huks_3.0_sdk', dep: '//base/hiviewdfx/hilog_lite/frameworks/mini:hilog_lite' failed!!!",
+      "[OHOS INFO] [0/0] WARNING:deps validation part_name: 'syscap_codec', target: '//developtools/syscap_codec:syscap_tool_bin', dep: '//build/lite/config/component/cJSON:cjson_static' failed!!!",
+      "[OHOS WARNING] The target_cpu needs to be specified, default target_cpu=arm"
+    ],
+    "compiler_errors": []
+  },
+  "course_support": {
+    "vendor_files": 603,
+    "device_files": 195,
+    "tree_sha256": "204c9b0ca93fca8d08af1dbfdb271449bb4767e00fad9b74305d0238b25eb72c",
+    "identical_to_task2_attachments": true
+  },
+  "firmware": {
+    "path": "firmware/course_led.bin",
+    "bytes": 148780,
+    "sha256": "d767fc05dcc9ab8c4e4c80af68e4e74d4f8d8738a73fbb87a16ac60bcb45e427",
+    "hex": {
+      "path": "firmware/course_led.hex",
+      "sha256": "b2ac27b411f47f2e9850775a1bdbb9dac8b479adb55ae23016159b5c5ebbef71"
+    },
+    "unstripped_elf": {
+      "path": "firmware/course_led.elf",
+      "sha256": "d9d0f941417fa0dbe9f4a0e0defe321a987bc5ee45407c3b25e96545b1c962a1",
+      "size_line": " 147336\t   1432\t   7008\t 155776\t  26080\t/home/chest/ohos-task3-course/out/slhsp104/HIHOPE-HH-SLHSP104/unstripped/bin/HIHOPE-HH-SLHSP104"
+    },
+    "initial_sp": "0x20018000",
+    "reset_vector": "0x0800c4bd",
+    "reset_handler": "0x0800c4bc",
+    "symbols": {
+      "LED_Task": {
+        "address": "0800232c",
+        "type": "t"
+      },
+      "MainEntry": {
+        "address": "08002408",
+        "type": "t"
+      },
+      "VTask_Create": {
+        "address": "08002370",
+        "type": "t"
+      },
+      "bsp_led_init": {
+        "address": "08002274",
+        "type": "T"
+      },
+      "bsp_led_on": {
+        "address": "080022b4",
+        "type": "T"
+      },
+      "bsp_led_off": {
+        "address": "080022f0",
+        "type": "T"
+      },
+      "gpio_bits_set": {
+        "address": "0800cdc8",
+        "type": "T"
+      },
+      "gpio_bits_reset": {
+        "address": "0800cdd0",
+        "type": "T"
+      },
+      "osDelay": {
+        "address": "08003086",
+        "type": "T"
+      }
+    }
+  },
+  "preserved_old_firmware": {
+    "path": "firmware/car_led.bin",
+    "bytes": 135320,
+    "sha256": "0427f3e79113a8ae94712ce34cb1f285fa71fac54a13597a69badba33733656c",
+    "unchanged": true
+  },
+  "checks": {
+    "build_exit_zero": {
+      "passed": true,
+      "detail": "build log contains success and BUILD_EXIT_CODE=0"
+    },
+    "bin_size_148780": {
+      "passed": true,
+      "detail": "actual=148780"
+    },
+    "initial_sp_top_of_96k_ram": {
+      "passed": true,
+      "detail": "initial_sp=0x20018000"
+    },
+    "reset_vector_thumb_in_image": {
+      "passed": true,
+      "detail": "reset_vector=0x0800c4bd reset_handler=0x0800c4bc"
+    },
+    "elf_machine_arm": {
+      "passed": true,
+      "detail": "readelf -h reports ARM"
+    },
+    "required_symbols_linked": {
+      "passed": true,
+      "detail": "missing="
+    },
+    "led_task_on_off_500_loop": {
+      "passed": true,
+      "detail": "LED_Task disassembly contains on/off/500ms/loop"
+    },
+    "led_task_prints_and_creates_thread": {
+      "passed": true,
+      "detail": "MainEntry calls bsp_led_init and VTask_Create; strings are present"
+    },
+    "pc1_gpioc_on": {
+      "passed": true,
+      "detail": "bsp_led_on writes GPIOC pin 1 (mask 2)"
+    },
+    "pc1_gpioc_off": {
+      "passed": true,
+      "detail": "bsp_led_off clears GPIOC pin 1 (mask 2)"
+    },
+    "pc1_gpioc_init": {
+      "passed": true,
+      "detail": "bsp_led_init clears PC1 after GPIO configuration"
+    },
+    "gpioc_clock_and_output_config": {
+      "passed": true,
+      "detail": "led_gpio_config enables the GPIOC clock and calls gpio_init(GPIOC)"
+    },
+    "led_library_linked": {
+      "passed": true,
+      "detail": "libled_demo.a contains LED symbols and appears in the firmware link"
+    },
+    "course_support_identical_to_attachments": {
+      "passed": true,
+      "detail": "vendor_files=603 device_files=195"
+    },
+    "old_firmware_preserved": {
+      "passed": true,
+      "detail": "car_led.bin size and SHA-256 unchanged"
+    },
+    "new_bin_differs_from_old": {
+      "passed": true,
+      "detail": "new=d767fc05dcc9ab8c4e4c80af68e4e74d4f8d8738a73fbb87a16ac60bcb45e427"
+    },
+    "build_log_isolated": {
+      "passed": true,
+      "detail": "all build paths are under the isolated tree"
+    },
+    "no_compiler_errors": {
+      "passed": true,
+      "detail": "error lines=0"
+    }
+  },
+  "passed": false,
+  "hardware_operations": "none",
+  "flash_approved": false,
+  "hardware_tested": false,
+  "caveats": [
+    "Memory audit (2026-12-08): the build and the 18 link-level checks pass, but the course heap configuration is out of bounds; the firmware is not flash-approved. See logs/course_led.memory-audit.log.",
+    "Host-side build and static checks only; no board, serial, reset, power, or flash operation was performed.",
+    "The course product config declares OpenHarmony 3.2 while the configured source tree in ~/ohos is the already-prepared 4.1 tree described by task2; the build succeeds on that tree.",
+    "Course board support routes printf to USART2 (DMA), not the USART1 PA9/PA10 mentioned in the task document; no UART capture was performed.",
+    "bin/HIHOPE-HH-SLHSP104.map is overwritten by the separate kernel link and is not a firmware map; LED symbols were checked on unstripped/bin/HIHOPE-HH-SLHSP104.",
+    "PC1 polarity and 500 ms cadence are verified from the linked code, not observed on hardware."
+  ],
+  "build_checks_passed": true,
+  "build_checks_total": 18,
+  "overall_status": "BUILD_PASS_FLASH_BLOCKED",
+  "memory_audit": {
+    "blocking": true,
+    "flash_approved": false,
+    "firmware_unchanged": true,
+    "report": "logs/course_led.memory-audit.log",
+    "json": "logs/course_led.memory-audit.json",
+    "summary": "logs/course_led.memory-audit-summary.txt",
+    "target_config": "device/soc/artery/at32f4xx/liteos_m/include/target_config.h:99",
+    "heap_start": "0x20001cf0",
+    "configured_heap_size": "0x32000 (200*1024 = 204800 bytes)",
+    "declared_heap_end": "0x20033cf0",
+    "linker_heap_end": "0x20016000",
+    "stack_limit": "0x20016400",
+    "ram_end": "0x20018000",
+    "allowed_heap_bytes": 82704,
+    "configured_minus_allowed_bytes": 122096,
+    "beyond_ram_bytes": 113904,
+    "beyond_stack_limit_bytes": 121072,
+    "stack_region_bytes": 7168,
+    "os_mem_system_init": "kernel/liteos_m/kernel/src/mm/los_memory.c:2237 calls LOS_MemInit(m_aucSysMem0, LOSCFG_SYS_HEAP_SIZE)",
+    "disassembly": {
+      "function": "OsMemSystemInit",
+      "address": "0x08007b8c",
+      "configured_size_immediate": "0x32000",
+      "heap_start_literal": "0x20001cf0",
+      "end_node_writes": [
+        "0x20033ce8",
+        "0x20033cec"
+      ]
+    },
+    "prior_checks_missed_memory": true
+  },
+  "blocking_findings": [
+    "Course target_config.h:99 configures a 200 KiB system heap from 0x20001cf0, but the linker only permits 82,704 bytes up to __heap_end=0x20016000 in a 96 KiB RAM ending at 0x20018000.",
+    "OsMemSystemInit calls LOS_MemInit with LOSCFG_SYS_HEAP_SIZE (0x32000); the linked code writes the pool end node at 0x20033ce8/0x20033cec, 113,904 bytes beyond the RAM end.",
+    "The declared heap covers the linker stack region [0x20016400, 0x20018000); do not flash course_led.bin before fixing the heap configuration/linker layout and re-auditing a rebuild."
+  ]
+}

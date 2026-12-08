@@ -1,0 +1,263 @@
+{
+  "task": "course task4 TMR2/4/9 OEN verification fix",
+  "generated_at": "2026-12-08T16:06:44.233714+08:00",
+  "workspace": "/home/chest/ohos-task4-serial",
+  "product": "course_encoder",
+  "kind": "encoder",
+  "fix": {
+    "problem": "motor_verify_timer() read TMRx->brk_bit.oen (+0x44) and motor_tmr_init() called tmr_output_enable() for TMR2/4/9; these APIs only apply to TMR1/TMR8.",
+    "change": "removed the OEN write/read; verify PR/DIV/TMREN and the real CCTRL CxEN bits (TMR2 0x1111, TMR4 0x1100, TMR9 0x0011).",
+    "scope": "motor.c only; USART1 log and heapfix untouched."
+  },
+  "image": {
+    "bytes": 154276,
+    "sha256": "4023e9581cfdc1d74de3bd292aaf39b7aa225eda40c0ecb8ced488e200e2f8f1",
+    "initial_stack": "0x20018000",
+    "reset_vector": "0x0800d27d"
+  },
+  "entry_symbols": {
+    "EncoderEntry": {
+      "address": 134230248,
+      "type": "t"
+    },
+    "EncoderTask": {
+      "address": 134229872,
+      "type": "t"
+    },
+    "__zinitcall_app_feature_EncoderEntry": {
+      "address": 134337500,
+      "type": "r"
+    },
+    "main": {
+      "address": 134272636,
+      "type": "T"
+    },
+    "uart_print_init": {
+      "address": 134271736,
+      "type": "T"
+    },
+    "fputc": {
+      "address": 134271688,
+      "type": "T"
+    },
+    "printf": {
+      "address": 134272504,
+      "type": "T"
+    },
+    "motor_init": {
+      "address": 134227436,
+      "type": "T"
+    },
+    "motor_verify_timer": {
+      "address": 134227280,
+      "type": "t"
+    }
+  },
+  "heap": {
+    "start": "0x20001908",
+    "end": "0x20016000",
+    "length": 83704,
+    "length_hex": "0x146f8"
+  },
+  "behaviour_functions": {
+    "Motor_Stop": {
+      "present": true,
+      "new_instructions": 60,
+      "baseline_instructions": 60,
+      "match": true
+    },
+    "encoder_read_and_clear": {
+      "present": true,
+      "new_instructions": 47,
+      "baseline_instructions": 47,
+      "match": true
+    },
+    "encoder_milli_rps": {
+      "present": true,
+      "new_instructions": 147,
+      "baseline_instructions": 147,
+      "match": true
+    },
+    "encoder_init": {
+      "present": true,
+      "new_instructions": 133,
+      "baseline_instructions": 133,
+      "match": true
+    }
+  },
+  "missing_required_strings": [],
+  "old_firmware_bins": {
+    "car_motor.bin": {
+      "sha256": "99fee9495a43ebf33e1cff95424811192f79e9e2f5152dfdfca697bb883f24ec",
+      "expected": "99fee9495a43ebf33e1cff95424811192f79e9e2f5152dfdfca697bb883f24ec",
+      "unchanged": true
+    },
+    "car_encoder.bin": {
+      "sha256": "76e5011b8ee7b0fc7ee72b519269d3ce4eb21c05d121bc904fe6d8f5c281d365",
+      "expected": "76e5011b8ee7b0fc7ee72b519269d3ce4eb21c05d121bc904fe6d8f5c281d365",
+      "unchanged": true
+    },
+    "course_motor.bin": {
+      "sha256": "2b3224d3e09e258958682df14460e2cb56f95ab53a6fa3def3fe94b722eaa254",
+      "expected": "2b3224d3e09e258958682df14460e2cb56f95ab53a6fa3def3fe94b722eaa254",
+      "unchanged": true
+    },
+    "course_encoder.bin": {
+      "sha256": "18936531bb481e32ad9a00b1d6b50e3f01003a73aec881ea5c2e8e8107e89ae6",
+      "expected": "18936531bb481e32ad9a00b1d6b50e3f01003a73aec881ea5c2e8e8107e89ae6",
+      "unchanged": true
+    },
+    "course_motor_heapfix.bin": {
+      "sha256": "8a42811fa16c25ca6e5a19e99d33ba5d0fbc46449f3fcec5c5b650364314a086",
+      "expected": "8a42811fa16c25ca6e5a19e99d33ba5d0fbc46449f3fcec5c5b650364314a086",
+      "unchanged": true
+    },
+    "course_encoder_heapfix.bin": {
+      "sha256": "23f2a6887b6e5026ea1315c42c751e238f6cce235ba8660ea74a7aabcfb3eaee",
+      "expected": "23f2a6887b6e5026ea1315c42c751e238f6cce235ba8660ea74a7aabcfb3eaee",
+      "unchanged": true
+    },
+    "course_motor_serial.bin": {
+      "sha256": "b1c84cefb727ac50214db5d57ef8ffc8e94631cebf308bd8211e9bad4cd6857a",
+      "expected": "b1c84cefb727ac50214db5d57ef8ffc8e94631cebf308bd8211e9bad4cd6857a",
+      "unchanged": true
+    },
+    "course_encoder_serial.bin": {
+      "sha256": "e049bed2f3e924922bc5907e481644d6f194bfa555341b8464e4fbf8f117888e",
+      "expected": "e049bed2f3e924922bc5907e481644d6f194bfa555341b8464e4fbf8f117888e",
+      "unchanged": true
+    }
+  },
+  "original_course_sources": {
+    "vendor/hihope/HIHOPE-HH-SLHSP104/demo/motor/motor.c": {
+      "sha256": "e72f9f2044d8e676f41a5cb36a9de4864efd44d1297dd3bb4900d1c1210a0d3e",
+      "expected": "e72f9f2044d8e676f41a5cb36a9de4864efd44d1297dd3bb4900d1c1210a0d3e",
+      "unchanged": true
+    },
+    "vendor/hihope/HIHOPE-HH-SLHSP104/demo/motor/motor.h": {
+      "sha256": "47d67afa25127bbe216951365b87c047af1e9e12a3c3d817bba3a76240568066",
+      "expected": "47d67afa25127bbe216951365b87c047af1e9e12a3c3d817bba3a76240568066",
+      "unchanged": true
+    },
+    "vendor/hihope/HIHOPE-HH-SLHSP104/demo/encoder/encoder_demo.c": {
+      "sha256": "0016656cea473c48f19c165c2b529ea4eeb6e1ca59868fa460ff474ed25f3ee2",
+      "expected": "0016656cea473c48f19c165c2b529ea4eeb6e1ca59868fa460ff474ed25f3ee2",
+      "unchanged": true
+    },
+    "device/soc/artery/at32f4xx/bsp/bsp_encoder/bsp_encoder.c": {
+      "sha256": "3acef5205760cb06faf5fe43bfa29b84f79944357b10ae72d3e2e501928f2bed",
+      "expected": "3acef5205760cb06faf5fe43bfa29b84f79944357b10ae72d3e2e501928f2bed",
+      "unchanged": true
+    },
+    "device/soc/artery/at32f4xx/liteos_m/src/at32f403a_407_board.c": {
+      "sha256": "c7af40edeb6fab73817799040a5e8749f6a9d784401c708d0965d5a888e0b948",
+      "expected": "c7af40edeb6fab73817799040a5e8749f6a9d784401c708d0965d5a888e0b948",
+      "unchanged": true
+    },
+    "device/soc/artery/at32f4xx/liteos_m/include/at32f403a_407_board.h": {
+      "sha256": "554e660c67870700c5ea9a9a482627c1f3b1f5329610ee65dacdafae9f2ac5d5",
+      "expected": "554e660c67870700c5ea9a9a482627c1f3b1f5329610ee65dacdafae9f2ac5d5",
+      "unchanged": true
+    },
+    "device/soc/artery/at32f4xx/liteos_m/include/target_config.h": {
+      "sha256": "254f9691f202b03e564e5a02b6fc763fe8aa6aa4cf7e3512668b7f98e814b7a1",
+      "expected": "254f9691f202b03e564e5a02b6fc763fe8aa6aa4cf7e3512668b7f98e814b7a1",
+      "unchanged": true
+    }
+  },
+  "usart1_fix_sources": {
+    "device/soc/artery/at32f4xx/liteos_m/src/at32f403a_407_board.c": {
+      "sha256": "210dc42a8c0cde72b31bd09dcd8e2efbb811beb8f77c020c876d3c73bfa7b0dc",
+      "expected": "210dc42a8c0cde72b31bd09dcd8e2efbb811beb8f77c020c876d3c73bfa7b0dc",
+      "unchanged": true
+    },
+    "device/soc/artery/at32f4xx/liteos_m/include/at32f403a_407_board.h": {
+      "sha256": "56db69d79e3ef2e9831864e9a4d6b96f7b72806d8694843bbfcb4c8431936a89",
+      "expected": "56db69d79e3ef2e9831864e9a4d6b96f7b72806d8694843bbfcb4c8431936a89",
+      "unchanged": true
+    }
+  },
+  "checks": {
+    "bin_exists": true,
+    "bin_nonempty_under_1000k": true,
+    "elf_is_arm": true,
+    "initial_stack_0x20018000": true,
+    "initial_stack_matches_estack": true,
+    "reset_vector_thumb_in_image": true,
+    "reset_vector_matches_symbol": true,
+    "entry_and_log_symbols_linked": true,
+    "entry_registration_symbols_present": true,
+    "new_verify_has_no_0x44_read": true,
+    "old_verify_had_0x44_oen_read": true,
+    "new_verify_reads_cctrl_offset_0x20": true,
+    "new_verify_checks_channel_mask": true,
+    "new_tmr_init_has_no_tmr_output_enable_call": true,
+    "old_tmr_init_had_tmr_output_enable_calls": true,
+    "new_tmr_init_has_three_counter_enables": true,
+    "tmr_output_enable_symbol_absent": true,
+    "new_motor_init_uses_cctrl_masks": true,
+    "new_motor_init_calls_verify_three_times": true,
+    "source_no_tmr_output_enable": true,
+    "source_no_brk_oen": true,
+    "source_has_cctrl_check": true,
+    "source_has_channel_enable_masks": true,
+    "source_output_channels_still_enabled": true,
+    "source_counter_enable_count": true,
+    "uart1_base_present": true,
+    "gpioa_base_present": true,
+    "pa9_pa10_separate_pins": true,
+    "rx_disabled_source": true,
+    "uart_init_unchanged_vs_serial": true,
+    "fputc_unchanged_vs_serial": true,
+    "fputc_uses_usart1": true,
+    "fputc_polls_tdbe_tdc": true,
+    "heap_symbols_present": true,
+    "heap_length_matches_linker_symbol": true,
+    "heap_not_200k": true,
+    "heap_init_subtracts_end_start": true,
+    "heap_source_is_linker_derived": true,
+    "behaviour_functions_instruction_identical": true,
+    "startup_and_periodic_strings": true,
+    "all_old_firmware_bins_unchanged": true,
+    "new_bin_differs_from_old_serial_bin": true,
+    "original_course_sources_unchanged": true,
+    "usart1_fix_sources_unchanged": true,
+    "motor_c_was_changed": true,
+    "encoder_sources_unchanged": true,
+    "build_log_success": true,
+    "build_log_no_error": true,
+    "hardware_tested_false": true,
+    "flash_approved_false": true
+  },
+  "all_checks_pass": true,
+  "outputs": {
+    "course_encoder.bin": {
+      "path": "/home/chest/ohos-task4-serial/out/slhsp104/course_encoder/bin/course_encoder.bin",
+      "bytes": 154276,
+      "sha256": "4023e9581cfdc1d74de3bd292aaf39b7aa225eda40c0ecb8ced488e200e2f8f1"
+    },
+    "course_encoder.hex": {
+      "path": "/home/chest/ohos-task4-serial/out/slhsp104/course_encoder/bin/course_encoder.hex",
+      "bytes": 434011,
+      "sha256": "79da9bf3b2664c722acd5d39ceb63495eda1933dcda466bbf60214968c749118"
+    },
+    "course_encoder": {
+      "path": "/home/chest/ohos-task4-serial/out/slhsp104/course_encoder/unstripped/bin/course_encoder",
+      "bytes": 1486976,
+      "sha256": "c90f02198630819ea600c70ad16c82f0e015b4b6717ed9c47208d066552730a7"
+    },
+    "HIHOPE-HH-SLHSP104.map": {
+      "path": "/home/chest/ohos-task4-serial/out/slhsp104/course_encoder/bin/HIHOPE-HH-SLHSP104.map",
+      "bytes": 996029,
+      "sha256": "8e0395f4a996784b89b3797c600df066a92c4bee2f0f0940030d938094553c2f"
+    }
+  },
+  "hardware_tested": false,
+  "serial_opened": false,
+  "flash_approved": false,
+  "notes": [
+    "No hardware, serial, reset, erase or flash operation was performed.",
+    "This is static ELF/source evidence; motor_init runtime success still needs a bench run.",
+    "TMR2/4/9 have no TMR1/8 BRK.OEN gate; CCTRL CxEN bits are the real output enables."
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "parts": {
+    "product_course_motor": {
+      "module_list": [
+        "//vendor/task4/course_motor:course_motor"
+      ]
+    }
+  },
+  "subsystem": "product_course_motor"
+}

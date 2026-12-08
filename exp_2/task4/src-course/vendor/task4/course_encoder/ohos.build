@@ -1,0 +1,10 @@
+{
+  "parts": {
+    "product_course_encoder": {
+      "module_list": [
+        "//vendor/task4/course_encoder:course_encoder"
+      ]
+    }
+  },
+  "subsystem": "product_course_encoder"
+}

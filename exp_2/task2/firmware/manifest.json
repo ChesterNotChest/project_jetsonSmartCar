@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "artifacts": [
+    {
+      "file": "HIHOPE-HH-SLHSP104.bin",
+      "bytes": 148780,
+      "sha256": "d045636706ae3630bdbcce5c8e414d93a966b61a2fdee5fbec847432f4326e75"
+    }
+  ]
+}

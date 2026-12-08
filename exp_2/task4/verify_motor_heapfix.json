@@ -1,0 +1,139 @@
+{
+  "product": "course_motor",
+  "kind": "motor",
+  "build_dir": "/home/chest/ohos-task4-course/out/slhsp104/course_motor",
+  "toolchain": "arm-none-eabi-gcc (GNU Arm Embedded Toolchain 10.3-2021.10) 10.3.1 20210824 (release)",
+  "image": {
+    "bytes": 152236,
+    "sha256": "8a42811fa16c25ca6e5a19e99d33ba5d0fbc46449f3fcec5c5b650364314a086",
+    "initial_stack": "0x20018000",
+    "reset_vector": "0x0800cced",
+    "vector_table_words": 97
+  },
+  "symbols": {
+    "main": {
+      "address": 134271540,
+      "type": "T"
+    },
+    "LOS_KernelInit": {
+      "address": 134239344,
+      "type": "T"
+    },
+    "LOS_Start": {
+      "address": 134239328,
+      "type": "T"
+    },
+    "OHOS_SystemInit": {
+      "address": 134223040,
+      "type": "T"
+    },
+    "MotorEntry": {
+      "address": 134228880,
+      "type": "t"
+    },
+    "MOTOR_Task": {
+      "address": 134228616,
+      "type": "t"
+    },
+    "motor_init": {
+      "address": 134227740,
+      "type": "T"
+    },
+    "Motor_Set_Pwm": {
+      "address": 134226756,
+      "type": "T"
+    },
+    "Motor_Stop": {
+      "address": 134226856,
+      "type": "T"
+    },
+    "Motor_Log_Config": {
+      "address": 134227992,
+      "type": "T"
+    }
+  },
+  "missing_symbols": [],
+  "forbidden_symbols_present": [],
+  "exint_vectors": {
+    "EXINT0_IRQHandler": {
+      "irq": 6,
+      "vector_index": 22,
+      "entry": "0x0800cd35",
+      "expected": "0x0800cd35",
+      "match": true
+    },
+    "EXINT2_IRQHandler": {
+      "irq": 8,
+      "vector_index": 24,
+      "entry": "0x0800cd35",
+      "expected": "0x0800cd35",
+      "match": true
+    },
+    "EXINT9_5_IRQHandler": {
+      "irq": 23,
+      "vector_index": 39,
+      "entry": "0x0800cd35",
+      "expected": "0x0800cd35",
+      "match": true
+    },
+    "EXINT15_10_IRQHandler": {
+      "irq": 40,
+      "vector_index": 56,
+      "entry": "0x0800cd35",
+      "expected": "0x0800cd35",
+      "match": true
+    }
+  },
+  "entry_disassembly_has_init": true,
+  "main_calls_system_init": true,
+  "checks": {
+    "bin_exists": true,
+    "bin_nonempty_under_1000k": true,
+    "elf_is_arm": true,
+    "elf_hard_float_abi": true,
+    "initial_stack_in_96k_ram": true,
+    "initial_stack_8byte_aligned": true,
+    "initial_stack_matches_estack": true,
+    "reset_vector_thumb_in_image": true,
+    "reset_vector_matches_symbol": true,
+    "common_and_app_symbols_linked": true,
+    "forbidden_symbols_absent": true,
+    "entry_calls_init": true,
+    "flash_approved_false": true,
+    "hardware_tested_false": true,
+    "exint_handlers_still_weak": true
+  },
+  "outputs": {
+    "course_motor.bin": {
+      "path": "/home/chest/ohos-task4-course/out/slhsp104/course_motor/bin/course_motor.bin",
+      "bytes": 152236,
+      "sha256": "8a42811fa16c25ca6e5a19e99d33ba5d0fbc46449f3fcec5c5b650364314a086"
+    },
+    "course_motor.hex": {
+      "path": "/home/chest/ohos-task4-course/out/slhsp104/course_motor/bin/course_motor.hex",
+      "bytes": 428280,
+      "sha256": "6dbb1d8fcbf54b02bb16ac6da7518486ee894377e9ace9a7f4a48565637a42d0"
+    },
+    "course_motor": {
+      "path": "/home/chest/ohos-task4-course/out/slhsp104/course_motor/unstripped/bin/course_motor",
+      "bytes": 1486692,
+      "sha256": "2ac7a562bc7d8461ab46ee7cd4530738a9d6b5c2694e1bf26df73c30f3075b17"
+    },
+    "HIHOPE-HH-SLHSP104.map": {
+      "path": "/home/chest/ohos-task4-course/out/slhsp104/course_motor/bin/HIHOPE-HH-SLHSP104.map",
+      "bytes": 992759,
+      "sha256": "ebcd124361ca9fd6ed5c1110e5aa664042e69d5be59e303182f492a681bc20cb"
+    }
+  },
+  "size": [
+    "text\t   data\t    bss\t    dec\t    hex\tfilename",
+    " 150792\t   1432\t   7016\t 159240\t  26e08\t/home/chest/ohos-task4-course/out/slhsp104/course_motor/unstripped/bin/course_motor"
+  ],
+  "hardware_tested": false,
+  "flash_approved": false,
+  "notes": [
+    "No flash, erase, reset, serial or hardware operation was performed.",
+    "The motor/encoder pin maps are taken from the course schematic and remain hardware-unverified.",
+    "The build's hard-coded HIHOPE-HH-SLHSP104.map may describe the aggregate image link; ELF symbols are authoritative here."
+  ]
+}

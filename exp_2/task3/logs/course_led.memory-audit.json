@@ -1,0 +1,73 @@
+{
+  "audit": "course target_config heap size vs linker RAM layout",
+  "generated_at": "2026-12-08T14:23:50+08:00",
+  "blocking": true,
+  "flash_approved": false,
+  "firmware_unchanged": true,
+  "firmware": {
+    "path": "firmware/course_led.bin",
+    "sha256": "d767fc05dcc9ab8c4e4c80af68e4e74d4f8d8738a73fbb87a16ac60bcb45e427",
+    "bytes": 148780
+  },
+  "source": {
+    "target_config": "device/soc/artery/at32f4xx/liteos_m/include/target_config.h",
+    "line": 99,
+    "macro": "#define LOSCFG_SYS_HEAP_SIZE 200*1024",
+    "heap_addr": "#define LOSCFG_SYS_HEAP_ADDR (void *)(UINTPTR)(&__heap_start)",
+    "external_heap": 1,
+    "linker_script": "device/soc/artery/at32f4xx/liteos_m/startup/AT32F403AxC_FLASH.ld",
+    "ram_length": "96K",
+    "kernel_init": "kernel/liteos_m/kernel/src/los_init.c:148",
+    "os_mem_system_init": "kernel/liteos_m/kernel/src/mm/los_memory.c:2227-2239",
+    "os_mem_pool_init": "kernel/liteos_m/kernel/src/mm/los_memory.c:857-905",
+    "end_node_macro": "kernel/liteos_m/kernel/src/mm/los_memory.c:206"
+  },
+  "linker_symbols": {
+    "__heap_start": "0x20001cf0",
+    "__heap_end": "0x20016000",
+    "__heap_lenth": "0x14310",
+    "__stack_limit": "0x20016400",
+    "__stack_end": "0x20018000",
+    "_estack": "0x20018000",
+    "_end": "0x200018f0"
+  },
+  "runtime": {
+    "function": "OsMemSystemInit",
+    "address": "0x08007b8c",
+    "call_site": "LOS_KernelInit at 0x08004ca2",
+    "configured_size_immediate": "0x32000",
+    "heap_start_literal": "0x20001cf0",
+    "pool_total_size_store": "str r6, [r4, #4] with r6 = 0x32000",
+    "end_node_writes": [
+      "0x20033ce8",
+      "0x20033cec"
+    ],
+    "source_call": "ret = LOS_MemInit(m_aucSysMem0, LOSCFG_SYS_HEAP_SIZE);",
+    "end_node_formula": "OS_MEM_END_NODE(pool, size) = pool + size - OS_MEM_NODE_HEAD_SIZE"
+  },
+  "arithmetic": {
+    "heap_start": "0x20001cf0",
+    "configured_heap_size": 204800,
+    "configured_heap_size_hex": "0x32000",
+    "declared_heap_end": "0x20033cf0",
+    "linker_heap_end": "0x20016000",
+    "stack_limit": "0x20016400",
+    "ram_end": "0x20018000",
+    "allowed_heap_bytes": 82704,
+    "configured_minus_allowed_bytes": 122096,
+    "beyond_ram_bytes": 113904,
+    "beyond_stack_limit_bytes": 121072,
+    "stack_region_bytes": 7168,
+    "overlaps_linker_heap_end": true,
+    "overlaps_stack": true,
+    "beyond_ram_end": true
+  },
+  "checks": {
+    "os_mem_system_init_uses_configured_size": true,
+    "pool_total_size_is_0x32000": true,
+    "pool_end_node_outside_ram": true,
+    "heap_overlaps_stack": true,
+    "prior_build_checks_covered_memory": false
+  },
+  "conclusion": "OsMemSystemInit unconditionally initializes a 200 KiB pool at 0x20001cf0 during LOS_KernelInit. The pool's totalSize is 0x32000 and its end node is written at 0x20033ce8/0x20033cec, outside the 96 KiB RAM ending at 0x20018000. The declared heap also covers the linker stack region [0x20016400, 0x20018000). The 18 earlier checks covered build/link/PC1 behavior only and missed this blocking memory-safety defect. The BIN must not be flashed until the course heap configuration/linker layout is fixed and the image is rebuilt and re-audited."
+}

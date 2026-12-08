@@ -1,0 +1,8 @@
+import("//build/lite/config/component/lite_component.gni")
+
+lite_component("demo_group") {
+  features = [
+
+    "led_demo:led_demo",
+  ]
+}

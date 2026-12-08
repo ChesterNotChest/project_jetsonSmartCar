@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "artifacts": [
+    {
+      "file": "car_led.bin",
+      "bytes": 135320,
+      "sha256": "0427f3e79113a8ae94712ce34cb1f285fa71fac54a13597a69badba33733656c"
+    },
+    {
+      "file": "course_led.bin",
+      "bytes": 148780,
+      "sha256": "d767fc05dcc9ab8c4e4c80af68e4e74d4f8d8738a73fbb87a16ac60bcb45e427"
+    },
+    {
+      "file": "course_led.elf",
+      "bytes": 1451112,
+      "sha256": "d9d0f941417fa0dbe9f4a0e0defe321a987bc5ee45407c3b25e96545b1c962a1"
+    },
+    {
+      "file": "course_led.hex",
+      "bytes": 418560,
+      "sha256": "b2ac27b411f47f2e9850775a1bdbb9dac8b479adb55ae23016159b5c5ebbef71"
+    },
+    {
+      "file": "course_led_heapfix.bin",
+      "bytes": 148956,
+      "sha256": "8645ab9ac0b1371fa69f240f32e46da927b99e33e4dc4f86336a943b2f322574"
+    },
+    {
+      "file": "course_led_heapfix.elf",
+      "bytes": 1450740,
+      "sha256": "c551d486f2070b23054e50b44cdb86a71c1bc2e2c40bbbcd3c4e6fe7af460674"
+    },
+    {
+      "file": "course_led_heapfix.hex",
+      "bytes": 419055,
+      "sha256": "01351a93a5083f0144428c458d7529ecd1fe984c05a6accbea6a9c4bab8a099b"
+    },
+    {
+      "file": "course_led_serial.bin",
+      "bytes": 148396,
+      "sha256": "02c137a25e8dccc602d04c80bc48839a33e3f5c2cefdd528ea6eda42ad8fc023"
+    },
+    {
+      "file": "course_led_serial.elf",
+      "bytes": 1436616,
+      "sha256": "cdac34a52e419bda81d3469dd6d96242ca425bdf9284933bda30ee0fd9ee5352"
+    },
+    {
+      "file": "course_led_serial.hex",
+      "bytes": 417467,
+      "sha256": "8d617e1284c924b081f806264076ee790646472ea5ef7c0f93fbb9bb45a8a733"
+    }
+  ]
+}

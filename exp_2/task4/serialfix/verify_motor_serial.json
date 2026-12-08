@@ -1,0 +1,308 @@
+{
+  "task": "course task4 USART1 PA9/PA10 polled log path",
+  "generated_at": "2026-12-08T15:51:23.398241+08:00",
+  "workspace": "/home/chest/ohos-task4-serial",
+  "product": "course_motor",
+  "kind": "motor",
+  "uart": {
+    "peripheral": "USART1",
+    "tx": "PA9 (GPIO_MODE_MUX, push-pull)",
+    "rx": "PA10 (GPIO_MODE_INPUT, high-Z; USART receiver disabled)",
+    "format": "115200 8N1, no parity, no flow control",
+    "tx_mode": "synchronous polling TDBE then TDC in fputc()",
+    "dma": false,
+    "usart_irq": false
+  },
+  "image": {
+    "bytes": 151428,
+    "sha256": "b1c84cefb727ac50214db5d57ef8ffc8e94631cebf308bd8211e9bad4cd6857a",
+    "initial_stack": "0x20018000",
+    "reset_vector": "0x0800cced"
+  },
+  "symbols": {
+    "main": {
+      "address": 134271212,
+      "type": "T"
+    },
+    "uart_print_init": {
+      "address": 134270312,
+      "type": "T"
+    },
+    "fputc": {
+      "address": 134270264,
+      "type": "T"
+    },
+    "printf": {
+      "address": 134271080,
+      "type": "T"
+    },
+    "OsMemSystemInit": {
+      "address": 134251520,
+      "type": "T"
+    },
+    "__heap_start": {
+      "address": 536877304,
+      "type": "A"
+    },
+    "__heap_end": {
+      "address": 536961024,
+      "type": "A"
+    },
+    "__heap_lenth": {
+      "address": 83720,
+      "type": "A"
+    },
+    "USART2_IRQHandler": {
+      "address": 134270260,
+      "type": "W"
+    }
+  },
+  "heap": {
+    "start": "0x200018f8",
+    "end": "0x20016000",
+    "length": 83720,
+    "length_hex": "0x14708",
+    "configured_200k": false
+  },
+  "behavior_functions": {
+    "Motor_Command_To_Pulse": {
+      "present": true,
+      "new_instructions": 51,
+      "baseline_instructions": 51,
+      "match": true
+    },
+    "Motor_Set_Pwm": {
+      "present": true,
+      "new_instructions": 42,
+      "baseline_instructions": 42,
+      "match": true
+    },
+    "Motor_Stop": {
+      "present": true,
+      "new_instructions": 60,
+      "baseline_instructions": 60,
+      "match": true
+    }
+  },
+  "behavior_sources": {
+    "vendor/hihope/HIHOPE-HH-SLHSP104/demo/motor/motor.c": {
+      "sha256": "e72f9f2044d8e676f41a5cb36a9de4864efd44d1297dd3bb4900d1c1210a0d3e",
+      "baseline_sha256": "e72f9f2044d8e676f41a5cb36a9de4864efd44d1297dd3bb4900d1c1210a0d3e",
+      "unchanged": true
+    },
+    "vendor/hihope/HIHOPE-HH-SLHSP104/demo/motor/motor.h": {
+      "sha256": "47d67afa25127bbe216951365b87c047af1e9e12a3c3d817bba3a76240568066",
+      "baseline_sha256": "47d67afa25127bbe216951365b87c047af1e9e12a3c3d817bba3a76240568066",
+      "unchanged": true
+    },
+    "vendor/hihope/HIHOPE-HH-SLHSP104/demo/motor/motor_demo.c": {
+      "sha256": "2b2ff609c7c56dedc52c62513bc24505aa4707fa21c05a2ebd0d6d1b704ca0b7",
+      "baseline_sha256": "2b2ff609c7c56dedc52c62513bc24505aa4707fa21c05a2ebd0d6d1b704ca0b7",
+      "unchanged": true
+    },
+    "vendor/hihope/HIHOPE-HH-SLHSP104/demo/encoder/encoder_demo.c": {
+      "sha256": "0016656cea473c48f19c165c2b529ea4eeb6e1ca59868fa460ff474ed25f3ee2",
+      "baseline_sha256": "0016656cea473c48f19c165c2b529ea4eeb6e1ca59868fa460ff474ed25f3ee2",
+      "unchanged": true
+    },
+    "vendor/hihope/HIHOPE-HH-SLHSP104/demo/encoder/encoder_demo_config.h": {
+      "sha256": "157a245f289ce9209bcc39e4863a7b3bf3872a310fccd1c10e834b0e0b596a72",
+      "baseline_sha256": "157a245f289ce9209bcc39e4863a7b3bf3872a310fccd1c10e834b0e0b596a72",
+      "unchanged": true
+    },
+    "device/soc/artery/at32f4xx/bsp/bsp_encoder/bsp_encoder.c": {
+      "sha256": "3acef5205760cb06faf5fe43bfa29b84f79944357b10ae72d3e2e501928f2bed",
+      "baseline_sha256": "3acef5205760cb06faf5fe43bfa29b84f79944357b10ae72d3e2e501928f2bed",
+      "unchanged": true
+    },
+    "device/soc/artery/at32f4xx/bsp/bsp_encoder/bsp_encoder.h": {
+      "sha256": "1146713475d12cea1fcff8c78543db552a9798e510cac58afc70ffc0b9351f01",
+      "baseline_sha256": "1146713475d12cea1fcff8c78543db552a9798e510cac58afc70ffc0b9351f01",
+      "unchanged": true
+    }
+  },
+  "missing_required_strings": [],
+  "checks": {
+    "bin_exists": true,
+    "bin_nonempty_under_1000k": true,
+    "elf_is_arm": true,
+    "initial_stack_0x20018000": true,
+    "initial_stack_matches_estack": true,
+    "reset_vector_thumb_in_image": true,
+    "reset_vector_matches_symbol": true,
+    "uart_print_init_is_strong_T": true,
+    "fputc_is_strong_T": true,
+    "printf_symbol_present": true,
+    "main_calls_uart_print_init": true,
+    "main_passes_115200": true,
+    "uart_init_uses_usart1_base_40013800": true,
+    "uart_init_uses_gpioa_base_40010800": true,
+    "uart_init_uses_pa9_and_pa10_masks": true,
+    "uart_init_does_not_use_combined_pa9_pa10_mask": true,
+    "uart_init_has_two_gpio_init_calls": true,
+    "uart_init_clears_usart1_remap": true,
+    "uart_init_calls_usart_init": true,
+    "uart_init_enables_tx": true,
+    "uart_init_enables_usart": true,
+    "uart_init_disables_rx": true,
+    "uart_init_has_no_usart2": true,
+    "uart_init_has_no_dma": true,
+    "uart_init_has_no_usart_or_nvic_irq": true,
+    "fputc_uses_usart1_base_40013800": true,
+    "fputc_polls_tdbe_0x80": true,
+    "fputc_polls_tdc_0x40": true,
+    "fputc_calls_flag_get_twice": true,
+    "fputc_calls_data_transmit": true,
+    "fputc_has_no_dma": true,
+    "fputc_has_no_usart2": true,
+    "source_print_uart_is_usart1": true,
+    "source_pa9_tx_pin": true,
+    "source_pa10_rx_pin": true,
+    "source_tx_pa9_mux": true,
+    "source_rx_pa10_input": true,
+    "source_rx_disabled": true,
+    "source_remap_cleared": true,
+    "source_115200_8n1": true,
+    "source_polled_tx_flags": true,
+    "source_board_c_has_no_usart2_code": true,
+    "source_board_c_has_no_dma_calls": true,
+    "source_board_c_has_no_nvic_irq": true,
+    "source_board_c_has_no_usart_irq": true,
+    "legacy_Usart2_send_byte_absent": true,
+    "legacy_Usart2_send_data_absent": true,
+    "legacy_Usart2_dma_config_absent": true,
+    "legacy_USART2_IRQHandler_not_strong": true,
+    "heap_symbols_present": true,
+    "heap_length_matches_linker_symbol": true,
+    "heap_not_200k": true,
+    "heap_init_subtracts_end_start": true,
+    "heap_source_is_linker_derived": true,
+    "required_startup_and_periodic_strings": true,
+    "uart_migration_comment_not_needed_in_bin": true,
+    "motor_encoder_sources_unchanged": true,
+    "behaviour_functions_instruction_identical": true,
+    "baseline_used_usart2_base_40004400": true,
+    "baseline_fputc_used_dma_send": true,
+    "new_bin_differs_from_heapfix_bin": true,
+    "original_firmware_bins_unchanged": true,
+    "original_build_logs_unchanged": true,
+    "original_course_source_unchanged": true,
+    "isolated_board_c_was_patched": true,
+    "isolated_board_h_was_patched": true,
+    "build_log_success": true,
+    "build_log_no_error_or_failed": true,
+    "hardware_tested_false": true,
+    "flash_approved_false": true
+  },
+  "all_checks_pass": true,
+  "outputs": {
+    "course_motor.bin": {
+      "path": "/home/chest/ohos-task4-serial/out/slhsp104/course_motor/bin/course_motor.bin",
+      "bytes": 151428,
+      "sha256": "b1c84cefb727ac50214db5d57ef8ffc8e94631cebf308bd8211e9bad4cd6857a"
+    },
+    "course_motor.hex": {
+      "path": "/home/chest/ohos-task4-serial/out/slhsp104/course_motor/bin/course_motor.hex",
+      "bytes": 426001,
+      "sha256": "98aa2073f2fcc4b0f6b2ca6afd09ef244315c446ae3cded7f62d827b65f25d43"
+    },
+    "course_motor": {
+      "path": "/home/chest/ohos-task4-serial/out/slhsp104/course_motor/unstripped/bin/course_motor",
+      "bytes": 1472432,
+      "sha256": "41744d15eb2730b8650845d20a6a564de48a6be0862077e9a7ea0fdbc2a9b032"
+    },
+    "HIHOPE-HH-SLHSP104.map": {
+      "path": "/home/chest/ohos-task4-serial/out/slhsp104/course_motor/bin/HIHOPE-HH-SLHSP104.map",
+      "bytes": 990870,
+      "sha256": "a03b3e2ef78dca32c1857b599fbcefe7b1e51a8c75d842c53d6b183fc2771f54"
+    }
+  },
+  "baseline": {
+    "elf": "/mnt/e/project_jetsonSmartCar/exp_2/task4/artifacts/course_motor_heapfix/course_motor_heapfix.elf",
+    "bin": "/mnt/e/project_jetsonSmartCar/exp_2/task4/firmware/course_motor_heapfix.bin",
+    "bin_sha256": "8a42811fa16c25ca6e5a19e99d33ba5d0fbc46449f3fcec5c5b650364314a086",
+    "uart_init_used_usart2": true,
+    "fputc_used_dma_send": true
+  },
+  "original_firmware_bins": {
+    "car_encoder.bin": {
+      "sha256": "76e5011b8ee7b0fc7ee72b519269d3ce4eb21c05d121bc904fe6d8f5c281d365",
+      "expected": "76e5011b8ee7b0fc7ee72b519269d3ce4eb21c05d121bc904fe6d8f5c281d365",
+      "unchanged": true
+    },
+    "car_motor.bin": {
+      "sha256": "99fee9495a43ebf33e1cff95424811192f79e9e2f5152dfdfca697bb883f24ec",
+      "expected": "99fee9495a43ebf33e1cff95424811192f79e9e2f5152dfdfca697bb883f24ec",
+      "unchanged": true
+    },
+    "course_encoder.bin": {
+      "sha256": "18936531bb481e32ad9a00b1d6b50e3f01003a73aec881ea5c2e8e8107e89ae6",
+      "expected": "18936531bb481e32ad9a00b1d6b50e3f01003a73aec881ea5c2e8e8107e89ae6",
+      "unchanged": true
+    },
+    "course_encoder_heapfix.bin": {
+      "sha256": "23f2a6887b6e5026ea1315c42c751e238f6cce235ba8660ea74a7aabcfb3eaee",
+      "expected": "23f2a6887b6e5026ea1315c42c751e238f6cce235ba8660ea74a7aabcfb3eaee",
+      "unchanged": true
+    },
+    "course_motor.bin": {
+      "sha256": "2b3224d3e09e258958682df14460e2cb56f95ab53a6fa3def3fe94b722eaa254",
+      "expected": "2b3224d3e09e258958682df14460e2cb56f95ab53a6fa3def3fe94b722eaa254",
+      "unchanged": true
+    },
+    "course_motor_heapfix.bin": {
+      "sha256": "8a42811fa16c25ca6e5a19e99d33ba5d0fbc46449f3fcec5c5b650364314a086",
+      "expected": "8a42811fa16c25ca6e5a19e99d33ba5d0fbc46449f3fcec5c5b650364314a086",
+      "unchanged": true
+    }
+  },
+  "original_build_logs": {
+    "course_encoder.build.log": {
+      "sha256": "f85ff13077452b57ed665bed65bcae4159ea9b81c47df962f2f8c75beabf8741",
+      "expected": "f85ff13077452b57ed665bed65bcae4159ea9b81c47df962f2f8c75beabf8741",
+      "unchanged": true
+    },
+    "course_encoder_heapfix.build.log": {
+      "sha256": "21fc23341087f56661957dc40e5ce5f95239f2331290d719dcf2e7c3d1f99839",
+      "expected": "21fc23341087f56661957dc40e5ce5f95239f2331290d719dcf2e7c3d1f99839",
+      "unchanged": true
+    },
+    "course_motor.build.log": {
+      "sha256": "349230f25d8d02b13a52e3c213a0594471b64901d1a4d4a452b9723e6bcf46a3",
+      "expected": "349230f25d8d02b13a52e3c213a0594471b64901d1a4d4a452b9723e6bcf46a3",
+      "unchanged": true
+    },
+    "course_motor_heapfix.build.log": {
+      "sha256": "be33618b5516e2f8986f38988fe5bc54f99e5ea322f1d27c7658e31206b198f7",
+      "expected": "be33618b5516e2f8986f38988fe5bc54f99e5ea322f1d27c7658e31206b198f7",
+      "unchanged": true
+    }
+  },
+  "original_course_source": {
+    "device/soc/artery/at32f4xx/liteos_m/src/at32f403a_407_board.c": {
+      "sha256": "c7af40edeb6fab73817799040a5e8749f6a9d784401c708d0965d5a888e0b948",
+      "expected": "c7af40edeb6fab73817799040a5e8749f6a9d784401c708d0965d5a888e0b948",
+      "unchanged": true
+    },
+    "device/soc/artery/at32f4xx/liteos_m/include/at32f403a_407_board.h": {
+      "sha256": "554e660c67870700c5ea9a9a482627c1f3b1f5329610ee65dacdafae9f2ac5d5",
+      "expected": "554e660c67870700c5ea9a9a482627c1f3b1f5329610ee65dacdafae9f2ac5d5",
+      "unchanged": true
+    },
+    "device/soc/artery/at32f4xx/liteos_m/src/main/main.c": {
+      "sha256": "f51395d6ad8a9acb9d5ba268a00256981db3bf7d792d88232631c3d2c2253394",
+      "expected": "f51395d6ad8a9acb9d5ba268a00256981db3bf7d792d88232631c3d2c2253394",
+      "unchanged": true
+    }
+  },
+  "hardware_tested": false,
+  "serial_opened": false,
+  "flash_approved": false,
+  "notes": [
+    "No hardware, serial port, reset, erase or flash operation was performed.",
+    "This report proves static ELF/source evidence only; actual COM9 output requires a later approved bench run.",
+    "PA10 is configured as GPIO_MODE_INPUT and the USART receiver is disabled, so it never drives the CH340 TX line.",
+    "The motor and encoder behaviour sources are byte-identical to the baseline; only the BSP log path changed.",
+    "printf() is the course dprintf override, which calls fputc() for every character."
+  ]
+}

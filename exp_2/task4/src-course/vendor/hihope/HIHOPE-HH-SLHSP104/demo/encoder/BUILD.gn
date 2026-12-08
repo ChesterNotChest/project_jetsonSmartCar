@@ -1,0 +1,29 @@
+# Course task 17 encoder demo target.
+
+static_library("encoder_demo") {
+  sources = [ "encoder_demo.c" ]
+
+  deps = [
+    "//device/soc/artery/at32f4xx/bsp/bsp_encoder:bsp_encoder",
+    "//vendor/hihope/HIHOPE-HH-SLHSP104/demo/motor:motor_ctrl",
+  ]
+
+  include_dirs = [
+    ".",
+    "//device/soc/artery/at32f4xx/bsp/bsp_encoder",
+    "//vendor/hihope/HIHOPE-HH-SLHSP104/demo/motor",
+    "//commonlibrary/utils_lite/include",
+    "//kernel/liteos_m/kal/cmsis",
+    "//kernel/liteos_m/arch/include",
+    "//device/soc/artery/at32f4xx/liteos_m/include",
+    "//device/soc/artery/at32f4xx/libraries/drivers/inc",
+  ]
+
+  cflags = [
+    "-Wall",
+    "-Wextra",
+    "-Werror=implicit-function-declaration",
+    "-Werror=incompatible-pointer-types",
+    "-Werror=return-type",
+  ]
+}

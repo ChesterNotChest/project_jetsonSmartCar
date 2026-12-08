@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "artifacts": [
+    {
+      "file": "car_encoder.bin",
+      "bytes": 137888,
+      "sha256": "76e5011b8ee7b0fc7ee72b519269d3ce4eb21c05d121bc904fe6d8f5c281d365"
+    },
+    {
+      "file": "car_motor.bin",
+      "bytes": 136648,
+      "sha256": "99fee9495a43ebf33e1cff95424811192f79e9e2f5152dfdfca697bb883f24ec"
+    },
+    {
+      "file": "course_encoder.bin",
+      "bytes": 154812,
+      "sha256": "18936531bb481e32ad9a00b1d6b50e3f01003a73aec881ea5c2e8e8107e89ae6"
+    },
+    {
+      "file": "course_encoder.elf",
+      "bytes": 1501516,
+      "sha256": "1d42214f9408e90846d94b19fc879fbb1c1acb6ebfe5101488b288b5d02d723e"
+    },
+    {
+      "file": "course_encoder.hex",
+      "bytes": 435525,
+      "sha256": "6fa2310f253b1ea9fe88ad0fd5e7df713c54ca4aa107074ffb14749fb5d34f7f"
+    },
+    {
+      "file": "course_encoder.map",
+      "bytes": 997858,
+      "sha256": "245cf8a040ebce945658c6f3e06fac57d51b16954462f897645f21df1286a80d"
+    },
+    {
+      "file": "course_encoder_heapfix.bin",
+      "bytes": 154988,
+      "sha256": "23f2a6887b6e5026ea1315c42c751e238f6cce235ba8660ea74a7aabcfb3eaee"
+    },
+    {
+      "file": "course_encoder_heapfix.elf",
+      "bytes": 1501184,
+      "sha256": "888a53cb545c33d4e920e8f3a5428da1cea1f1081bc7d31632791b61c905ae1a"
+    },
+    {
+      "file": "course_encoder_heapfix.hex",
+      "bytes": 436020,
+      "sha256": "d85cfe84c26eb36c3106379129d3ac09ee8e224d5fd1714766722385c00d779f"
+    },
+    {
+      "file": "course_encoder_heapfix.map",
+      "bytes": 997920,
+      "sha256": "6989bb30e30a57d0bfc76fb98d083de775fea386fee94600df3c8e574fc7c5ba"
+    },
+    {
+      "file": "course_encoder_run.bin",
+      "bytes": 154276,
+      "sha256": "4023e9581cfdc1d74de3bd292aaf39b7aa225eda40c0ecb8ced488e200e2f8f1"
+    },
+    {
+      "file": "course_encoder_run.elf",
+      "bytes": 1486976,
+      "sha256": "c90f02198630819ea600c70ad16c82f0e015b4b6717ed9c47208d066552730a7"
+    },
+    {
+      "file": "course_encoder_run.hex",
+      "bytes": 434011,
+      "sha256": "79da9bf3b2664c722acd5d39ceb63495eda1933dcda466bbf60214968c749118"
+    },
+    {
+      "file": "course_encoder_run.map",
+      "bytes": 996029,
+      "sha256": "8e0395f4a996784b89b3797c600df066a92c4bee2f0f0940030d938094553c2f"
+    },
+    {
+      "file": "course_encoder_serial.bin",
+      "bytes": 154300,
+      "sha256": "e049bed2f3e924922bc5907e481644d6f194bfa555341b8464e4fbf8f117888e"
+    },
+    {
+      "file": "course_encoder_serial.elf",
+      "bytes": 1486984,
+      "sha256": "9be039cb589038d7fc2ef75eb7678a6472296b6ff4cda3960a1278cf9fd71a59"
+    },
+    {
+      "file": "course_encoder_serial.hex",
+      "bytes": 434085,
+      "sha256": "f5b8489cc466bcef1590db8507c1acc0def4b558fa6f2ef283ec3696f771d714"
+    },
+    {
+      "file": "course_encoder_serial.map",
+      "bytes": 996191,
+      "sha256": "64b132fca6b3b90fe29046440cba64f5023ba3b00b4f51cf72582866a0b9709b"
+    },
+    {
+      "file": "course_motor.bin",
+      "bytes": 152060,
+      "sha256": "2b3224d3e09e258958682df14460e2cb56f95ab53a6fa3def3fe94b722eaa254"
+    },
+    {
+      "file": "course_motor.elf",
+      "bytes": 1487024,
+      "sha256": "99300531fdbcee1fe5382d59b599ca4e6911247a4702847131345719fb57d35c"
+    },
+    {
+      "file": "course_motor.hex",
+      "bytes": 427785,
+      "sha256": "4bf5574f3e08a49e972010dcc1d0600d276887c9a323d65a2bffafc8ff805dc5"
+    },
+    {
+      "file": "course_motor.map",
+      "bytes": 992697,
+      "sha256": "30261143446664cf909b48eab0a6c0d0277fcc7f94cef9f0e5f93b8bc84cfc08"
+    },
+    {
+      "file": "course_motor_heapfix.bin",
+      "bytes": 152236,
+      "sha256": "8a42811fa16c25ca6e5a19e99d33ba5d0fbc46449f3fcec5c5b650364314a086"
+    },
+    {
+      "file": "course_motor_heapfix.elf",
+      "bytes": 1486692,
+      "sha256": "2ac7a562bc7d8461ab46ee7cd4530738a9d6b5c2694e1bf26df73c30f3075b17"
+    },
+    {
+      "file": "course_motor_heapfix.hex",
+      "bytes": 428280,
+      "sha256": "6dbb1d8fcbf54b02bb16ac6da7518486ee894377e9ace9a7f4a48565637a42d0"
+    },
+    {
+      "file": "course_motor_heapfix.map",
+      "bytes": 992759,
+      "sha256": "ebcd124361ca9fd6ed5c1110e5aa664042e69d5be59e303182f492a681bc20cb"
+    },
+    {
+      "file": "course_motor_run.bin",
+      "bytes": 151404,
+      "sha256": "901956d59f7d8d6981e2f52ab3de3229b9ac114109d57dd052e556a79ae56a2d"
+    },
+    {
+      "file": "course_motor_run.elf",
+      "bytes": 1472416,
+      "sha256": "a910265aaca795a6bd845fda78c3dd897a3fcd7bd3db72355c5cd95fd47f300a"
+    },
+    {
+      "file": "course_motor_run.hex",
+      "bytes": 425940,
+      "sha256": "dce7a7706d2809b07360c735fd20f5be8ba311fda5c1dd77246006fe0963ae35"
+    },
+    {
+      "file": "course_motor_run.map",
+      "bytes": 990802,
+      "sha256": "fb8032f21a88d2cab3ed40d55d8d94bb8f295ffa9327886c8417b7a58ffb48c9"
+    },
+    {
+      "file": "course_motor_serial.bin",
+      "bytes": 151428,
+      "sha256": "b1c84cefb727ac50214db5d57ef8ffc8e94631cebf308bd8211e9bad4cd6857a"
+    },
+    {
+      "file": "course_motor_serial.elf",
+      "bytes": 1472432,
+      "sha256": "41744d15eb2730b8650845d20a6a564de48a6be0862077e9a7ea0fdbc2a9b032"
+    },
+    {
+      "file": "course_motor_serial.hex",
+      "bytes": 426001,
+      "sha256": "98aa2073f2fcc4b0f6b2ca6afd09ef244315c446ae3cded7f62d827b65f25d43"
+    },
+    {
+      "file": "course_motor_serial.map",
+      "bytes": 990870,
+      "sha256": "a03b3e2ef78dca32c1857b599fbcefe7b1e51a8c75d842c53d6b183fc2771f54"
+    }
+  ]
+}

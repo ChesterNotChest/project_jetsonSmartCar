@@ -4,8 +4,9 @@ backups/** -text
 # Preserve bytes used by firmware checksums on every platform.
 *.bin binary
 *.elf binary
-*.hex -text
+*.hex binary
 *.map -text -diff
+*.patch text eol=lf whitespace=-blank-at-eol,-blank-at-eof
 
 # Build scripts are also run from WSL.
 *.sh text eol=lf

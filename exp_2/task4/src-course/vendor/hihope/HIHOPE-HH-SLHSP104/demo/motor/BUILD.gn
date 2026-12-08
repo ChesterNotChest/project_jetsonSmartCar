@@ -1,0 +1,44 @@
+# Course task 16 motor demo target.
+# The library is linked with -Wl,--whole-archive by the task4 product wrapper,
+# so SYS_RUN() and all motor symbols are retained.
+
+static_library("motor_ctrl") {
+  sources = [ "motor.c" ]
+
+  include_dirs = [
+    ".",
+    "//commonlibrary/utils_lite/include",
+    "//kernel/liteos_m/kal/cmsis",
+    "//device/soc/artery/at32f4xx/liteos_m/include",
+    "//device/soc/artery/at32f4xx/libraries/drivers/inc",
+  ]
+
+  cflags = [
+    "-Wall",
+    "-Wextra",
+    "-Werror=implicit-function-declaration",
+    "-Werror=incompatible-pointer-types",
+    "-Werror=return-type",
+  ]
+}
+
+static_library("motor_demo") {
+  sources = [ "motor_demo.c" ]
+
+  deps = [ ":motor_ctrl" ]
+
+  include_dirs = [
+    ".",
+    "//commonlibrary/utils_lite/include",
+    "//kernel/liteos_m/kal/cmsis",
+    "//kernel/liteos_m/arch/include",
+  ]
+
+  cflags = [
+    "-Wall",
+    "-Wextra",
+    "-Werror=implicit-function-declaration",
+    "-Werror=incompatible-pointer-types",
+    "-Werror=return-type",
+  ]
+}

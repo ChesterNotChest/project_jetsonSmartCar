@@ -1,0 +1,24 @@
+# Course task 17 encoder BSP.
+# This is a static library; the task4 encoder product links it with
+# -Wl,--whole-archive so the strong EXINTx_IRQHandler symbols are retained.
+
+static_library("bsp_encoder") {
+  sources = [ "bsp_encoder.c" ]
+
+  include_dirs = [
+    ".",
+    "//commonlibrary/utils_lite/include",
+    "//kernel/liteos_m/kal/cmsis",
+    "//kernel/liteos_m/arch/include",
+    "//device/soc/artery/at32f4xx/liteos_m/include",
+    "//device/soc/artery/at32f4xx/libraries/drivers/inc",
+  ]
+
+  cflags = [
+    "-Wall",
+    "-Wextra",
+    "-Werror=implicit-function-declaration",
+    "-Werror=incompatible-pointer-types",
+    "-Werror=return-type",
+  ]
+}

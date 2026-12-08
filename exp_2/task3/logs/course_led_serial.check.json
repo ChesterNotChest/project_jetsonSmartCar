@@ -1,0 +1,275 @@
+{
+  "generated_at": "2026-12-08T15:39:15+08:00",
+  "scope": "static host-side checks only; no serial port opened, no flash/reset",
+  "source_root": "/home/chest/ohos-task3-serial",
+  "bin": {
+    "path": "/home/chest/ohos-task3-serial/out/slhsp104/HIHOPE-HH-SLHSP104/bin/HIHOPE-HH-SLHSP104.bin",
+    "size": 148396,
+    "sha256": "02c137a25e8dccc602d04c80bc48839a33e3f5c2cefdd528ea6eda42ad8fc023"
+  },
+  "hex": {
+    "path": "/home/chest/ohos-task3-serial/out/slhsp104/HIHOPE-HH-SLHSP104/bin/HIHOPE-HH-SLHSP104.hex",
+    "sha256": "8d617e1284c924b081f806264076ee790646472ea5ef7c0f93fbb9bb45a8a733",
+    "exists": true
+  },
+  "elf": {
+    "path": "/home/chest/ohos-task3-serial/out/slhsp104/HIHOPE-HH-SLHSP104/unstripped/bin/HIHOPE-HH-SLHSP104",
+    "sha256": "cdac34a52e419bda81d3469dd6d96242ca425bdf9284933bda30ee0fd9ee5352",
+    "size": 1436616
+  },
+  "size": "text\t   data\t    bss\t    dec\t    hex\tfilename\n 146952\t   1432\t   5984\t 154368\t  25b00\t/home/chest/ohos-task3-serial/out/slhsp104/HIHOPE-HH-SLHSP104/unstripped/bin/HIHOPE-HH-SLHSP104",
+  "schematic_evidence": {
+    "image": "exp_2/task4/media/16.机器人外设之电机转动/media/image7.png (MCU-AT32F403A, sheet 3/6)",
+    "observed": "PA10/USART1_RX pin 69 and PA9/USART1_TX pin 70 connect through R69/R65 33Ω to nets CH340_RX/CH340_TX; no other MCU function is drawn on those two pins in this sheet.",
+    "supporting_docs": [
+      "exp_2/task2/at32-template-check/README.md: course schematic PA9/PA10 via R65/R69 to CH340_RX/TX",
+      "exp_2/task2/at32-template-check/OPENHARMONY_ADAPTATION.md: official AN0289 default print UART is USART1 PA9/PA10"
+    ],
+    "assumptions": [
+      "The CH340 and USB connector are populated on the actual board and the net labels correspond to a usable USB-serial path.",
+      "The actual board uses the 8 MHz HEXT and 240 MHz system clock assumed by the course device code, so USART1 is 115200 8N1.",
+      "The full CH340 page, jumper/DTR/RTS wiring, and the physical board revision were not available or measured; no serial port was opened.",
+      "The ROM/ISP bootloader may also use USART1; the application resets and reconfigures USART1 before its banner."
+    ]
+  },
+  "serial_config": {
+    "uart": "USART1",
+    "tx": "PA9",
+    "rx": "PA10",
+    "baud": 115200,
+    "data_bits": 8,
+    "stop_bits": 1,
+    "parity": "none",
+    "flow_control": "none",
+    "dma": false,
+    "remap": false,
+    "disassembly": {
+      "usart1_base_0x40013800": true,
+      "gpioa_base_0x40010800": true,
+      "gpio_pins_9_10_mask_0x600": true,
+      "usart_reset_call": true,
+      "usart_init_call": true,
+      "parity_none_call": true,
+      "flow_none_call": true,
+      "tx_enable_call": true,
+      "rx_enable_call": true,
+      "usart_enable_call": true,
+      "gpio_init_call": true,
+      "no_remap_call": true,
+      "no_dma_call": true,
+      "no_usart2_base": true
+    },
+    "baud_call_site": "main() loads 115200 (0x1c200) and calls uart_print_init"
+  },
+  "vector_table": {
+    "address": "0x08000000",
+    "offset": "0x10000",
+    "initial_sp": "0x20018000",
+    "reset_vector": "0x0800c525",
+    "reset_handler": "0x0800c524",
+    "usart1_vector": "0x0800c56d",
+    "usart2_vector": "0x0800c56d",
+    "usart1_handler_type": "W",
+    "usart2_handler_type": "W"
+  },
+  "heap": {
+    "heap_start": "0x200018f0",
+    "heap_end": "0x20016000",
+    "heap_lenth": "0x14710",
+    "heap_end_minus_start": "0x14710",
+    "stack_limit": "0x20016400",
+    "stack_end": "0x20018000",
+    "size_equals_symbol": true,
+    "within_ram_and_stack": true,
+    "no_old_200k_constant": true,
+    "uses_linker_boundaries": true,
+    "los_mem_init_call": true
+  },
+  "conflict_scan": {
+    "vendor_app_has_no_pa9_pa10": true,
+    "vendor_app_has_no_usart1_driver_init": true,
+    "board_src_has_no_hardcoded_pa9_pa10": true,
+    "board_headers_pa9_pa10_only_serial_macros": true,
+    "no_active_usart1_mux_call": true,
+    "startup_usart1_is_weak": true
+  },
+  "checks": [
+    {
+      "name": "vector_table_at_flash_base",
+      "ok": true,
+      "detail": "0x08000000 (expected 0x08000000)"
+    },
+    {
+      "name": "initial_sp_equals_estack",
+      "ok": true,
+      "detail": "vector=0x20018000 _estack=0x20018000"
+    },
+    {
+      "name": "reset_vector_is_thumb_reset_handler",
+      "ok": true,
+      "detail": "vector=0x0800c525 Reset_Handler=0x0800c524"
+    },
+    {
+      "name": "vector_table_length_covers_usart2",
+      "ok": true,
+      "detail": "97 words"
+    },
+    {
+      "name": "usart1_vector_matches_handler",
+      "ok": true,
+      "detail": "vector=0x0800c56d handler=0x0800c56c type=W"
+    },
+    {
+      "name": "usart2_vector_is_weak_default_not_strong_handler",
+      "ok": true,
+      "detail": "vector=0x0800c56d handler=0x0800c56c type=W"
+    },
+    {
+      "name": "reset_handler_in_image",
+      "ok": true,
+      "detail": "0x0800c524, image ends 0x080243ac"
+    },
+    {
+      "name": "source_header_usart1_pa9_pa10_115200",
+      "ok": true,
+      "detail": "all expected macros present"
+    },
+    {
+      "name": "source_init_uses_usart1_8n1_polling",
+      "ok": true,
+      "detail": "USART1 8N1 polling init/send markers present"
+    },
+    {
+      "name": "source_no_usart1_remap",
+      "ok": true,
+      "detail": "default PA9/PA10 mapping, no USART1_MUX call"
+    },
+    {
+      "name": "source_no_usart2_dma_console",
+      "ok": true,
+      "detail": "old USART2/DMA console removed from active board.c"
+    },
+    {
+      "name": "source_application_banner_and_led_strings",
+      "ok": true,
+      "detail": "boot banner and LED on/off CRLF strings present"
+    },
+    {
+      "name": "disassembly_usart1_init_config",
+      "ok": true,
+      "detail": {
+        "usart1_base_0x40013800": true,
+        "gpioa_base_0x40010800": true,
+        "gpio_pins_9_10_mask_0x600": true,
+        "usart_reset_call": true,
+        "usart_init_call": true,
+        "parity_none_call": true,
+        "flow_none_call": true,
+        "tx_enable_call": true,
+        "rx_enable_call": true,
+        "usart_enable_call": true,
+        "gpio_init_call": true,
+        "no_remap_call": true,
+        "no_dma_call": true,
+        "no_usart2_base": true
+      }
+    },
+    {
+      "name": "disassembly_main_passes_115200",
+      "ok": true,
+      "detail": "main() configures the clock, loads 115200 and calls uart_print_init"
+    },
+    {
+      "name": "disassembly_send_uses_usart_flag_and_data",
+      "ok": true,
+      "detail": "Usart1_send_byte polls USART_TDBE_FLAG and calls usart_data_transmit"
+    },
+    {
+      "name": "disassembly_fputc_calls_usart1",
+      "ok": true,
+      "detail": "fputc -> Usart1_send_byte"
+    },
+    {
+      "name": "disassembly_led_task_behavior",
+      "ok": true,
+      "detail": {
+        "bsp_led_on_call": true,
+        "bsp_led_off_call": true,
+        "printf_call": true,
+        "osDelay_call": true,
+        "delay_500": true
+      }
+    },
+    {
+      "name": "disassembly_main_entry_banner_and_task",
+      "ok": true,
+      "detail": "MainEntry prints banner, initializes PC1 and creates LED_Task"
+    },
+    {
+      "name": "binary_contains_boot_and_led_strings",
+      "ok": true,
+      "detail": {
+        "boot": true,
+        "uart_config": true,
+        "led_on": true,
+        "led_off": true
+      }
+    },
+    {
+      "name": "required_symbols_linked",
+      "ok": true,
+      "detail": {
+        "missing": [],
+        "present": {
+          "LED_Task": "0x0800232c",
+          "MainEntry": "0x08002408",
+          "bsp_led_init": "0x08002274",
+          "bsp_led_on": "0x080022b4",
+          "bsp_led_off": "0x080022f0",
+          "gpio_bits_set": "0x0800ccd0",
+          "gpio_bits_reset": "0x0800ccd8",
+          "osDelay": "0x0800309a",
+          "uart_print_init": "0x0800c570",
+          "Usart1_send_byte": "0x0800c614",
+          "fputc": "0x0800c638"
+        }
+      }
+    },
+    {
+      "name": "heap_boundary_fix_still_effective",
+      "ok": true,
+      "detail": {
+        "heap_start": "0x200018f0",
+        "heap_end": "0x20016000",
+        "heap_lenth": "0x14710",
+        "heap_end_minus_start": "0x14710",
+        "stack_limit": "0x20016400",
+        "stack_end": "0x20018000",
+        "size_equals_symbol": true,
+        "within_ram_and_stack": true,
+        "no_old_200k_constant": true,
+        "uses_linker_boundaries": true,
+        "los_mem_init_call": true
+      }
+    },
+    {
+      "name": "heap_has_los_mem_init",
+      "ok": true,
+      "detail": "OsMemSystemInit calls LOS_MemInit with the linker-derived size"
+    },
+    {
+      "name": "course_source_usart1_conflict_scan",
+      "ok": true,
+      "detail": {
+        "vendor_app_has_no_pa9_pa10": true,
+        "vendor_app_has_no_usart1_driver_init": true,
+        "board_src_has_no_hardcoded_pa9_pa10": true,
+        "board_headers_pa9_pa10_only_serial_macros": true,
+        "no_active_usart1_mux_call": true,
+        "startup_usart1_is_weak": true
+      }
+    }
+  ],
+  "failed_checks": [],
+  "pass": true
+}

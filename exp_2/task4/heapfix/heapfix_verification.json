@@ -1,0 +1,98 @@
+{
+  "task": "course task4 minimal heap-size fix",
+  "generated_at": "2026-12-08T14:48:00+08:00",
+  "workspace": "/home/chest/ohos-task4-course",
+  "source_patch": "exp_2/task4/heapfix/target_config_heapfix.patch",
+  "modified_source": "exp_2/task4/heapfix/target_config.h",
+  "apply_script": "exp_2/task4/heapfix/apply_heapfix.py",
+  "fix": {
+    "file": "device/soc/artery/at32f4xx/liteos_m/include/target_config.h",
+    "before": "#define LOSCFG_SYS_HEAP_SIZE                                200*1024",
+    "after": "#define LOSCFG_SYS_HEAP_SIZE                                ((uint32_t)((uintptr_t)&__heap_end - (uintptr_t)&__heap_start))",
+    "patch_is_single_line": true,
+    "original_course_package_modified": false,
+    "user_ohos_modified": false
+  },
+  "products": {
+    "course_motor_heapfix": {
+      "bin": "exp_2/task4/firmware/course_motor_heapfix.bin",
+      "bytes": 152236,
+      "sha256": "8a42811fa16c25ca6e5a19e99d33ba5d0fbc46449f3fcec5c5b650364314a086",
+      "build_log": "exp_2/task4/logs/course_motor_heapfix.build.log",
+      "build_exit_code": 0,
+      "build_success_line": "course_motor build success",
+      "verify_report": "exp_2/task4/verify_motor_heapfix.json",
+      "heap_start": "0x20001cf8",
+      "heap_end": "0x20016000",
+      "heap_lenth": "0x14308",
+      "heap_lenth_bytes": 82696,
+      "heap_end_minus_start": 82696,
+      "disassembly": "exp_2/task4/artifacts/course_motor_heapfix/course_motor_heapfix.OsMemSystemInit.disassembly.txt",
+      "disassembly_evidence": [
+        "subs r2, r2, r0",
+        "mov r1, r2",
+        "bl LOS_MemInit",
+        ".word 0x20001cf8",
+        ".word 0x20016000"
+      ]
+    },
+    "course_encoder_heapfix": {
+      "bin": "exp_2/task4/firmware/course_encoder_heapfix.bin",
+      "bytes": 154988,
+      "sha256": "23f2a6887b6e5026ea1315c42c751e238f6cce235ba8660ea74a7aabcfb3eaee",
+      "build_log": "exp_2/task4/logs/course_encoder_heapfix.build.log",
+      "build_exit_code": 0,
+      "build_success_line": "course_encoder build success",
+      "verify_report": "exp_2/task4/verify_encoder_heapfix.json",
+      "heap_start": "0x20001d08",
+      "heap_end": "0x20016000",
+      "heap_lenth": "0x142f8",
+      "heap_lenth_bytes": 82680,
+      "heap_end_minus_start": 82680,
+      "disassembly": "exp_2/task4/artifacts/course_encoder_heapfix/course_encoder_heapfix.OsMemSystemInit.disassembly.txt",
+      "disassembly_evidence": [
+        "subs r2, r2, r0",
+        "mov r1, r2",
+        "bl LOS_MemInit",
+        ".word 0x20001d08",
+        ".word 0x20016000"
+      ]
+    }
+  },
+  "preserved_previous_bins": {
+    "course_motor.bin": {
+      "bytes": 152060,
+      "sha256": "2b3224d3e09e258958682df14460e2cb56f95ab53a6fa3def3fe94b722eaa254"
+    },
+    "course_encoder.bin": {
+      "bytes": 154812,
+      "sha256": "18936531bb481e32ad9a00b1d6b50e3f01003a73aec881ea5c2e8e8107e89ae6"
+    },
+    "car_motor.bin": {
+      "bytes": 136648,
+      "sha256": "99fee9495a43ebf33e1cff95424811192f79e9e2f5152dfdfca697bb883f24ec"
+    },
+    "car_encoder.bin": {
+      "bytes": 137888,
+      "sha256": "76e5011b8ee7b0fc7ee72b519269d3ce4eb21c05d121bc904fe6d8f5c281d365"
+    }
+  },
+  "checks": {
+    "new_hashes_differ_from_previous": true,
+    "heap_lenth_equals_end_minus_start": true,
+    "disassembly_computes_end_minus_start": true,
+    "los_mem_init_receives_computed_size": true,
+    "no_200k_fixed_constant_in_heap_init": true,
+    "old_bins_unchanged": true,
+    "static_verification_passed": true
+  },
+  "hardware_tested": false,
+  "flash_approved": false,
+  "residual_risks": [
+    "The fix only aligns the configured heap size with the linker-defined __heap_start/__heap_end; it has not been run on hardware.",
+    "Motor operation still requires lifted wheels, current limiting, an immediately accessible power cut, and verification of direction/stop behavior.",
+    "If the runtime actually needs more than the linker-defined ~80.8 KiB heap, allocation failures or stack pressure may still occur; the heap and stack remain adjacent in the same 96 KiB RAM.",
+    "Pin maps, encoder calibration, UART path and PWM clock remain hardware-unverified as recorded in COURSE_TASK4_REPORT.md.",
+    "Do not flash or run before the bench safety checks; this build is compile/static-evidence only."
+  ]
+}

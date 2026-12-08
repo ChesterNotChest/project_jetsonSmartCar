@@ -1,0 +1,137 @@
+{
+  "task": "exp_2 task3 LED - minimal linker-bound heap fix",
+  "generated_at": "2026-12-08T14:47:00+08:00",
+  "overall_status": "STATIC_PASS_HEAP_BOUNDED_NOT_HARDWARE_TESTED",
+  "passed": true,
+  "build": {
+    "product": "HIHOPE-HH-SLHSP104",
+    "result": "build success",
+    "exit_code": 0,
+    "cost": "0:00:20",
+    "compiler_errors": 0,
+    "compiler_warnings": 0,
+    "log": "logs/course_led_heapfix.build.log",
+    "note": "Incremental build after forcing kernel object regeneration; 158 build steps reported, exit 0."
+  },
+  "firmware": {
+    "bin": {
+      "path": "firmware/course_led_heapfix.bin",
+      "bytes": 148956,
+      "sha256": "8645ab9ac0b1371fa69f240f32e46da927b99e33e4dc4f86336a943b2f322574"
+    },
+    "elf": {
+      "path": "firmware/course_led_heapfix.elf",
+      "sha256": "c551d486f2070b23054e50b44cdb86a71c1bc2e2c40bbbcd3c4e6fe7af460674"
+    },
+    "hex": {
+      "path": "firmware/course_led_heapfix.hex",
+      "sha256": "01351a93a5083f0144428c458d7529ecd1fe984c05a6accbea6a9c4bab8a099b"
+    },
+    "initial_sp": "0x20018000",
+    "reset_vector": "0x0800c50d",
+    "reset_handler": "0x0800c50c"
+  },
+  "source_patch": {
+    "path": "course_build/patches/0001-liteos-heap-size-from-linker.patch",
+    "file": "device/soc/artery/at32f4xx/liteos_m/include/target_config.h",
+    "line": 99,
+    "old": "#define LOSCFG_SYS_HEAP_SIZE 200*1024",
+    "new": "#define LOSCFG_SYS_HEAP_SIZE ((UINTPTR)(&__heap_end) - (UINTPTR)(&__heap_start))",
+    "changed_lines": "-1/+1",
+    "original_attachment_sha256": "a4e5e193bf2cad8b10ba3a8194c268c9b6300253db43d7b1e1709b467408ad0c",
+    "isolated_patched_sha256": "3de5c9765b079c838d699e962dd3fc355f7632067fd4231b2dedf085f24baa3a"
+  },
+  "linker_symbols": {
+    "__heap_start": "0x20001cf0",
+    "__heap_end": "0x20016000",
+    "__heap_lenth": "0x14310",
+    "__stack_limit": "0x20016400",
+    "__stack_end": "0x20018000",
+    "_estack": "0x20018000"
+  },
+  "runtime_evidence": {
+    "OsMemSystemInit": "0x08007c20",
+    "LOS_MemInit": "0x08007368",
+    "boundary_loads": [
+      "0x20001cf0 (__heap_start)",
+      "0x20016000 (__heap_end)"
+    ],
+    "size_calculation": "subs r2, r2, r0 => 0x20016000 - 0x20001cf0 = 0x14310",
+    "configured_heap_size": "0x14310 (82,704 bytes)",
+    "runtime_pool_end": "0x20016000",
+    "end_node": "0x20015ff8",
+    "end_node_writes": [
+      "0x20015ff8",
+      "0x20015ffc"
+    ],
+    "within_heap_end": true,
+    "within_ram_end": true,
+    "forbidden_200k_constant_present": false
+  },
+  "led_code": {
+    "LED_Task": "0x0800232c",
+    "MainEntry": "0x08002408",
+    "bsp_led_init": "0x08002274",
+    "bsp_led_on": "0x080022b4",
+    "bsp_led_off": "0x080022f0",
+    "osDelay": "0x08003086",
+    "unchanged_vs_pre_fix_course_elf": true
+  },
+  "preserved": {
+    "course_led.bin": {
+      "bytes": 148780,
+      "sha256": "d767fc05dcc9ab8c4e4c80af68e4e74d4f8d8738a73fbb87a16ac60bcb45e427",
+      "status": "pre-fix build, still not flashable"
+    },
+    "car_led.bin": {
+      "bytes": 135320,
+      "sha256": "0427f3e79113a8ae94712ce34cb1f285fa71fac54a13597a69badba33733656c",
+      "status": "old firmware, unchanged"
+    },
+    "course_attachment_target_config": {
+      "sha256": "a4e5e193bf2cad8b10ba3a8194c268c9b6300253db43d7b1e1709b467408ad0c",
+      "status": "unchanged"
+    }
+  },
+  "comparison": {
+    "vs_pre_fix_course_led": {
+      "old_sha256": "d767fc05dcc9ab8c4e4c80af68e4e74d4f8d8738a73fbb87a16ac60bcb45e427",
+      "new_sha256": "8645ab9ac0b1371fa69f240f32e46da927b99e33e4dc4f86336a943b2f322574",
+      "old_bytes": 148780,
+      "new_bytes": 148956,
+      "size_delta": 176,
+      "differing_bytes_in_common": 116383,
+      "first_diff_offset": 4,
+      "note": "LED task/PC1 symbol addresses unchanged; heap init and layout shifted."
+    },
+    "vs_old_car_led": {
+      "old_sha256": "0427f3e79113a8ae94712ce34cb1f285fa71fac54a13597a69badba33733656c",
+      "new_sha256": "8645ab9ac0b1371fa69f240f32e46da927b99e33e4dc4f86336a943b2f322574",
+      "old_bytes": 135320,
+      "new_bytes": 148956,
+      "size_delta": 13636,
+      "differing_bytes_in_common": 127102,
+      "first_diff_offset": 4,
+      "note": "Different vendor/device build; not a one-line delta."
+    }
+  },
+  "checks": {
+    "build_exit_zero": true,
+    "heap_size_derived_from_linker_symbols": true,
+    "no_200k_heap_constant": true,
+    "runtime_pool_end_within_heap_end": true,
+    "end_node_within_ram": true,
+    "led_task_addresses_unchanged": true,
+    "pre_fix_bins_preserved": true,
+    "original_attachment_unchanged": true,
+    "single_line_patch": true
+  },
+  "hardware_operations": "none",
+  "flash_approved": false,
+  "hardware_tested": false,
+  "caveats": [
+    "Host-side rebuild and static audit only; no flash, reset, serial, or board operation.",
+    "The first incremental build did not recompile kernel.los_memory.o; kernel objects were regenerated to make this image valid.",
+    "course_led_heapfix.bin is not hardware-tested; static heap-boundary checks pass."
+  ]
+}

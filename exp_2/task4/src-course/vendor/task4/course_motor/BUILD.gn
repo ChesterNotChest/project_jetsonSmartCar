@@ -1,0 +1,21 @@
+# Course task 16 product wrapper.
+#
+# It reuses the real course package's HIHOPE board, Artery SoC and LiteOS-M
+# kernel, and links only the task4 motor application.  The original
+# HIHOPE-HH-SLHSP104 product (with its LED demo) is left untouched.
+
+import("//device/soc/artery/at32f4xx/util/util.gni")
+
+at32f4xxx_firmware("course_motor") {
+  explicit_libs = [
+    "bootstrap",
+    "broadcast",
+    "motor_ctrl",
+    "motor_demo",
+  ]
+
+  deps = [
+    "//build/lite:ohos",
+    "//vendor/hihope/HIHOPE-HH-SLHSP104/demo/motor:motor_demo",
+  ]
+}
