@@ -1,0 +1,25 @@
+static_library("gas_demo") {
+  sources = [
+    "gas.c",
+    "main.c",
+  ]
+
+  deps = [ "//vendor/hihope/HIHOPE-HH-SLHSP104/demo/sensor_adc:sensor_adc" ]
+
+  include_dirs = [
+    ".",
+    "//vendor/hihope/HIHOPE-HH-SLHSP104/demo/sensor_adc",
+    "//commonlibrary/utils_lite/include",
+    "//kernel/liteos_m/kal/cmsis",
+    "//device/soc/artery/at32f4xx/liteos_m/include",
+    "//device/soc/artery/at32f4xx/libraries/drivers/inc",
+  ]
+
+  cflags = [
+    "-Wall",
+    "-Wextra",
+    "-Werror=implicit-function-declaration",
+    "-Werror=incompatible-pointer-types",
+    "-Werror=return-type",
+  ]
+}

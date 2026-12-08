@@ -1,0 +1,10 @@
+{
+  "parts": {
+    "product_course_pm25": {
+      "module_list": [
+        "//vendor/task6/course_pm25:course_pm25"
+      ]
+    }
+  },
+  "subsystem": "product_course_pm25"
+}

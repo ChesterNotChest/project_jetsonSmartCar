@@ -1,0 +1,10 @@
+{
+  "parts": {
+    "product_course_light": {
+      "module_list": [
+        "//vendor/task6/course_light:course_light"
+      ]
+    }
+  },
+  "subsystem": "product_course_light"
+}

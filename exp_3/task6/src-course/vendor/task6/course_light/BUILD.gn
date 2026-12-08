@@ -1,0 +1,20 @@
+# Task-6 light product wrapper.
+# Reuses the real course HIHOPE-HH-SLHSP104 board, Artery SoC and LiteOS-M
+# kernel; only the light demo and the shared ADC helper are linked.
+
+import("//device/soc/artery/at32f4xx/util/util.gni")
+
+at32f4xxx_firmware("course_light") {
+  explicit_libs = [
+    "bootstrap",
+    "broadcast",
+    "sensor_adc",
+    "light_demo",
+  ]
+
+  deps = [
+    "//build/lite:ohos",
+    "//vendor/hihope/HIHOPE-HH-SLHSP104/demo/sensor_adc:sensor_adc",
+    "//vendor/hihope/HIHOPE-HH-SLHSP104/demo/light_ill:light_demo",
+  ]
+}

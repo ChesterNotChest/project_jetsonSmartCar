@@ -1,0 +1,209 @@
+<h3>任务七：智能小车数据采集能力实现——GPS与北斗定位数据采集</h3>
+<h4>实验任务与目标</h4>
+<p>我们首先通过 UART7 接收 GPS/北斗双模模块输出的 NMEA 报文，解析 UTC 时间、纬度、经度、南北半球、东西半球和定位有效性，并通过串口打印。目标是掌握 UART 的 GPIO 复用、波特率和帧格式配置，掌握接收中断与不定长帧处理，掌握 GPRMC/GNRMC 字段解析，并把驱动接入 OpenHarmony 4.1 的南向工程。</p>
+
+<h4>实验器材与环境</h4>
+<p>AT32F403A-LQFP100 智能车主板（HIHOPE-HH-SLHSP104）、GPS/北斗双模定位模块、有源天线、CH340 USB 转串口、5V 电源和杜邦线。模块 TX 接 PE7，模块 RX 接 PE8，双方 GND 共地。</p>
+<p>Windows 11、VS Code、WSL2 Ubuntu 24.04、OpenHarmony 4.1 Release（LiteOS-M）、ARM GCC 10.3-2021.10、GN、Ninja、Python 3.10 和 build.py。串口使用 115200、8 数据位、1 停止位、无校验、无流控。</p>
+
+<h4>实验内容与步骤</h4>
+<h5>（一）配置 UART7 引脚和参数</h5>
+<p>我们首先打开 GPIOE 和 UART7 时钟，把 PE8 配成复用推挽输出作为 TX，把 PE7 配成输入上拉作为 RX。UART7 使用 115200、8N1、无硬件流控，发送和接收都使能，并打开 RDBF 接收中断。IDLE 不参与分帧，不使能 IDLE 中断，避免中断标志没有清导致重复进入。</p>
+
+<h5>（二）整理驱动接口</h5>
+<p>随后在 uart7_gps 目录建立头文件、源文件和 main.c。头文件定义接收缓存、UTC、纬度、经度、半球和有效性字段，并声明 uart7_init、发送函数、CLR_Buf、clrStruct、parseGpsBuffer、printGpsBuffer 等接口。源文件中定义 _SaveData Save_Data，供中断和解析函数共用。</p>
+
+<h5>（三）中断接收不定长帧</h5>
+<p>然后按字节接收：收到 $ 就把长度清零，重新开始一帧；否则写入 GPSRX_BUFF，写入前检查长度不超过 255。长度达到 6 之后，再判断第 0 字节是否为 $、第 4 字节是否为 M、第 5 字节是否为 C，筛选 GPRMC 和 GNRMC。收到换行符时，把整帧复制到 Save_Data.GPS_Buffer，置 isGetData，再清空缓存。</p>
+
+<h5>（四）解析 NMEA 字段</h5>
+<p>解析函数先去掉行尾的回车换行符，再按逗号切分。GPRMC/GNRMC 的第 1 字段是 UTC，第 2 字段是定位状态，第 3 字段是纬度，第 4 字段是 N/S，第 5 字段是经度，第 6 字段是 E/W。定位状态为 A 表示有效，为 V 表示无效；每个字段复制时限制长度并补结束符。</p>
+
+<h5>（五）创建采集线程和入口</h5>
+<p>GPS_TASK 循环调用 parseGpsBuffer 和 printGpsBuffer，每轮让出 10 个 tick，避免空转。入口函数先调用 uart7_init(115200) 和 clrStruct，打印 GPS START，再创建 4 KB 栈、osPriorityNormal 的 GPS_TASK，最后用 APP_FEATURE_INIT 挂入启动流程。</p>
+
+<h5>（六）构建和采集</h5>
+<p>为 uart7_gps 目录编写 BUILD.gn，把静态库加入产品配置，用 build.py 编译出 bin 和 hex。烧录后打开 115200 串口，把天线放到窗边或室外，等待模块冷启动。串口先出现 GPS START，随后出现 $GNRMC 或 $GPRMC 原始帧，再出现 UTC、LAT、LON 的解析结果。</p>
+
+<h4>核心程序代码</h4>
+<p>UART7 初始化负责 PE7/PE8、115200 8N1 和 RDBF 中断：</p>
+<pre lang="c"><code>
+void uart7_init(uint32_t bound)
+{
+    gpio_init_type gpio_init_struct;
+
+    crm_periph_clock_enable(CRM_GPIOE_PERIPH_CLOCK, TRUE);
+    crm_periph_clock_enable(CRM_UART7_PERIPH_CLOCK, TRUE);
+    gpio_default_para_init(&amp;gpio_init_struct);
+
+    gpio_init_struct.gpio_drive_strength = GPIO_DRIVE_STRENGTH_STRONGER;
+    gpio_init_struct.gpio_out_type = GPIO_OUTPUT_PUSH_PULL;
+    gpio_init_struct.gpio_mode = GPIO_MODE_MUX;
+    gpio_init_struct.gpio_pins = GPIO_PINS_8;      /* PE8 = TX */
+    gpio_init_struct.gpio_pull = GPIO_PULL_NONE;
+    gpio_init(GPIOE, &amp;gpio_init_struct);
+
+    gpio_init_struct.gpio_mode = GPIO_MODE_INPUT;
+    gpio_init_struct.gpio_pins = GPIO_PINS_7;      /* PE7 = RX */
+    gpio_init_struct.gpio_pull = GPIO_PULL_UP;
+    gpio_init(GPIOE, &amp;gpio_init_struct);
+
+    nvic_irq_enable(UART7_IRQn, 0, 6);
+    usart_init(UART7, bound, USART_DATA_8BITS, USART_STOP_1_BIT);
+    usart_hardware_flow_control_set(UART7, USART_HARDWARE_FLOW_NONE);
+    usart_parity_selection_config(UART7, USART_PARITY_NONE);
+    usart_transmitter_enable(UART7, TRUE);
+    usart_receiver_enable(UART7, TRUE);
+    usart_interrupt_enable(UART7, USART_RDBF_INT, TRUE);
+    usart_enable(UART7, TRUE);
+}
+</code></pre>
+<p>中断按 $ 分帧，索引帧头前先判断长度，只保留 GPRMC/GNRMC：</p>
+<pre lang="c"><code>
+#define GPSRX_LEN_MAX 255
+unsigned char GPSRX_BUFF[GPSRX_LEN_MAX];
+volatile unsigned char GPSRX_LEN = 0;
+_SaveData Save_Data;
+
+void UART7_IRQHandler(void)
+{
+    uint8_t ch;
+
+    if (usart_flag_get(UART7, USART_RDBF_FLAG) == RESET) {
+        return;
+    }
+    usart_flag_clear(UART7, USART_RDBF_FLAG);
+    ch = usart_data_receive(UART7);
+
+    if (ch == '$') {
+        GPSRX_LEN = 0;
+    }
+    if (GPSRX_LEN &lt; GPSRX_LEN_MAX) {
+        GPSRX_BUFF[GPSRX_LEN++] = ch;
+    }
+
+    if (GPSRX_LEN &gt;= 6 &amp;&amp;
+        GPSRX_BUFF[0] == '$' &amp;&amp;
+        GPSRX_BUFF[4] == 'M' &amp;&amp;
+        GPSRX_BUFF[5] == 'C' &amp;&amp;
+        ch == '\n') {
+        memset(Save_Data.GPS_Buffer, 0, GPS_Buffer_Length);
+        memcpy(Save_Data.GPS_Buffer, GPSRX_BUFF, GPSRX_LEN);
+        Save_Data.isGetData = 1;
+        GPSRX_LEN = 0;
+        memset(GPSRX_BUFF, 0, GPSRX_LEN_MAX);
+    }
+}
+</code></pre>
+<p>解析函数按逗号取 7 个字段，字段拷贝带长度限制：</p>
+<pre lang="c"><code>
+static void copy_field(char *dst, size_t n, const char *src)
+{
+    if (n == 0) {
+        return;
+    }
+    strncpy(dst, src, n - 1);
+    dst[n - 1] = '\0';
+}
+
+void parseGpsBuffer(void)
+{
+    char *field[7];
+    char *p;
+    int i;
+
+    if (!Save_Data.isGetData) {
+        return;
+    }
+    Save_Data.isGetData = 0;
+    Save_Data.GPS_Buffer[strcspn(Save_Data.GPS_Buffer, "\r\n")] = '\0';
+    printf("RAW:%s\r\n", Save_Data.GPS_Buffer);
+
+    p = Save_Data.GPS_Buffer;
+    for (i = 0; i &lt; 7; i++) {
+        field[i] = p;
+        p = strchr(p, ',');
+        if (p == NULL) {
+            errorLog(1);
+            return;
+        }
+        *p++ = '\0';
+    }
+
+    copy_field(Save_Data.UTCTime, UTCTime_Length, field[1]);
+    copy_field(Save_Data.latitude, latitude_Length, field[3]);
+    copy_field(Save_Data.N_S, N_S_Length, field[4]);
+    copy_field(Save_Data.longitude, longitude_Length, field[5]);
+    copy_field(Save_Data.E_W, E_W_Length, field[6]);
+    Save_Data.isUsefull = (field[2][0] == 'A') ? 1 : 0;
+    Save_Data.isParseData = 1;
+}
+</code></pre>
+<p>采集线程和入口负责解析、打印和创建线程：</p>
+<pre lang="c"><code>
+void errorLog(int num)
+{
+    printf("GPS_ERROR:%d\r\n", num);
+}
+
+void printGpsBuffer(void)
+{
+    if (!Save_Data.isParseData) {
+        return;
+    }
+    Save_Data.isParseData = 0;
+    printf("UTC:%s\r\n", Save_Data.UTCTime);
+    if (Save_Data.isUsefull) {
+        printf("LAT:%s %s\r\n", Save_Data.latitude, Save_Data.N_S);
+        printf("LON:%s %s\r\n", Save_Data.longitude, Save_Data.E_W);
+    } else {
+        printf("GPS DATA is not usefull!\r\n");
+    }
+}
+
+static void *GPS_TASK(void *arg)
+{
+    (void)arg;
+    while (1) {
+        parseGpsBuffer();
+        printGpsBuffer();
+        osDelay(10);
+    }
+}
+
+static void GpsExampleEntry(void)
+{
+    uart7_init(115200);
+    clrStruct();
+    printf("GPS START!\r\n");
+
+    osThreadAttr_t attr = {0};
+    attr.name = "GPS_TASK";
+    attr.stack_size = 1024 * 4;
+    attr.priority = osPriorityNormal;
+    if (osThreadNew((osThreadFunc_t)GPS_TASK, NULL, &amp;attr) == NULL) {
+        printf("[GpsExampleEntry] create GPS_TASK NG\r\n");
+    }
+}
+APP_FEATURE_INIT(GpsExampleEntry);
+</code></pre>
+
+<h4>实验结果与分析</h4>
+<p>定位结果按原始 NMEA 帧和解析值逐字段核对：UTC 是否为 hhmmss.sss，纬度是否为 ddmm.mmmm，经度是否为 dddmm.mmmm，N/S、E/W 是否与模块输出一致，定位状态是 A 还是 V。原始帧和解析结果要成对记录，避免只保留解析后的数字。</p>
+<p>TODO 工作：烧录后把天线放到窗边或室外，等待首次定位；采集至少 5 帧有效定位，记录原始 $GNRMC 帧和 UTC、LAT、LON 输出，并保存串口日志。</p>
+<p>截图指引：截取一帧 $GNRMC 原始报文及其后面的 UTC、LAT、LON 解析输出，放在下方空表格处；截图要能看清字段对应关系。</p>
+<table><colgroup><col width="700"/></colgroup><tbody><tr><td><p></p></td></tr></tbody></table>
+
+
+<h4>问题与解决方法</h4>
+<p><b>1. 中断索引越界。</b>在读取 GPSRX_BUFF[4] 和 GPSRX_BUFF[5] 前先判断 GPSRX_LEN 是否达到 6，短帧直接跳过；写入前也检查长度小于 255。</p>
+<p><b>2. errorLog 死循环。</b>原示例用 while(1) 打印错误，我们改成打印一次后返回，让线程继续接收下一帧。</p>
+<p><b>3. Save_Data 只有 extern。</b>在 uart7_gps.c 中给出 _SaveData Save_Data 的定义，否则链接阶段会报未定义符号。</p>
+<p><b>4. 字段拷贝溢出。</b>用 copy_field 按目标长度减一拷贝并补结束符；解析前用 clrStruct 清空结构体，避免上一帧的残留。</p>
+<p><b>5. TX/RX 接反或波特率不匹配。</b>确认模块 TX 接 PE7、模块 RX 接 PE8、双方共地；先用 115200 8N1 接收原始帧，看到 $ 开头的数据后再调解析。</p>
+<p><b>6. 室内收不到定位。</b>先看有没有原始 NMEA 帧：有帧但状态是 V，说明模块在工作但还没定位，把天线移到窗边或室外继续等；完全没有帧，再查接线、供电和波特率。</p>
+<p><b>7. 中断向量或入口被裁掉。</b>检查启动文件里的 UART7_IRQHandler 弱符号是否被强符号覆盖，应用库是否用 whole-archive 链接，编译后用 nm 检查 UART7_IRQHandler 和 GpsExampleEntry。</p>
+
+<h4>实验结论</h4>
+<p>我们完成了 UART7 驱动、NMEA 帧接收和字段解析的代码整理，关键点是按 $ 分帧、筛选 GPRMC/GNRMC、按逗号解析字段和用 A/V 判断定位有效性。</p>
+<p>定位数据在结果节记录后补充，重点记录原始帧、UTC、经纬度和定位状态。</p>

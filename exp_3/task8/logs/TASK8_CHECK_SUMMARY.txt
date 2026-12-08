@@ -1,0 +1,17 @@
+=== Task 8 build/static verification summary ===
+2026-12-08T16:07:07+08:00
+all_pass=True
+total_checks=126 total_failed=0
+duplicate_bin_sha256=False
+
+variant              bin sha256[:16]      checks fail  heap_used build_rc cc_warn cc_err     cost
+--------------------------------------------------------------------------------------------------------------
+task8_delay       148564 b3529302ba7b7e5b     21    0    0x14710        0       0      0  0:00:03
+task8_thread      151188 f2c5c872ce11c2cd     21    0    0x14708        0       0      0  0:00:03
+task8_mutex       149836 857b35391a95a308     21    0    0x14708        0       0      0  0:00:04
+task8_msgq        150372 e6069e5bd6b71bb8     21    0    0x14708        0       0      0  0:00:04
+task8_semaphore   150892 33d459bc701b6575     21    0    0x14678        0       0      0  0:00:04
+task8_chassis     152908 1a218e37cb91e92d     21    0    0x146d8        0       0      0  0:00:04
+
+=== failures ===
+none

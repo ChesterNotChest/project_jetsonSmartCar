@@ -1,0 +1,16 @@
+# Task-6 BME280 pressure product wrapper.
+
+import("//device/soc/artery/at32f4xx/util/util.gni")
+
+at32f4xxx_firmware("course_bme280") {
+  explicit_libs = [
+    "bootstrap",
+    "broadcast",
+    "bme280_demo",
+  ]
+
+  deps = [
+    "//build/lite:ohos",
+    "//vendor/hihope/HIHOPE-HH-SLHSP104/demo/bme280:bme280_demo",
+  ]
+}

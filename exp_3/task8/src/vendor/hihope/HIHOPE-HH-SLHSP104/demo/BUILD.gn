@@ -1,0 +1,12 @@
+import("//build/lite/config/component/lite_component.gni")
+
+lite_component("demo_group") {
+  features = [
+    "task8_delay:task8_delay",
+    "task8_thread:task8_thread",
+    "task8_mutex:task8_mutex",
+    "task8_msgq:task8_msgq",
+    "task8_semaphore:task8_semaphore",
+    "task8_chassis:task8_chassis",
+  ]
+}

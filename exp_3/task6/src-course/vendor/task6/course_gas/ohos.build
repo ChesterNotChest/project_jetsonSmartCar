@@ -1,0 +1,10 @@
+{
+  "parts": {
+    "product_course_gas": {
+      "module_list": [
+        "//vendor/task6/course_gas:course_gas"
+      ]
+    }
+  },
+  "subsystem": "product_course_gas"
+}

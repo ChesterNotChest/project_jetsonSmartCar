@@ -1,0 +1,11 @@
+--- a/vendor/hihope/HIHOPE-HH-SLHSP104/demo/bme280/main.c
++++ b/vendor/hihope/HIHOPE-HH-SLHSP104/demo/bme280/main.c
+@@ -34,7 +34,7 @@
+ {
+     osThreadAttr_t attr;
+ 
+-    printf("course_bme280 boot\r\n");
++    printf("course_bme280 boot; i2c ADDR7F fix\r\n");
+     printf("sensor=bme280 i2c=I2C3 PA8/PC9 addr=0x76 uart=USART1 PA9/PA10 115200 8N1\r\n");
+ 
+     bme280_init();

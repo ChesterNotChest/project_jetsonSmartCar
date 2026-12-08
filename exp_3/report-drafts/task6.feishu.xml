@@ -1,0 +1,153 @@
+<h3>任务六：智能小车数据采集能力实现——光照、可燃气体、气压、PM2.5数据采集</h3>
+<h4>实验任务与目标</h4>
+<p>我们首先在 AT32F403A 智能车主板上完成光照度、可燃气体、气压和 PM2.5 四类环境数据的采集，并把结果通过 USART1 串口周期输出。目标是掌握 ADC 校准、软件触发与比例换算，掌握 BME280 的 I2C 读写与补偿计算，掌握 PM2.5 的 GPIO 时序控制，并把四路驱动接入 OpenHarmony 4.1 的南向工程。</p>
+<p>三个模拟传感器 light、gas、PM2.5 共用 ADC2 的初始化与读取函数；BME280 走 I2C3，不占用 ADC。四个传感器分别编译为独立产品，避免多个入口同时运行。</p>
+
+<h4>实验器材与环境</h4>
+<p>AT32F403A-LQFP100 智能车主板（HIHOPE-HH-SLHSP104）、光照传感器、MQ2 可燃气体传感器、BME280 气压传感器、PM2.5 传感器、CH340 USB 转串口、5V 电源和杜邦线。</p>
+<p>Windows 11、VS Code、WSL2 Ubuntu 24.04、OpenHarmony 4.1 Release（LiteOS-M）、ARM GCC 10.3-2021.10、GN、Ninja、Python 3.10 和 build.py。串口使用 USART1 的 PA9/PA10，115200、8N1、无流控。</p>
+
+<h4>实验内容与步骤</h4>
+<h5>（一）核对引脚和接口</h5>
+<p>我们首先按原理图核对四路接口：光照接 PA5，对应 ADC2 通道 5；可燃气体接 PA4，对应 ADC2 通道 4；PM2.5 接 PA6，对应 ADC2 通道 6，指示灯接 PC8；BME280 挂在 I2C3 上，SCL 为 PA8，SDA 为 PC9，7 位地址为 0x76。课程文档的气体代码把 PA4 配成模拟输入，读取却写通道 5，我们按 PA4 对应的通道 4 整理。</p>
+
+<h5>（二）三个模拟传感器共用 ADC2</h5>
+<p>随后把 ADC2 的初始化放到 sensor_adc.c：独立模式、右对齐、单通道、单次转换、软件触发，先校准再使能。sensor_adc_read 负责设置通道、触发转换、轮询完成标志并读取结果，轮询上限为 1000000 次，超时返回 0xFFFF。光照、可燃气体和 PM2.5 都调用这一份读取函数，BME280 不经过 ADC。</p>
+
+<h5>（三）光照和可燃气体采集</h5>
+<p>光照 demo 读取 ADC_CHANNEL_5，按采样值与 4095 的比值换算成百分比，输出 light:xx%。可燃气体 demo 读取 ADC_CHANNEL_4，同样按比例换算成百分比，输出 gas_value:xx%。MQ2 上电后先预热，正式记录前先在洁净空气中确认基线。</p>
+
+<h5>（四）BME280 气压采集</h5>
+<p>BME280 使用 I2C3，初始化时先复位，读芯片 ID，读 0x88 开始的 24 字节补偿参数，再写 ctrl_hum、config、ctrl_meas 进入 normal 模式。采集时从 0xF7 连续读 6 字节，按数据手册补偿温度和压力，压力单位为 hPa，温度单位为摄氏度。</p>
+
+<h5>（五）PM2.5 采集</h5>
+<p>PM2.5 的 PA6 配置为模拟输入，PC8 配置为推挽输出。每次读取先把 PC8 拉低，DWT 延时 280 微秒，采样 ADC 通道 6，再延时 23 微秒，拉高 PC8，最后延时 9680 微秒。采样值按 0.17 乘采样值再减 0.1 换算成微克每立方米，超时返回 -1.0。</p>
+
+<h5>（六）四个独立产品</h5>
+<p>然后按 course_light、course_gas、course_bme280、course_pm25 四个产品组织构建。前三个产品链接 sensor_adc 和对应的模拟传感器 demo，BME280 产品链接 bme280_demo 和 i2c_application.c。每个产品都有自己的 main.c 和 Sensor_Task，光照、气体、PM2.5 的周期为 200 毫秒，BME280 的周期为 1000 毫秒，线程栈为 5 KB。</p>
+
+<h4>核心程序代码</h4>
+<p>三个模拟传感器共用的 ADC 读取函数带超时保护：</p>
+<pre lang="c"><code>
+#define SENSOR_ADC_TIMEOUT 1000000U
+#define SENSOR_ADC_INVALID 0xFFFFU
+
+uint16_t sensor_adc_read(adc_channel_select_type channel)
+{
+    uint32_t timeout;
+
+    adc_ordinary_channel_set(ADC2, channel, 1, ADC_SAMPLETIME_28_5);
+    adc_ordinary_software_trigger_enable(ADC2, AT_TRUE);
+
+    for (timeout = 0; timeout &lt; SENSOR_ADC_TIMEOUT; timeout++) {
+        if (adc_flag_get(ADC2, ADC_CCE_FLAG) != RESET) {
+            adc_flag_clear(ADC2, ADC_CCE_FLAG);
+            return adc_ordinary_conversion_data_get(ADC2);
+        }
+    }
+    return SENSOR_ADC_INVALID;
+}
+</code></pre>
+<p>光照和可燃气体只在通道号、无效值和打印字段上不同，换算都采用 ADC 比例：</p>
+<pre lang="c"><code>
+uint16_t light_get_data(void)
+{
+    uint16_t adc_value = sensor_adc_read(ADC_CHANNEL_5);
+
+    if (adc_value == SENSOR_ADC_INVALID) {
+        return LIGHT_ILL_INVALID;
+    }
+    return (uint16_t)(((float)adc_value / 4095.0f) * 100.0f);
+}
+
+uint16_t gas_get_data(void)
+{
+    uint16_t adc_value = sensor_adc_read(ADC_CHANNEL_4);
+
+    if (adc_value == SENSOR_ADC_INVALID) {
+        return GAS_INVALID;
+    }
+    return (uint16_t)(((float)adc_value / 4095.0f) * 100.0f);
+}
+</code></pre>
+<p>PM2.5 用 DWT 微秒延时控制 PC8 的脉冲时序：</p>
+<pre lang="c"><code>
+#define PM25_ADC_CHANNEL ADC_CHANNEL_6
+#define PM25_ADC_PIN GPIO_PINS_6
+#define PM25_LED_PIN GPIO_PINS_8
+#define PM25_LED_GPIO GPIOC
+
+float pm25_get_data(void)
+{
+    uint16_t adc_value;
+
+    gpio_bits_reset(PM25_LED_GPIO, PM25_LED_PIN);
+    dwt_delay_us(280);
+    adc_value = sensor_adc_read(PM25_ADC_CHANNEL);
+    dwt_delay_us(23);
+    gpio_bits_set(PM25_LED_GPIO, PM25_LED_PIN);
+    dwt_delay_us(9680);
+
+    if (adc_value == SENSOR_ADC_INVALID) {
+        return PM25_INVALID;
+    }
+    return 0.17f * (float)adc_value - 0.1f;
+}
+</code></pre>
+<p>BME280 走 I2C3，初始化检查芯片 ID 和补偿参数，读取后输出压力与温度：</p>
+<pre lang="c"><code>
+void bme280_init(void)
+{
+    uint8_t id = 0;
+
+    hi2c3.i2cx = I2C3;
+    i2c_config(&amp;hi2c3);
+
+    bme280_write_reg(0xE0, 0xB6);          /* reset */
+    osDelay(10);
+    bme280_read_regs(0xD0, &amp;id, 1);        /* chip id, expect 0x60 */
+    bme280_read_calibration();             /* 0x88, 24 bytes */
+    bme280_write_reg(0xF2, 0x05);          /* ctrl_hum */
+    bme280_write_reg(0xF5, 0x10);          /* config */
+    bme280_write_reg(0xF4, 0xB7);          /* ctrl_meas, normal */
+    osDelay(100);
+}
+
+int bme280_read(float *temperature_c, float *pressure_hpa);
+
+if (bme280_read(&amp;temperature, &amp;pressure) == 0) {
+    printf("bme280:pressure:%.2f hPa temperature:%.2f C\r\n",
+           (double)pressure, (double)temperature);
+}
+</code></pre>
+
+<h4>实验结果与分析</h4>
+<p>四个产品均已编译成功，构建退出码均为 0，BIN 已整理到 exp_3/task6/firmware：course_light.bin、course_gas.bin、course_pm25.bin、course_bme280.bin。光照和可燃气体输出的是 ADC 采样值与 4095 的比值，不是标定后的照度或气体浓度；PM2.5 输出按课程公式换算，BME280 输出压力 hPa 和温度 C。</p>
+<p>TODO 工作：按下面顺序逐个烧录四个固件。每次先把小车拨片置 VDD，烧录成功后拨回 GND，释放烧录工具占用的串口，再用 115200 8N1、无流控打开 COM9，按 RESET 复位，记录启动日志和连续变化截图。</p>
+<p>光照：分别遮挡和照亮传感器，观察 light:xx% 的变化，记录稳定后的数值范围。</p>
+<p>可燃气体：按 MQ2 模块要求先预热，先在洁净空气中记录 gas_value 基线，再按课程允许的条件测试；不在明火附近或密闭空间随意释放可燃气体。</p>
+<p>BME280：查看启动时的 chip id、init done 和周期输出 pressure ... hPa temperature ... C，确认 I2C3 的 PA8/PC9 通信正常。</p>
+<p>PM2.5：观察环境中读数随通风、人员走动等变化的趋势，不要求人为制造烟尘；记录 pm25_value 的连续变化。</p>
+<p>截图指引（光照）：烧录 course_light.bin 后，截取启动日志和遮挡、照亮两种状态下的 light:xx% 连续输出；下方保留本次 light 输出截图。</p>
+<img path="@exp_3/report-drafts/task6_light.png" width="630" caption="采集的光照传感器截图"/>
+<p>截图指引（可燃气体）：烧录 course_gas.bin 后，截取预热、洁净空气基线 gas_value 和测试过程的连续输出，放在下方空表格处。</p>
+<table><colgroup><col width="700"/></colgroup><tbody><tr><td><p></p></td></tr></tbody></table>
+<p>截图指引（BME280）：烧录 course_bme280.bin 后，截取 chip id、init done 和 pressure ... hPa temperature ... C 的连续输出，放在下方空表格处。</p>
+<table><colgroup><col width="700"/></colgroup><tbody><tr><td><p></p></td></tr></tbody></table>
+<p>截图指引（PM2.5）：烧录 course_pm25.bin 后，截取 pm25_value 随环境变化的连续输出，放在下方空表格处。</p>
+<table><colgroup><col width="700"/></colgroup><tbody><tr><td><p></p></td></tr></tbody></table>
+
+
+<h4>问题与解决方法</h4>
+<p><b>1. 气体通道不一致。</b>课程代码把 PA4 配成模拟输入，读取却写 ADC_CHANNEL_5。我们按 PA4 对应通道 4 修改 gas_get_data，烧录前再用原理图复核 PA4 的实际网络。</p>
+<p><b>2. PM2.5 调用了不存在的函数。</b>示例里的 get_sensors_value 在工程中不存在，我们改成 sensor_adc_read(ADC_CHANNEL_6)，保留 PC8 的 280/23/9680 微秒时序。</p>
+<p><b>3. 微秒延时精度。</b>PM2.5 的时序改用 dwt_delay_us，先把 DWT 延时初始化好，再进入采集循环，避免 usleep 的调度误差。</p>
+<p><b>4. ADC 转换可能一直等不到完成标志。</b>sensor_adc_read 加 1000000 次轮询上限，超时返回 0xFFFF，上层打印 invalid，不把无效值当成有效浓度。</p>
+<p><b>5. BME280 读不到 ID 或补偿参数。</b>初始化时打印芯片 ID，检查 T1、P1 是否为 0x0000 或 0xFFFF；读不到就停在这一步，先查 I2C3 的 PA8/PC9、上拉、供电和地址 0x76/0x77。</p>
+<p><b>6. 四个入口会同时启动。</b>四个 demo 都带 APP_FEATURE_INIT，我们按独立产品分别编译，一次只链一个 demo 库，烧录对应 BIN。</p>
+<p><b>7. printf 串口路径。</b>课程板的 CH340 接 USART1 的 PA9/PA10，构建前把 PRINT_UART 和 TX 引脚改到 USART1，并关闭 USART2 回显，115200 才能看到日志。</p>
+<p><b>8. 堆边界。</b>课程包固定 200 KiB 堆会越过链接脚本的 __heap_end，烧录前必须把 LOSCFG_SYS_HEAP_SIZE 改成链接脚本实际的 __heap_start 到 __heap_end 长度。</p>
+
+<h4>实验结论</h4>
+<p>我们完成了三个模拟传感器共用 ADC2、BME280 走 I2C3 的驱动整理，四个产品均已编译成功并整理出 BIN。光照和气体采用 ADC 比例输出，PM2.5 采用课程公式，BME280 输出压力与温度。</p>
+<p>烧录后的启动日志、基线和连续变化在结果节记录后，再补充各传感器的实测结果。</p>

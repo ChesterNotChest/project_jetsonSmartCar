@@ -1,0 +1,213 @@
+{
+  "product": "course_bme280",
+  "checks": [
+    {
+      "name": "BIN exists",
+      "ok": true,
+      "detail": "/mnt/e/project_jetsonSmartCar/exp_3/task6/artifacts/course_bme280/course_bme280.bin"
+    },
+    {
+      "name": "ELF exists",
+      "ok": true,
+      "detail": "/mnt/e/project_jetsonSmartCar/exp_3/task6/artifacts/course_bme280/course_bme280.elf"
+    },
+    {
+      "name": "BIN non-empty",
+      "ok": true,
+      "detail": "153740"
+    },
+    {
+      "name": "BIN <= 1000 KiB",
+      "ok": true,
+      "detail": "153740"
+    },
+    {
+      "name": "initial SP in 96 KiB RAM",
+      "ok": true,
+      "detail": "0x20018000"
+    },
+    {
+      "name": "initial SP is 8-byte aligned",
+      "ok": true,
+      "detail": "0x20018000"
+    },
+    {
+      "name": "reset vector is Thumb",
+      "ok": true,
+      "detail": "0x800d5d5"
+    },
+    {
+      "name": "reset vector inside image",
+      "ok": true,
+      "detail": "0x800d5d4"
+    },
+    {
+      "name": "ELF machine is ARM",
+      "ok": true,
+      "detail": "['  Machine:                           ARM', '  Version:                           0x1', '  Entry point address:               0x800d5d5', '  Start of program headers:          52 (bytes into file)']"
+    },
+    {
+      "name": "hard-float ABI (VFP args)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "required symbols present",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "other sensor code not linked",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "USART2 IRQ handler only weak default",
+      "ok": true,
+      "detail": "W"
+    },
+    {
+      "name": "Usart2_send_byte absent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "heap start in RAM",
+      "ok": true,
+      "detail": "0x20001920"
+    },
+    {
+      "name": "heap end in RAM",
+      "ok": true,
+      "detail": "0x20016000"
+    },
+    {
+      "name": "heap size positive",
+      "ok": true,
+      "detail": "0x146e0"
+    },
+    {
+      "name": "__heap_lenth equals linker delta",
+      "ok": true,
+      "detail": "0x146e0 vs 0x146e0"
+    },
+    {
+      "name": "OsMemSystemInit reads both heap boundaries",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "OsMemSystemInit has no fixed 200 KiB constant",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "OsMemSystemInit calls LOS_MemInit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uart_print_init uses USART1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uart_print_init uses GPIOA",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uart_print_init does not use USART2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uart_print_init configures receiver and transmitter",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fputc calls Usart1_send_byte",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "log string present: course_bme280 boot",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "log string present: sensor=bme280 i2c=I2C3 PA8/PC9 addr=0x76",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "log string present: uart=USART1 PA9/PA10 115200 8N1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "log string present: bme280:pressure:%.2f hPa temperature:%.2f C",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "LED demo strings absent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "bme280_init calls i2c_config",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "bme280_init uses calibrated DWT delays",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "bme280_init uses BME280 reset/id values",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "bme280_read calls bme280_read_regs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "bme280_read_regs calls i2c_memory_read",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "i2c_config calls i2c_lowlevel_init",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "BME280 read uses 8-bit address 0xEC",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "BME280 write uses 8-bit address 0xEC",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "passed": true,
+  "bin": {
+    "path": "/mnt/e/project_jetsonSmartCar/exp_3/task6/artifacts/course_bme280/course_bme280.bin",
+    "size": 153740,
+    "sha256": "accfa056f8d65a7787aeae1065747711dff442e7fb08ce8110ee0e7ebebd63d1",
+    "initial_sp": "0x20018000",
+    "reset_vector": "0x800d5d5"
+  },
+  "elf": {
+    "path": "/mnt/e/project_jetsonSmartCar/exp_3/task6/artifacts/course_bme280/course_bme280.elf",
+    "size": 1459600,
+    "sha256": "67d3c7704317b96a9433b9eb939686ab009418ac698e5aa9a88f14b707306c42"
+  }
+}

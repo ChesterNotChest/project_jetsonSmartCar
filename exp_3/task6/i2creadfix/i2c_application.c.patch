@@ -1,0 +1,112 @@
+--- a/vendor/hihope/HIHOPE-HH-SLHSP104/demo/bme280/i2c_application.c
++++ b/vendor/hihope/HIHOPE-HH-SLHSP104/demo/bme280/i2c_application.c
+@@ -212,6 +212,8 @@
+                                 uint16_t size,
+                                 uint32_t timeout)
+ {
++    uint32_t irq_state;
++
+     hi2c->pbuff = pdata;
+     hi2c->pcount = size;
+     hi2c->error_code = I2C_OK;
+@@ -248,7 +250,7 @@
+         return I2C_ERR_STEP_4;
+     }
+ 
+-    if (i2c_wait_flag(hi2c, I2C_TDBE_FLAG, I2C_EVENT_CHECK_ACKFAIL, timeout) != I2C_OK)
++    if (i2c_wait_flag(hi2c, I2C_TDC_FLAG, I2C_EVENT_CHECK_ACKFAIL, timeout) != I2C_OK)
+     {
+         i2c_stop_generate(hi2c->i2cx);
+         return I2C_ERR_STEP_5;
+@@ -262,15 +264,21 @@
+ 
+     if (size == 1)
+     {
++        irq_state = __get_PRIMASK();
++        __disable_irq();
+         i2c_ack_enable(hi2c->i2cx, FALSE);
+         i2c_address_flag_clear(hi2c);
+         i2c_stop_generate(hi2c->i2cx);
++        __set_PRIMASK(irq_state);
+     }
+     else if (size == 2)
+     {
+         i2c_master_receive_ack_set(hi2c->i2cx, I2C_MASTER_ACK_NEXT);
++        irq_state = __get_PRIMASK();
++        __disable_irq();
+         i2c_address_flag_clear(hi2c);
+         i2c_ack_enable(hi2c->i2cx, FALSE);
++        __set_PRIMASK(irq_state);
+     }
+     else
+     {
+@@ -301,12 +309,14 @@
+                     return I2C_ERR_STEP_8;
+                 }
+ 
++                irq_state = __get_PRIMASK();
++                __disable_irq();
+                 i2c_stop_generate(hi2c->i2cx);
+-
+-                (*pdata++) = i2c_data_receive(hi2c->i2cx);
+-                size--;
+-                (*pdata++) = i2c_data_receive(hi2c->i2cx);
+-                size--;
++                (*pdata++) = i2c_data_receive(hi2c->i2cx);
++                size--;
++                (*pdata++) = i2c_data_receive(hi2c->i2cx);
++                size--;
++                __set_PRIMASK(irq_state);
+             }
+             else
+             {
+@@ -316,10 +326,12 @@
+                     return I2C_ERR_STEP_9;
+                 }
+ 
++                irq_state = __get_PRIMASK();
++                __disable_irq();
+                 i2c_ack_enable(hi2c->i2cx, FALSE);
+-
+-                (*pdata++) = i2c_data_receive(hi2c->i2cx);
+-                size--;
++                (*pdata++) = i2c_data_receive(hi2c->i2cx);
++                size--;
++                __set_PRIMASK(irq_state);
+ 
+                 if (i2c_wait_flag(hi2c, I2C_TDC_FLAG, I2C_EVENT_CHECK_NONE, timeout) != I2C_OK)
+                 {
+@@ -327,12 +339,14 @@
+                     return I2C_ERR_STEP_10;
+                 }
+ 
++                irq_state = __get_PRIMASK();
++                __disable_irq();
+                 i2c_stop_generate(hi2c->i2cx);
+-
+-                (*pdata++) = i2c_data_receive(hi2c->i2cx);
+-                size--;
+-                (*pdata++) = i2c_data_receive(hi2c->i2cx);
+-                size--;
++                (*pdata++) = i2c_data_receive(hi2c->i2cx);
++                size--;
++                (*pdata++) = i2c_data_receive(hi2c->i2cx);
++                size--;
++                __set_PRIMASK(irq_state);
+             }
+         }
+         else
+@@ -348,5 +362,11 @@
+         }
+     }
+ 
+-    return I2C_OK;
+-}
++    if (i2c_wait_flag(hi2c, I2C_BUSYF_FLAG, I2C_EVENT_CHECK_NONE, timeout) != I2C_OK)
++    {
++        return I2C_ERR_STOP;
++    }
++    i2c_ack_enable(hi2c->i2cx, TRUE);
++    i2c_master_receive_ack_set(hi2c->i2cx, I2C_MASTER_ACK_CURRENT);
++    return I2C_OK;
++}

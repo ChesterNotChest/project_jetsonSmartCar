@@ -1,0 +1,217 @@
+<h3>任务八：智能小车底盘系统核心调度能力实现——多线程、信号量、消息队列等</h3>
+<h4>实验任务与目标</h4>
+<p>我们首先围绕 OpenHarmony LiteOS-M 的五种内核机制完成底盘调度验证：线程管理、通用等待、互斥锁、信号量和消息队列。目标是在 AT32F403A 上掌握 CMSIS-RTOS2 的线程创建、延时、同步和通信接口，并用 task8_chassis 把五者组合成生产者、工人、监控线程协同的底盘调度示例。</p>
+
+<h4>实验器材与环境</h4>
+<p>AT32F403A-LQFP100 智能车主板（HIHOPE-HH-SLHSP104）、CH340 USB 转串口、5V 电源和杜邦线。串口使用 USART1 的 PA9 发送、PA10 保持输入且接收器关闭，115200、8N1、无流控。</p>
+<p>Windows 11、VS Code、WSL2 Ubuntu 24.04、OpenHarmony 4.1 Release（LiteOS-M）、ARM GCC 10.3-2021.10、GN、Ninja、Python 3.10 和 build.py。板级 tick 频率为 1000 Hz。</p>
+
+<h4>实验内容与步骤</h4>
+<h5>（一）通用等待</h5>
+<p>我们首先用 osKernelGetTickFreq 读取 tick 频率，用 osKernelGetTickCount 记录当前 tick。osDelay 按频率等待 1 秒，osDelayUntil 等到当前 tick 加一个频率的绝对位置，两次都打印状态和实际耗用的 tick 数。</p>
+
+<h5>（二）线程管理</h5>
+<p>随后创建命名 worker，属性为 2 KB 栈和 osPriorityNormal。控制线程读取 worker 的状态、优先级、栈大小和剩余栈空间，依次演示挂起、恢复、改优先级、让出和终止，并打印活跃线程数。</p>
+
+<h5>（三）互斥锁</h5>
+<p>然后定义共享变量 g_test_value，用 osMutexNew 创建互斥锁。三个 worker 循环加锁、递增、按奇偶打印、解锁、延时 100 毫秒。控制线程延时 700 毫秒后取得锁，打印 owner，在持锁状态下终止三个 worker，再释放并删除互斥锁，避免删除时还有 worker 在临界区。</p>
+
+<h5>（四）信号量</h5>
+<p>信号量示例设置 7 个工人和 4 台机器，worker 用 osSemaphoreAcquire 获取令牌，打印 GOT 和剩余令牌数，模拟使用机器 800 毫秒，打印 RETURN 后释放。线程名放在静态二维数组里，不用 malloc，避免课程示例里线程名只分配不释放。</p>
+
+<h5>（五）消息队列</h5>
+<p>消息队列容量为 3，消息包含发送线程 ID 和计数。2 个接收线程用 osMessageQueueGet 出队，3 个发送线程用 osMessageQueuePut 入队，运行中读取容量、消息大小、当前数量和剩余空间，结束后终止线程并删除队列。</p>
+
+<h5>（六）底盘综合调度</h5>
+<p>task8_chassis 把五种机制串起来：命令队列容量为 8，两个电机槽位用信号量表示，两个 worker 消费命令，一个 producer 每 250 毫秒用 osDelayUntil 发送 8 条命令，一个 monitor 每 500 毫秒在锁保护下打印状态。worker 取命令、取槽位、取状态锁，更新速度、里程和航向，模拟 300 毫秒动作后释放槽位。4 秒后停止、终止线程、打印 summary 并删除内核对象。综合示例只更新软件状态，不驱动电机 GPIO。</p>
+
+<h5>（七）构建与静态核验</h5>
+<p>六个示例都编译成静态库，产品 BUILD.gn 通过 task8_demo 这个 GN 参数选择其中一个，并用 whole-archive 只链接选中的库。构建命令为 python build.py --python-dir "$HOME/miniconda3/envs/jetson/bin" --product-name HIHOPE-HH-SLHSP104 --ccache --no-prebuilt-sdk --gn-args 'task8_demo="task8_chassis"'，其他变体替换 task8_demo 的值。</p>
+
+<h5>（八）串口与堆适配</h5>
+<p>串口补丁把 printf 路径改到 USART1 的 PA9，PA10 保持输入且接收器关闭，波特率 115200。堆补丁把 LOSCFG_SYS_HEAP_SIZE 从固定 200 KiB 改为 __heap_end 减 __heap_start，六个变体的堆终点都落在 __heap_end 内。</p>
+
+<h4>核心程序代码</h4>
+<p>公共头文件把毫秒换算成当前内核的 tick，避免依赖固定 tick 频率：</p>
+<pre lang="c"><code>
+static inline uint32_t Task8MsToTicks(uint32_t milliseconds)
+{
+    uint32_t frequency = osKernelGetTickFreq();
+
+    if (frequency == 0U) {
+        return milliseconds;
+    }
+    return (uint32_t)(((uint64_t)milliseconds * (uint64_t)frequency) / 1000ULL);
+}
+
+static inline void Task8DelayMs(uint32_t milliseconds)
+{
+    (void)osDelay(Task8MsToTicks(milliseconds));
+}
+</code></pre>
+<p>线程管理示例创建工作线程并演示状态、栈空间、挂起、恢复、改优先级和终止：</p>
+<pre lang="c"><code>
+osThreadAttr_t attr = {
+    .name = "task8_thread_worker",
+    .stack_size = 2048U,
+    .priority = osPriorityNormal,
+};
+osThreadId_t worker = osThreadNew(
+    (osThreadFunc_t)rtosv2_thread_worker, "This is a test thread.", &amp;attr);
+
+Task8DelayMs(500U);
+printf("state=%s stack=%lu/%lu\r\n",
+       Task8ThreadStateName(osThreadGetState(worker)),
+       (unsigned long)osThreadGetStackSize(worker),
+       (unsigned long)osThreadGetStackSpace(worker));
+osThreadSuspend(worker);
+osThreadResume(worker);
+osThreadSetPriority(worker, osPriorityAboveNormal);
+osThreadTerminate(worker);
+</code></pre>
+<p>互斥锁示例让三个线程保护同一个共享变量：</p>
+<pre lang="c"><code>
+static int g_test_value = 0;
+
+void number_thread(void *arg)
+{
+    osMutexId_t *mid = (osMutexId_t *)arg;
+
+    while (1) {
+        if (osMutexAcquire(*mid, 100U) == osOK) {
+            g_test_value++;
+            printf("[Mutex Test]%s gets an %s value %d.\r\n",
+                   Task8ThreadName(osThreadGetId()),
+                   (g_test_value % 2 == 0) ? "even" : "odd", g_test_value);
+            (void)osMutexRelease(*mid);
+            Task8DelayMs(100U);
+        }
+    }
+}
+</code></pre>
+<p>信号量示例用 4 个令牌限制 7 个工人同时使用机器：</p>
+<pre lang="c"><code>
+#define WORKER_NUMBER 7
+#define MACHINE_NUMBER 4
+
+void worker_thread(void *arg)
+{
+    (void)arg;
+    while (!g_stop) {
+        if (osSemaphoreAcquire(g_sem_machine, osWaitForever) != osOK) {
+            continue;
+        }
+        printf("%s GOT a machine! tokens=%lu\r\n",
+               Task8ThreadName(osThreadGetId()),
+               (unsigned long)osSemaphoreGetCount(g_sem_machine));
+        Task8DelayMs(800U);
+        printf("%s RETURN a machine!\r\n", Task8ThreadName(osThreadGetId()));
+        (void)osSemaphoreRelease(g_sem_machine);
+        Task8DelayMs(100U);
+    }
+}
+</code></pre>
+<p>消息队列示例用 3 个发送线程和 2 个接收线程交换消息：</p>
+<pre lang="c"><code>
+typedef struct {
+    osThreadId_t tid;
+    int count;
+} message_entry;
+
+void sender_thread(void *arg)
+{
+    (void)arg;
+    int count = 0;
+    while (!g_stop) {
+        message_entry sentry = { .tid = osThreadGetId(), .count = count };
+        (void)osMessageQueuePut(g_qid, &amp;sentry, 0U, osWaitForever);
+        count++;
+        Task8DelayMs(100U);
+    }
+}
+
+void receiver_thread(void *arg)
+{
+    (void)arg;
+    while (!g_stop) {
+        message_entry rentry;
+        if (osMessageQueueGet(g_qid, &amp;rentry, NULL, osWaitForever) == osOK) {
+            printf("%s get %d from %s\r\n",
+                   Task8ThreadName(osThreadGetId()), rentry.count,
+                   Task8ThreadName(rentry.tid));
+        }
+        Task8DelayMs(30U);
+    }
+}
+</code></pre>
+<p>综合示例的 worker 把消息队列、信号量、互斥锁和延时串在一条执行路径上：</p>
+<pre lang="c"><code>
+static void ChassisWorker(void *arg)
+{
+    const char *name = (const char *)arg;
+
+    while (!g_stop) {
+        chassis_msg_t msg;
+
+        if (osMessageQueueGet(g_cmd_queue, &amp;msg, NULL,
+                              Task8MsToTicks(200U)) != osOK) {
+            continue;
+        }
+        if (osSemaphoreAcquire(g_slot_sem, Task8MsToTicks(500U)) != osOK) {
+            continue;
+        }
+        if (osMutexAcquire(g_state_mutex, Task8MsToTicks(500U)) == osOK) {
+            ChassisApplyCommand(&amp;msg);
+            g_state.executed++;
+            printf("[Chassis] %s exec seq=%lu cmd=%s value=%d\r\n",
+                   name, (unsigned long)msg.seq, ChassisCmdName(msg.cmd),
+                   (int)msg.value);
+            (void)osMutexRelease(g_state_mutex);
+        }
+        Task8DelayMs(300U);
+        (void)osSemaphoreRelease(g_slot_sem);
+    }
+}
+</code></pre>
+
+<h4>实验结果与分析</h4>
+<p>六个固件均构建成功，构建退出码为 0，编译器 error 和 warning 均为 0；六个变体各 21 项、合计 126 项静态核验全部通过。BIN 已整理到 exp_3/task8/firmware。</p>
+<table>
+<colgroup><col width="180"/><col width="240"/><col width="130"/><col width="110"/></colgroup>
+<thead><tr><th><p>固件</p></th><th><p>示例</p></th><th><p>BIN 字节</p></th><th><p>静态检查</p></th></tr></thead>
+<tbody>
+<tr><td><p>task8_delay.bin</p></td><td><p>通用等待</p></td><td><p>148,564</p></td><td><p>21/21</p></td></tr>
+<tr><td><p>task8_thread.bin</p></td><td><p>线程管理</p></td><td><p>151,188</p></td><td><p>21/21</p></td></tr>
+<tr><td><p>task8_mutex.bin</p></td><td><p>互斥锁</p></td><td><p>149,836</p></td><td><p>21/21</p></td></tr>
+<tr><td><p>task8_msgq.bin</p></td><td><p>消息队列</p></td><td><p>150,372</p></td><td><p>21/21</p></td></tr>
+<tr><td><p>task8_semaphore.bin</p></td><td><p>信号量</p></td><td><p>150,892</p></td><td><p>21/21</p></td></tr>
+<tr><td><p>task8_chassis.bin</p></td><td><p>综合底盘调度</p></td><td><p>152,908</p></td><td><p>21/21</p></td></tr>
+</tbody>
+</table>
+<p>六个 BIN 的 SHA-256 如下，六个值互不相同，说明每个变体只链入了选中的示例库：</p>
+<pre lang="text"><code>b3529302ba7b7e5beee723d8f4063aa36d769c65b507b485e611cc5331bf3bbb  task8_delay.bin
+f2c5c872ce11c2cd87345a771a8c51fa6c6a297358b1196fe763672516d45425  task8_thread.bin
+857b35391a95a3089abe211d12fd3c720e6f1effc85fc3d4269a31d54ee532f7  task8_mutex.bin
+e6069e5bd6b71bb810b66a1cc709d63b0e6c63f6d12e4461c9b372f65ba90d95  task8_msgq.bin
+33d459bc701b6575d16e8c758033150dfaf538c716819e75c0fa1fa7e2442c53  task8_semaphore.bin
+1a218e37cb91e92debc69a9036bd717b9f7797ae5088196a7207d2f7efe2b97c  task8_chassis.bin</code></pre>
+<p>静态检查覆盖向量表和初始栈、USART1 PA9/PA10 与 115200 配置、堆起止边界、各示例入口和关键 API 调用、只链入选中示例的字符串隔离。堆修复后，六个变体的堆起点在 0x200018f0 到 0x20001988 之间，堆终点均为 0x20016000，堆大小在 0x14678 到 0x14710 之间。</p>
+<p>TODO 工作：把六个 BIN 逐个烧录，按 VDD 烧录、GND 运行、释放烧录工具串口、COM9 115200 8N1 无流控、RESET 的顺序启动，按 SERIAL_EXPECTED.md 核对公共横幅和各自关键输出，记录串口日志和截图。</p>
+<p>截图指引：六个固件分别烧录后，截取启动三行公共横幅和各自关键输出，至少覆盖 thread 的创建/挂起/恢复/终止、delay 的 tick 差、mutex 的奇偶值、semaphore 的 GOT/RETURN、message 的 send/get、chassis 的 producer/worker/monitor/summary。</p>
+<table><colgroup><col width="700"/></colgroup><tbody><tr><td><p></p></td></tr></tbody></table>
+
+
+<h4>问题与解决方法</h4>
+<p><b>1. 课程按 Hi3861 的 100 tick/s 写，AT32 是 1000 Hz。</b>所有等待都通过 Task8MsToTicks 按 osKernelGetTickFreq 换算，不把 osDelay(100) 固定当成 1 秒。</p>
+<p><b>2. 六个入口都带 APP_FEATURE_INIT。</b>产品 BUILD.gn 用 task8_demo 这个 GN 参数选择要链入的库，并用 whole-archive 只链接选中的示例，一个镜像只跑一个入口。</p>
+<p><b>3. printf 串口路径。</b>课程板 CH340 接 USART1 的 PA9/PA10，补丁把 PRINT_UART、TX 引脚和波特率改到 USART1，PA10 保持输入且接收器关闭，115200 才能看到日志。</p>
+<p><b>4. 固定 200 KiB 堆越界。</b>课程包的堆大小超过 96 KiB RAM 和链接脚本预留的堆区，补丁改成 __heap_end 减 __heap_start，六个变体的堆终点都在 __heap_end 内。</p>
+<p><b>5. osMutexGetOwner 可能为空。</b>控制线程先取得锁，再打印 owner，避免工作线程都在延时时对空指针调用 osThreadGetName。</p>
+<p><b>6. 删除互斥锁时仍有 worker 在临界区。</b>控制线程持锁后终止三个 worker，再释放并删除锁，避免删除和 worker 的临界区竞争。</p>
+<p><b>7. 信号量示例的线程名内存泄漏。</b>课程示例用 malloc 复制线程名且不释放，本实现改用静态二维数组，线程运行期间一直有效，也不泄漏堆。</p>
+<p><b>8. 清理阶段返回 -3。</b>停止阶段先置 g_stop，等待当前命令完成，再统一 terminate；已自然退出的线程再次 terminate 可能返回 osErrorResource，这是清理结果，按预期记录即可。</p>
+<p><b>9. 构建系统提示。</b>target_cpu 默认值、未声明 GN 参数和依赖校验提示是课程构建系统的非阻断提示；编译器 error 和 warning 均为 0，产物正常生成。</p>
+
+<h4>实验结论</h4>
+<p>我们完成了六个固件的编译和静态核验：6/6 构建成功，编译器 0 error、0 warning，126/126 检查通过，USART1 串口路径和堆边界均已修正。</p>
+<p>烧录后的串口时序、任务切换和外设动作在结果节记录后，再补充实板运行结果。</p>

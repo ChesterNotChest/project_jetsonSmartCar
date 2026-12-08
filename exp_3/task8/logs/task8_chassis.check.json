@@ -1,0 +1,302 @@
+{
+  "generated_at": "2026-12-08T16:07:07+08:00",
+  "scope": "task8_chassis static host-side checks only; no serial port opened, no flash/reset, no hardware access",
+  "source_root": "/home/chest/ohos-task8-course",
+  "demo_source": "/home/chest/ohos-task8-course/vendor/hihope/HIHOPE-HH-SLHSP104/demo/task8_chassis/task8_chassis.c",
+  "bin": {
+    "path": "/home/chest/task8-artifacts/task8_chassis/task8_chassis.bin",
+    "size": 152908,
+    "sha256": "1a218e37cb91e92debc69a9036bd717b9f7797ae5088196a7207d2f7efe2b97c"
+  },
+  "hex": {
+    "path": "/home/chest/task8-artifacts/task8_chassis/task8_chassis.hex",
+    "sha256": "970c956dbb931900134c6dc1ffeb62533fcc6db7ebb06f74cde4efae2a5b9fa3",
+    "exists": true
+  },
+  "elf": {
+    "path": "/home/chest/task8-artifacts/task8_chassis/task8_chassis.elf",
+    "sha256": "0d6765028cbfa1d3e63023c7af31e1e3fa8c817e9f128eeb55af85553effa957",
+    "size": 1435916
+  },
+  "size": "text\t   data\t    bss\t    dec\t    hex\tfilename\n 151464\t   1432\t   6040\t 158936\t  26cd8\t/home/chest/task8-artifacts/task8_chassis/task8_chassis.elf",
+  "symbols": {
+    "main": "0x0800d540",
+    "uart_print_init": "0x0800d1b0",
+    "Usart1_send_byte": "0x0800d254",
+    "fputc": "0x0800d278",
+    "OsMemSystemInit": "0x08008878",
+    "LOS_MemInit": "0x08007fc0",
+    "ChassisTestTask": "0x08002b3c",
+    "rtosv2_chassis_main": "0x080028c0",
+    "ChassisProducer": "0x08002648",
+    "ChassisWorker": "0x080024e4",
+    "ChassisMonitor": "0x0800272c",
+    "ChassisCreateThread": "0x08002830"
+  },
+  "serial_config": {
+    "uart": "USART1",
+    "tx": "PA9",
+    "rx": "PA10",
+    "baud": 115200,
+    "data_bits": 8,
+    "stop_bits": 1,
+    "parity": "none",
+    "flow_control": "none",
+    "dma": false,
+    "remap": false,
+    "tx_only": true,
+    "rx_pin_state": "PA10 left in reset input state; not configured as MUX; receiver disabled",
+    "disassembly": {
+      "usart1_base_0x40013800": true,
+      "gpioa_base_0x40010800": true,
+      "gpio_tx_only_mask_0x200": true,
+      "gpio_init_calls": 1,
+      "gpio_init_calls_is_1": true,
+      "no_rx_mask_0x400_or_0x600": true,
+      "usart_reset_call": true,
+      "usart_init_call": true,
+      "parity_none_call": true,
+      "flow_none_call": true,
+      "tx_enable_call": true,
+      "rx_disable_call": true,
+      "usart_enable_call": true,
+      "gpio_init_call": true,
+      "no_remap_call": true,
+      "no_dma_call": true,
+      "no_usart2_base": true
+    }
+  },
+  "heap": {
+    "heap_start": "0x20001928",
+    "heap_end": "0x20016000",
+    "heap_lenth": "0x146d8",
+    "heap_end_minus_start": "0x146d8",
+    "stack_limit": "0x20016400",
+    "stack_end": "0x20018000",
+    "size_equals_symbol": true,
+    "within_ram_and_stack": true,
+    "no_old_200k_constant": true,
+    "uses_linker_boundaries": true,
+    "los_mem_init_call": true
+  },
+  "checks": [
+    {
+      "name": "vector_table_at_flash_base",
+      "ok": true,
+      "detail": "0x08000000 (expected 0x08000000)"
+    },
+    {
+      "name": "initial_sp_equals_estack",
+      "ok": true,
+      "detail": "vector=0x20018000 _estack=0x20018000"
+    },
+    {
+      "name": "reset_vector_is_thumb_reset_handler",
+      "ok": true,
+      "detail": "vector=0x0800d165 Reset_Handler=0x0800d164"
+    },
+    {
+      "name": "image_fits_256k_flash",
+      "ok": true,
+      "detail": "152908 bytes <= 262144 bytes"
+    },
+    {
+      "name": "source_header_usart1_pa9_pa10_115200",
+      "ok": true,
+      "detail": "all expected macros present"
+    },
+    {
+      "name": "source_init_uses_usart1_8n1_polling",
+      "ok": true,
+      "detail": "USART1 8N1 polling init/send markers present"
+    },
+    {
+      "name": "source_tx_only_gpio_direction",
+      "ok": true,
+      "detail": "PA9 only: TX MUX push-pull; PA10 left in reset input state; receiver disabled"
+    },
+    {
+      "name": "source_no_usart1_remap",
+      "ok": true,
+      "detail": "default PA9/PA10 mapping, no USART1_MUX call"
+    },
+    {
+      "name": "source_no_usart2_dma_console",
+      "ok": true,
+      "detail": "old USART2/DMA console removed from active board.c"
+    },
+    {
+      "name": "source_heap_size_from_linker",
+      "ok": true,
+      "detail": "LOSCFG_SYS_HEAP_SIZE derives from linker boundaries; no 200*1024"
+    },
+    {
+      "name": "disassembly_usart1_init_config",
+      "ok": true,
+      "detail": {
+        "usart1_base_0x40013800": true,
+        "gpioa_base_0x40010800": true,
+        "gpio_tx_only_mask_0x200": true,
+        "gpio_init_calls": 1,
+        "gpio_init_calls_is_1": true,
+        "no_rx_mask_0x400_or_0x600": true,
+        "usart_reset_call": true,
+        "usart_init_call": true,
+        "parity_none_call": true,
+        "flow_none_call": true,
+        "tx_enable_call": true,
+        "rx_disable_call": true,
+        "usart_enable_call": true,
+        "gpio_init_call": true,
+        "no_remap_call": true,
+        "no_dma_call": true,
+        "no_usart2_base": true
+      }
+    },
+    {
+      "name": "disassembly_main_passes_115200",
+      "ok": true,
+      "detail": "main() configures the clock, loads 115200 and calls uart_print_init"
+    },
+    {
+      "name": "disassembly_send_uses_usart_flag_and_data",
+      "ok": true,
+      "detail": "Usart1_send_byte polls USART_TDBE_FLAG and calls usart_data_transmit"
+    },
+    {
+      "name": "disassembly_fputc_calls_usart1",
+      "ok": true,
+      "detail": "fputc -> Usart1_send_byte"
+    },
+    {
+      "name": "heap_boundary_fix_effective",
+      "ok": true,
+      "detail": {
+        "heap_start": "0x20001928",
+        "heap_end": "0x20016000",
+        "heap_lenth": "0x146d8",
+        "heap_end_minus_start": "0x146d8",
+        "stack_limit": "0x20016400",
+        "stack_end": "0x20018000",
+        "size_equals_symbol": true,
+        "within_ram_and_stack": true,
+        "no_old_200k_constant": true,
+        "uses_linker_boundaries": true,
+        "los_mem_init_call": true
+      }
+    },
+    {
+      "name": "required_symbols_linked",
+      "ok": true,
+      "detail": {
+        "missing": [],
+        "present": {
+          "main": "0x0800d540",
+          "uart_print_init": "0x0800d1b0",
+          "Usart1_send_byte": "0x0800d254",
+          "fputc": "0x0800d278",
+          "OsMemSystemInit": "0x08008878",
+          "LOS_MemInit": "0x08007fc0",
+          "ChassisTestTask": "0x08002b3c",
+          "rtosv2_chassis_main": "0x080028c0",
+          "ChassisProducer": "0x08002648",
+          "ChassisWorker": "0x080024e4",
+          "ChassisMonitor": "0x0800272c",
+          "ChassisCreateThread": "0x08002830"
+        }
+      }
+    },
+    {
+      "name": "demo_api_calls_in_disassembly",
+      "ok": true,
+      "detail": {
+        "rtosv2_chassis_main": {
+          "calls_osMessageQueueNew": true,
+          "calls_osSemaphoreNew": true,
+          "calls_osMutexNew": true,
+          "calls_osThreadTerminate": true,
+          "calls_osMessageQueueDelete": true,
+          "calls_osSemaphoreDelete": true,
+          "calls_osMutexDelete": true,
+          "calls_osMessageQueueGetCount": true,
+          "calls_osMessageQueueGetCapacity": true,
+          "calls_osMessageQueueGetMsgSize": true,
+          "calls_osSemaphoreGetCount": true,
+          "calls_Task8DelayMs": true,
+          "calls_printf": true,
+          "function_present": true
+        },
+        "ChassisProducer": {
+          "calls_osKernelGetTickCount": true,
+          "calls_osMessageQueuePut": true,
+          "calls_osDelayUntil": true,
+          "calls_printf": true,
+          "calls_Task8MsToTicks": true,
+          "function_present": true
+        },
+        "ChassisWorker": {
+          "calls_osMessageQueueGet": true,
+          "calls_osSemaphoreAcquire": true,
+          "calls_osSemaphoreRelease": true,
+          "calls_osMutexAcquire": true,
+          "calls_osMutexRelease": true,
+          "calls_Task8DelayMs": true,
+          "calls_printf": true,
+          "function_present": true
+        },
+        "ChassisMonitor": {
+          "calls_osMutexAcquire": true,
+          "calls_osMutexRelease": true,
+          "calls_osMessageQueueGetCount": true,
+          "calls_osMessageQueueGetCapacity": true,
+          "calls_osSemaphoreGetCount": true,
+          "calls_osThreadGetCount": true,
+          "calls_Task8DelayMs": true,
+          "calls_printf": true,
+          "function_present": true
+        },
+        "ChassisCreateThread": {
+          "calls_osThreadNew": true,
+          "calls_printf": true,
+          "function_present": true
+        },
+        "Task8DelayMs": {
+          "calls_osDelay": true,
+          "calls_Task8MsToTicks": true,
+          "function_present": true
+        },
+        "Task8MsToTicks": {
+          "calls_osKernelGetTickFreq": true,
+          "function_present": true
+        }
+      }
+    },
+    {
+      "name": "binary_contains_demo_strings",
+      "ok": true,
+      "detail": {
+        "[Chassis] producer start": true,
+        "[Chassis] monitor t=": true,
+        "[Chassis] summary executed=": true,
+        "[Chassis] chassis-scheduler demo done.": true
+      }
+    },
+    {
+      "name": "binary_contains_variant_banner",
+      "ok": true,
+      "detail": "chassis-scheduler"
+    },
+    {
+      "name": "other_demo_markers_absent",
+      "ok": true,
+      "detail": "no other demo log prefix present"
+    },
+    {
+      "name": "demo_source_markers_present",
+      "ok": true,
+      "detail": "source includes common helpers and APP_FEATURE_INIT"
+    }
+  ],
+  "failed_checks": [],
+  "pass": true
+}

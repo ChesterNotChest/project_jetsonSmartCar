@@ -1,0 +1,13 @@
+# Task 8 minimal heap boundary fix: derive the LiteOS heap size from linker boundaries.
+# Apply from the OpenHarmony source root with: patch -p1 --binary < this-file
+--- a/device/soc/artery/at32f4xx/liteos_m/include/target_config.h
++++ b/device/soc/artery/at32f4xx/liteos_m/include/target_config.h
+@@ -96,7 +96,7 @@
+ extern unsigned int __heap_end;
+ #define LOSCFG_SYS_EXTERNAL_HEAP                            1
+ #define LOSCFG_SYS_HEAP_ADDR                                (void *)(UINTPTR)(&__heap_start)
+-#define LOSCFG_SYS_HEAP_SIZE                                200*1024
++#define LOSCFG_SYS_HEAP_SIZE                                ((UINTPTR)(&__heap_end) - (UINTPTR)(&__heap_start))
+ #define LOSCFG_MEM_MUL_POOL                                 0
+ #define OS_SYS_MEM_NUM                                      20
+ #define LOSCFG_MEM_FREE_BY_TASKID                           0

@@ -1,0 +1,87 @@
+--- a/vendor/hihope/HIHOPE-HH-SLHSP104/demo/bme280/bme280.c
++++ b/vendor/hihope/HIHOPE-HH-SLHSP104/demo/bme280/bme280.c
+@@ -82,6 +82,45 @@
+     i2c_ack_enable(hi2c->i2cx, TRUE);
+ }
+ 
++static void bme280_bus_recover(void)
++{
++    gpio_init_type gpio_config;
++    unsigned int pulses;
++
++    i2c_enable(hi2c3.i2cx, FALSE);
++    gpio_bits_set(GPIOA, GPIO_PINS_8);
++    gpio_bits_set(GPIOC, GPIO_PINS_9);
++    gpio_default_para_init(&gpio_config);
++    gpio_config.gpio_mode = GPIO_MODE_OUTPUT;
++    gpio_config.gpio_out_type = GPIO_OUTPUT_OPEN_DRAIN;
++    gpio_config.gpio_pull = GPIO_PULL_UP;
++    gpio_config.gpio_drive_strength = GPIO_DRIVE_STRENGTH_MODERATE;
++    gpio_config.gpio_pins = GPIO_PINS_8;
++    gpio_init(GPIOA, &gpio_config);
++    gpio_config.gpio_pins = GPIO_PINS_9;
++    gpio_init(GPIOC, &gpio_config);
++
++    for (pulses = 0; pulses < 9 &&
++         gpio_input_data_bit_read(GPIOC, GPIO_PINS_9) == RESET; pulses++)
++    {
++        gpio_bits_reset(GPIOA, GPIO_PINS_8);
++        dwt_delay_us(10);
++        gpio_bits_set(GPIOA, GPIO_PINS_8);
++        dwt_delay_us(10);
++    }
++    gpio_bits_reset(GPIOA, GPIO_PINS_8);
++    gpio_bits_reset(GPIOC, GPIO_PINS_9);
++    dwt_delay_us(10);
++    gpio_bits_set(GPIOA, GPIO_PINS_8);
++    dwt_delay_us(10);
++    gpio_bits_set(GPIOC, GPIO_PINS_9);
++    dwt_delay_us(10);
++    printf("bme280: bus recovery SCL=%u SDA=%u pulses=%u\r\n",
++           (unsigned int)gpio_input_data_bit_read(GPIOA, GPIO_PINS_8),
++           (unsigned int)gpio_input_data_bit_read(GPIOC, GPIO_PINS_9), pulses);
++    i2c_config(&hi2c3);
++}
++
+ static int bme280_write_reg(uint8_t reg, uint8_t value)
+ {
+     i2c_status_type status;
+@@ -90,7 +129,9 @@
+                               reg, &value, 1, I2C_APPLICATION_TIMEOUT);
+     if (status != I2C_OK)
+     {
+-        printf("bme280: write reg 0x%02X failed (%d)\r\n", reg, (int)status);
++        printf("bme280: write reg 0x%02X failed (%d), cause=%d\r\n",
++               reg, (int)status, (int)hi2c3.error_code);
++        bme280_bus_recover();
+         return -1;
+     }
+ 
+@@ -105,7 +146,9 @@
+                              reg, data, length, I2C_APPLICATION_TIMEOUT);
+     if (status != I2C_OK)
+     {
+-        printf("bme280: read reg 0x%02X failed (%d)\r\n", reg, (int)status);
++        printf("bme280: read reg 0x%02X failed (%d), cause=%d\r\n",
++               reg, (int)status, (int)hi2c3.error_code);
++        bme280_bus_recover();
+         return -1;
+     }
+ 
+@@ -258,6 +301,16 @@
+     var2 = pressure * (double)bme280_calib.dig_P8 / 32768.0;
+     pressure = (pressure + (var1 + var2 + (double)bme280_calib.dig_P7) / 16.0) / 100.0;
+ 
++    if (!(temperature >= -40.0 && temperature <= 85.0 &&
++          pressure >= 300.0 && pressure <= 1100.0))
++    {
++        printf("bme280: rejected sample raw=%02X%02X%02X/%02X%02X%02X T=%.2f P=%.2f\r\n",
++               data[0], data[1], data[2], data[3], data[4], data[5],
++               temperature, pressure);
++        bme280_bus_recover();
++        return -1;
++    }
++
+     *temperature_c = (float)temperature;
+     *pressure_hpa = (float)pressure;
+ 

@@ -1,0 +1,10 @@
+{
+  "parts": {
+    "product_course_bme280": {
+      "module_list": [
+        "//vendor/task6/course_bme280:course_bme280"
+      ]
+    }
+  },
+  "subsystem": "product_course_bme280"
+}

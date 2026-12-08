@@ -1,0 +1,455 @@
+{
+  "generated_at": "2026-12-08T16:07:07+08:00",
+  "scope": "Task 8 host-side build and static verification only; no hardware, no flashing, no serial port opened",
+  "tree": "/home/chest/ohos-task8-course",
+  "variants": {
+    "task8_delay": {
+      "bin": {
+        "path": "/home/chest/task8-artifacts/task8_delay/task8_delay.bin",
+        "size": 148564,
+        "sha256": "b3529302ba7b7e5beee723d8f4063aa36d769c65b507b485e611cc5331bf3bbb"
+      },
+      "hex": {
+        "path": "/home/chest/task8-artifacts/task8_delay/task8_delay.hex",
+        "sha256": "0aef83a9f49cb8b6e771e1f4b3577fd7e75c12ad27f1891e7ee91f97d6cc5a28",
+        "exists": true
+      },
+      "elf": {
+        "path": "/home/chest/task8-artifacts/task8_delay/task8_delay.elf",
+        "sha256": "69969cd226739bbd2f5299141efc53ca331c23749077cb19ded647a1df4d2896",
+        "size": 1431208
+      },
+      "size": "text\t   data\t    bss\t    dec\t    hex\tfilename",
+      "build": {
+        "exit_code": 0,
+        "success_marker": true,
+        "compiler_warnings": 0,
+        "compiler_errors": 0,
+        "cost_time": "0:00:03"
+      },
+      "heap": {
+        "heap_start": "0x200018f0",
+        "heap_end": "0x20016000",
+        "heap_lenth": "0x14710",
+        "heap_end_minus_start": "0x14710",
+        "stack_limit": "0x20016400",
+        "stack_end": "0x20018000",
+        "size_equals_symbol": true,
+        "within_ram_and_stack": true,
+        "no_old_200k_constant": true,
+        "uses_linker_boundaries": true,
+        "los_mem_init_call": true
+      },
+      "serial_config": {
+        "uart": "USART1",
+        "tx": "PA9",
+        "rx": "PA10",
+        "baud": 115200,
+        "data_bits": 8,
+        "stop_bits": 1,
+        "parity": "none",
+        "flow_control": "none",
+        "dma": false,
+        "remap": false,
+        "tx_only": true,
+        "rx_pin_state": "PA10 left in reset input state; not configured as MUX; receiver disabled",
+        "disassembly": {
+          "usart1_base_0x40013800": true,
+          "gpioa_base_0x40010800": true,
+          "gpio_tx_only_mask_0x200": true,
+          "gpio_init_calls": 1,
+          "gpio_init_calls_is_1": true,
+          "no_rx_mask_0x400_or_0x600": true,
+          "usart_reset_call": true,
+          "usart_init_call": true,
+          "parity_none_call": true,
+          "flow_none_call": true,
+          "tx_enable_call": true,
+          "rx_disable_call": true,
+          "usart_enable_call": true,
+          "gpio_init_call": true,
+          "no_remap_call": true,
+          "no_dma_call": true,
+          "no_usart2_base": true
+        }
+      },
+      "checks_total": 21,
+      "checks_failed": [],
+      "pass": true
+    },
+    "task8_thread": {
+      "bin": {
+        "path": "/home/chest/task8-artifacts/task8_thread/task8_thread.bin",
+        "size": 151188,
+        "sha256": "f2c5c872ce11c2cd87345a771a8c51fa6c6a297358b1196fe763672516d45425"
+      },
+      "hex": {
+        "path": "/home/chest/task8-artifacts/task8_thread/task8_thread.hex",
+        "sha256": "759fdc3e839bf7c3775d38316dd2d160ef8689f3e1150f8e714e63c02ac13c95",
+        "exists": true
+      },
+      "elf": {
+        "path": "/home/chest/task8-artifacts/task8_thread/task8_thread.elf",
+        "sha256": "c6db8f81220d0e4a965b065aa03bce995a741728e8e7ce1a1b70464ca488b36b",
+        "size": 1433576
+      },
+      "size": "text\t   data\t    bss\t    dec\t    hex\tfilename",
+      "build": {
+        "exit_code": 0,
+        "success_marker": true,
+        "compiler_warnings": 0,
+        "compiler_errors": 0,
+        "cost_time": "0:00:03"
+      },
+      "heap": {
+        "heap_start": "0x200018f8",
+        "heap_end": "0x20016000",
+        "heap_lenth": "0x14708",
+        "heap_end_minus_start": "0x14708",
+        "stack_limit": "0x20016400",
+        "stack_end": "0x20018000",
+        "size_equals_symbol": true,
+        "within_ram_and_stack": true,
+        "no_old_200k_constant": true,
+        "uses_linker_boundaries": true,
+        "los_mem_init_call": true
+      },
+      "serial_config": {
+        "uart": "USART1",
+        "tx": "PA9",
+        "rx": "PA10",
+        "baud": 115200,
+        "data_bits": 8,
+        "stop_bits": 1,
+        "parity": "none",
+        "flow_control": "none",
+        "dma": false,
+        "remap": false,
+        "tx_only": true,
+        "rx_pin_state": "PA10 left in reset input state; not configured as MUX; receiver disabled",
+        "disassembly": {
+          "usart1_base_0x40013800": true,
+          "gpioa_base_0x40010800": true,
+          "gpio_tx_only_mask_0x200": true,
+          "gpio_init_calls": 1,
+          "gpio_init_calls_is_1": true,
+          "no_rx_mask_0x400_or_0x600": true,
+          "usart_reset_call": true,
+          "usart_init_call": true,
+          "parity_none_call": true,
+          "flow_none_call": true,
+          "tx_enable_call": true,
+          "rx_disable_call": true,
+          "usart_enable_call": true,
+          "gpio_init_call": true,
+          "no_remap_call": true,
+          "no_dma_call": true,
+          "no_usart2_base": true
+        }
+      },
+      "checks_total": 21,
+      "checks_failed": [],
+      "pass": true
+    },
+    "task8_mutex": {
+      "bin": {
+        "path": "/home/chest/task8-artifacts/task8_mutex/task8_mutex.bin",
+        "size": 149836,
+        "sha256": "857b35391a95a3089abe211d12fd3c720e6f1effc85fc3d4269a31d54ee532f7"
+      },
+      "hex": {
+        "path": "/home/chest/task8-artifacts/task8_mutex/task8_mutex.hex",
+        "sha256": "45be7f4c867752b38fb9fb0fdacf17cb4ba8541ece42a28bd7f5dbbbf6dc5a3a",
+        "exists": true
+      },
+      "elf": {
+        "path": "/home/chest/task8-artifacts/task8_mutex/task8_mutex.elf",
+        "sha256": "1c734afb99bf870753d48d946d95f5449e2ab98465ff85f384b5a88146c2ae82",
+        "size": 1433000
+      },
+      "size": "text\t   data\t    bss\t    dec\t    hex\tfilename",
+      "build": {
+        "exit_code": 0,
+        "success_marker": true,
+        "compiler_warnings": 0,
+        "compiler_errors": 0,
+        "cost_time": "0:00:04"
+      },
+      "heap": {
+        "heap_start": "0x200018f8",
+        "heap_end": "0x20016000",
+        "heap_lenth": "0x14708",
+        "heap_end_minus_start": "0x14708",
+        "stack_limit": "0x20016400",
+        "stack_end": "0x20018000",
+        "size_equals_symbol": true,
+        "within_ram_and_stack": true,
+        "no_old_200k_constant": true,
+        "uses_linker_boundaries": true,
+        "los_mem_init_call": true
+      },
+      "serial_config": {
+        "uart": "USART1",
+        "tx": "PA9",
+        "rx": "PA10",
+        "baud": 115200,
+        "data_bits": 8,
+        "stop_bits": 1,
+        "parity": "none",
+        "flow_control": "none",
+        "dma": false,
+        "remap": false,
+        "tx_only": true,
+        "rx_pin_state": "PA10 left in reset input state; not configured as MUX; receiver disabled",
+        "disassembly": {
+          "usart1_base_0x40013800": true,
+          "gpioa_base_0x40010800": true,
+          "gpio_tx_only_mask_0x200": true,
+          "gpio_init_calls": 1,
+          "gpio_init_calls_is_1": true,
+          "no_rx_mask_0x400_or_0x600": true,
+          "usart_reset_call": true,
+          "usart_init_call": true,
+          "parity_none_call": true,
+          "flow_none_call": true,
+          "tx_enable_call": true,
+          "rx_disable_call": true,
+          "usart_enable_call": true,
+          "gpio_init_call": true,
+          "no_remap_call": true,
+          "no_dma_call": true,
+          "no_usart2_base": true
+        }
+      },
+      "checks_total": 21,
+      "checks_failed": [],
+      "pass": true
+    },
+    "task8_msgq": {
+      "bin": {
+        "path": "/home/chest/task8-artifacts/task8_msgq/task8_msgq.bin",
+        "size": 150372,
+        "sha256": "e6069e5bd6b71bb810b66a1cc709d63b0e6c63f6d12e4461c9b372f65ba90d95"
+      },
+      "hex": {
+        "path": "/home/chest/task8-artifacts/task8_msgq/task8_msgq.hex",
+        "sha256": "6c524607371401b849fdf91c9bfa59d7b65915a508330e790c0f7b8e16012919",
+        "exists": true
+      },
+      "elf": {
+        "path": "/home/chest/task8-artifacts/task8_msgq/task8_msgq.elf",
+        "sha256": "a0a46e5768f8a7e3e14b12453d1ffd4f78591f78a801130ee0b1c1b37bb8d61c",
+        "size": 1433520
+      },
+      "size": "text\t   data\t    bss\t    dec\t    hex\tfilename",
+      "build": {
+        "exit_code": 0,
+        "success_marker": true,
+        "compiler_warnings": 0,
+        "compiler_errors": 0,
+        "cost_time": "0:00:04"
+      },
+      "heap": {
+        "heap_start": "0x200018f8",
+        "heap_end": "0x20016000",
+        "heap_lenth": "0x14708",
+        "heap_end_minus_start": "0x14708",
+        "stack_limit": "0x20016400",
+        "stack_end": "0x20018000",
+        "size_equals_symbol": true,
+        "within_ram_and_stack": true,
+        "no_old_200k_constant": true,
+        "uses_linker_boundaries": true,
+        "los_mem_init_call": true
+      },
+      "serial_config": {
+        "uart": "USART1",
+        "tx": "PA9",
+        "rx": "PA10",
+        "baud": 115200,
+        "data_bits": 8,
+        "stop_bits": 1,
+        "parity": "none",
+        "flow_control": "none",
+        "dma": false,
+        "remap": false,
+        "tx_only": true,
+        "rx_pin_state": "PA10 left in reset input state; not configured as MUX; receiver disabled",
+        "disassembly": {
+          "usart1_base_0x40013800": true,
+          "gpioa_base_0x40010800": true,
+          "gpio_tx_only_mask_0x200": true,
+          "gpio_init_calls": 1,
+          "gpio_init_calls_is_1": true,
+          "no_rx_mask_0x400_or_0x600": true,
+          "usart_reset_call": true,
+          "usart_init_call": true,
+          "parity_none_call": true,
+          "flow_none_call": true,
+          "tx_enable_call": true,
+          "rx_disable_call": true,
+          "usart_enable_call": true,
+          "gpio_init_call": true,
+          "no_remap_call": true,
+          "no_dma_call": true,
+          "no_usart2_base": true
+        }
+      },
+      "checks_total": 21,
+      "checks_failed": [],
+      "pass": true
+    },
+    "task8_semaphore": {
+      "bin": {
+        "path": "/home/chest/task8-artifacts/task8_semaphore/task8_semaphore.bin",
+        "size": 150892,
+        "sha256": "33d459bc701b6575d16e8c758033150dfaf538c716819e75c0fa1fa7e2442c53"
+      },
+      "hex": {
+        "path": "/home/chest/task8-artifacts/task8_semaphore/task8_semaphore.hex",
+        "sha256": "e4fdb622f57471036b643e9dd38fe19021f82415d56e24e355a3f80dbdd0c839",
+        "exists": true
+      },
+      "elf": {
+        "path": "/home/chest/task8-artifacts/task8_semaphore/task8_semaphore.elf",
+        "sha256": "3eec213fda125127a1e9dc02ab0a2776761cfc886f1182f5150e9c5178826bda",
+        "size": 1433916
+      },
+      "size": "text\t   data\t    bss\t    dec\t    hex\tfilename",
+      "build": {
+        "exit_code": 0,
+        "success_marker": true,
+        "compiler_warnings": 0,
+        "compiler_errors": 0,
+        "cost_time": "0:00:04"
+      },
+      "heap": {
+        "heap_start": "0x20001988",
+        "heap_end": "0x20016000",
+        "heap_lenth": "0x14678",
+        "heap_end_minus_start": "0x14678",
+        "stack_limit": "0x20016400",
+        "stack_end": "0x20018000",
+        "size_equals_symbol": true,
+        "within_ram_and_stack": true,
+        "no_old_200k_constant": true,
+        "uses_linker_boundaries": true,
+        "los_mem_init_call": true
+      },
+      "serial_config": {
+        "uart": "USART1",
+        "tx": "PA9",
+        "rx": "PA10",
+        "baud": 115200,
+        "data_bits": 8,
+        "stop_bits": 1,
+        "parity": "none",
+        "flow_control": "none",
+        "dma": false,
+        "remap": false,
+        "tx_only": true,
+        "rx_pin_state": "PA10 left in reset input state; not configured as MUX; receiver disabled",
+        "disassembly": {
+          "usart1_base_0x40013800": true,
+          "gpioa_base_0x40010800": true,
+          "gpio_tx_only_mask_0x200": true,
+          "gpio_init_calls": 1,
+          "gpio_init_calls_is_1": true,
+          "no_rx_mask_0x400_or_0x600": true,
+          "usart_reset_call": true,
+          "usart_init_call": true,
+          "parity_none_call": true,
+          "flow_none_call": true,
+          "tx_enable_call": true,
+          "rx_disable_call": true,
+          "usart_enable_call": true,
+          "gpio_init_call": true,
+          "no_remap_call": true,
+          "no_dma_call": true,
+          "no_usart2_base": true
+        }
+      },
+      "checks_total": 21,
+      "checks_failed": [],
+      "pass": true
+    },
+    "task8_chassis": {
+      "bin": {
+        "path": "/home/chest/task8-artifacts/task8_chassis/task8_chassis.bin",
+        "size": 152908,
+        "sha256": "1a218e37cb91e92debc69a9036bd717b9f7797ae5088196a7207d2f7efe2b97c"
+      },
+      "hex": {
+        "path": "/home/chest/task8-artifacts/task8_chassis/task8_chassis.hex",
+        "sha256": "970c956dbb931900134c6dc1ffeb62533fcc6db7ebb06f74cde4efae2a5b9fa3",
+        "exists": true
+      },
+      "elf": {
+        "path": "/home/chest/task8-artifacts/task8_chassis/task8_chassis.elf",
+        "sha256": "0d6765028cbfa1d3e63023c7af31e1e3fa8c817e9f128eeb55af85553effa957",
+        "size": 1435916
+      },
+      "size": "text\t   data\t    bss\t    dec\t    hex\tfilename",
+      "build": {
+        "exit_code": 0,
+        "success_marker": true,
+        "compiler_warnings": 0,
+        "compiler_errors": 0,
+        "cost_time": "0:00:04"
+      },
+      "heap": {
+        "heap_start": "0x20001928",
+        "heap_end": "0x20016000",
+        "heap_lenth": "0x146d8",
+        "heap_end_minus_start": "0x146d8",
+        "stack_limit": "0x20016400",
+        "stack_end": "0x20018000",
+        "size_equals_symbol": true,
+        "within_ram_and_stack": true,
+        "no_old_200k_constant": true,
+        "uses_linker_boundaries": true,
+        "los_mem_init_call": true
+      },
+      "serial_config": {
+        "uart": "USART1",
+        "tx": "PA9",
+        "rx": "PA10",
+        "baud": 115200,
+        "data_bits": 8,
+        "stop_bits": 1,
+        "parity": "none",
+        "flow_control": "none",
+        "dma": false,
+        "remap": false,
+        "tx_only": true,
+        "rx_pin_state": "PA10 left in reset input state; not configured as MUX; receiver disabled",
+        "disassembly": {
+          "usart1_base_0x40013800": true,
+          "gpioa_base_0x40010800": true,
+          "gpio_tx_only_mask_0x200": true,
+          "gpio_init_calls": 1,
+          "gpio_init_calls_is_1": true,
+          "no_rx_mask_0x400_or_0x600": true,
+          "usart_reset_call": true,
+          "usart_init_call": true,
+          "parity_none_call": true,
+          "flow_none_call": true,
+          "tx_enable_call": true,
+          "rx_disable_call": true,
+          "usart_enable_call": true,
+          "gpio_init_call": true,
+          "no_remap_call": true,
+          "no_dma_call": true,
+          "no_usart2_base": true
+        }
+      },
+      "checks_total": 21,
+      "checks_failed": [],
+      "pass": true
+    }
+  },
+  "total_checks": 126,
+  "total_failed_checks": 0,
+  "duplicate_bin_sha256": false,
+  "all_pass": true
+}

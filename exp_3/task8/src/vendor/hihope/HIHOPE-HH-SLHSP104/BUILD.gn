@@ -1,0 +1,31 @@
+# Task 8 course product.
+#
+# The five example demos and the integrated chassis demo are all built as
+# static libraries.  task8_demo selects which one is whole-archive linked into
+# the firmware, so one isolated tree can produce every example BIN:
+#
+#   --gn-args task8_demo="task8_delay"
+#   --gn-args task8_demo="task8_thread"
+#   --gn-args task8_demo="task8_mutex"
+#   --gn-args task8_demo="task8_msgq"
+#   --gn-args task8_demo="task8_semaphore"
+#   --gn-args task8_demo="task8_chassis"   (default)
+import("//device/soc/artery/at32f4xx/util/util.gni")
+
+declare_args() {
+  task8_demo = "task8_chassis"
+}
+
+at32f4xxx_firmware("HIHOPE-HH-SLHSP104") {
+  explicit_libs = [
+    "bootstrap",
+    "broadcast",
+  ]
+
+  deps = [ "//build/lite:ohos" ]
+
+  # demo_group for slhsp104, see "demo:demo_group"
+  deps += [ "demo:demo_group" ]
+
+  explicit_libs += [ task8_demo ]
+}

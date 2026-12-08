@@ -1,0 +1,17 @@
+static_library("sensor_adc") {
+  sources = [ "sensor_adc.c" ]
+
+  include_dirs = [
+    ".",
+    "//device/soc/artery/at32f4xx/liteos_m/include",
+    "//device/soc/artery/at32f4xx/libraries/drivers/inc",
+  ]
+
+  cflags = [
+    "-Wall",
+    "-Wextra",
+    "-Werror=implicit-function-declaration",
+    "-Werror=incompatible-pointer-types",
+    "-Werror=return-type",
+  ]
+}

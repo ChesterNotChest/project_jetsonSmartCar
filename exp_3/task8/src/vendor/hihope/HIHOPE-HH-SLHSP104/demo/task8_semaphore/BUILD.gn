@@ -1,0 +1,9 @@
+static_library("task8_semaphore") {
+  sources = [ "task8_semaphore.c" ]
+
+  include_dirs = [
+    "//commonlibrary/utils_lite/include",
+    "//kernel/liteos_m/kal/cmsis",
+    "//vendor/hihope/HIHOPE-HH-SLHSP104/demo/task8_common",
+  ]
+}

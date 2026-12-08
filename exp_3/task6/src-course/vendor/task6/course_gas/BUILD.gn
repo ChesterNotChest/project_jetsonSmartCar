@@ -1,0 +1,18 @@
+# Task-6 combustible-gas product wrapper.
+
+import("//device/soc/artery/at32f4xx/util/util.gni")
+
+at32f4xxx_firmware("course_gas") {
+  explicit_libs = [
+    "bootstrap",
+    "broadcast",
+    "sensor_adc",
+    "gas_demo",
+  ]
+
+  deps = [
+    "//build/lite:ohos",
+    "//vendor/hihope/HIHOPE-HH-SLHSP104/demo/sensor_adc:sensor_adc",
+    "//vendor/hihope/HIHOPE-HH-SLHSP104/demo/gas:gas_demo",
+  ]
+}

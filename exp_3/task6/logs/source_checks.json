@@ -1,0 +1,40 @@
+{
+  "checks": [
+    {
+      "name": "heap size derived from linker symbols",
+      "ok": true,
+      "detail": "target_config.h"
+    },
+    {
+      "name": "USART1 PA9/PA10 macros",
+      "ok": true,
+      "detail": "board.h"
+    },
+    {
+      "name": "USART1 115200 macro",
+      "ok": true,
+      "detail": "board.h"
+    },
+    {
+      "name": "RX configured as input and receiver disabled",
+      "ok": true,
+      "detail": "board.c"
+    },
+    {
+      "name": "polling USART1 retarget present",
+      "ok": true,
+      "detail": "board.c"
+    },
+    {
+      "name": "no old USART2 log path in board.c",
+      "ok": true,
+      "detail": "board.c"
+    },
+    {
+      "name": "DMA RX path removed from board.c",
+      "ok": true,
+      "detail": "board.c"
+    }
+  ],
+  "passed": true
+}

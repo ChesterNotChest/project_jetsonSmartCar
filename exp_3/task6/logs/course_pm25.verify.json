@@ -1,0 +1,193 @@
+{
+  "product": "course_pm25",
+  "checks": [
+    {
+      "name": "BIN exists",
+      "ok": true,
+      "detail": "/mnt/e/project_jetsonSmartCar/exp_3/task6/artifacts/course_pm25/course_pm25.bin"
+    },
+    {
+      "name": "ELF exists",
+      "ok": true,
+      "detail": "/mnt/e/project_jetsonSmartCar/exp_3/task6/artifacts/course_pm25/course_pm25.elf"
+    },
+    {
+      "name": "BIN non-empty",
+      "ok": true,
+      "detail": "149412"
+    },
+    {
+      "name": "BIN <= 1000 KiB",
+      "ok": true,
+      "detail": "149412"
+    },
+    {
+      "name": "initial SP in 96 KiB RAM",
+      "ok": true,
+      "detail": "0x20018000"
+    },
+    {
+      "name": "initial SP is 8-byte aligned",
+      "ok": true,
+      "detail": "0x20018000"
+    },
+    {
+      "name": "reset vector is Thumb",
+      "ok": true,
+      "detail": "0x800c625"
+    },
+    {
+      "name": "reset vector inside image",
+      "ok": true,
+      "detail": "0x800c624"
+    },
+    {
+      "name": "ELF machine is ARM",
+      "ok": true,
+      "detail": "['  Machine:                           ARM', '  Version:                           0x1', '  Entry point address:               0x800c625', '  Start of program headers:          52 (bytes into file)']"
+    },
+    {
+      "name": "hard-float ABI (VFP args)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "required symbols present",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "other sensor code not linked",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "USART2 IRQ handler only weak default",
+      "ok": true,
+      "detail": "W"
+    },
+    {
+      "name": "Usart2_send_byte absent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "heap start in RAM",
+      "ok": true,
+      "detail": "0x200018f0"
+    },
+    {
+      "name": "heap end in RAM",
+      "ok": true,
+      "detail": "0x20016000"
+    },
+    {
+      "name": "heap size positive",
+      "ok": true,
+      "detail": "0x14710"
+    },
+    {
+      "name": "__heap_lenth equals linker delta",
+      "ok": true,
+      "detail": "0x14710 vs 0x14710"
+    },
+    {
+      "name": "OsMemSystemInit reads both heap boundaries",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "OsMemSystemInit has no fixed 200 KiB constant",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "OsMemSystemInit calls LOS_MemInit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uart_print_init uses USART1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uart_print_init uses GPIOA",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uart_print_init does not use USART2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uart_print_init configures receiver and transmitter",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fputc calls Usart1_send_byte",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "log string present: course_pm25 boot",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "log string present: sensor=pm25 adc=ADC2_CH6 PA6 led=PC8",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "log string present: uart=USART1 PA9/PA10 115200 8N1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "log string present: pm25_value:%.2f",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "LED demo strings absent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pm25 reads ADC channel 6",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pm25 calls sensor_adc_read",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pm25 toggles PC8 LED",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pm25 uses 280/23/9680 us delays",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "passed": true,
+  "bin": {
+    "path": "/mnt/e/project_jetsonSmartCar/exp_3/task6/artifacts/course_pm25/course_pm25.bin",
+    "size": 149412,
+    "sha256": "9d3fbcbeddbbc47bcc363e293d7353ca9009de28433a4c10897fc2f479bed4af",
+    "initial_sp": "0x20018000",
+    "reset_vector": "0x800c625"
+  },
+  "elf": {
+    "path": "/mnt/e/project_jetsonSmartCar/exp_3/task6/artifacts/course_pm25/course_pm25.elf",
+    "size": 1460200,
+    "sha256": "091bd078b8e3d85190d960e06f562c82fea1e14d4634cccc7de5f9789943b215"
+  }
+}
