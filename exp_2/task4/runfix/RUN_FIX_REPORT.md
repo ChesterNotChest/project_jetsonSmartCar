@@ -2,6 +2,10 @@
 
 ## 1. 问题与修复
 
+课程示例原有对 TMR2/4/9 的 `tmr_output_enable()` 调用（见
+[`电机示例`](../16.机器人外设之电机转动.md)）。`motor_verify_timer()` 是本次整理工程时
+额外加入的预检；要求这三路 OEN 为 1 的判断是我们的实现错误，它直接导致了初始化阻断。
+
 上一版串口固件中，`motor_verify_timer()` 对 **TMR2/TMR4/TMR9** 读取
 `tmr->brk_bit.oen`（结构体偏移 **+0x44**），并且 `motor_tmr_init()` 调用了
 `tmr_output_enable()`。
@@ -31,7 +35,8 @@ AT32 的该驱动明确说明：`tmr_output_enable()` / `BRK.OEN` 只适用于�
 | `exp_2/task4/firmware/course_motor_run.bin` | 151404 | `901956d59f7d8d6981e2f52ab3de3229b9ac114109d57dd052e556a79ae56a2d` |
 | `exp_2/task4/firmware/course_encoder_run.bin` | 154276 | `4023e9581cfdc1d74de3bd292aaf39b7aa225eda40c0ecb8ced488e200e2f8f1` |
 
-新 ELF/HEX/MAP 在：
+公开仓库中的 ELF/HEX/MAP 统一保存在 [`firmware/`](../firmware/)，校验以
+[`manifest.json`](../firmware/manifest.json) 为准。构建时的原始输出目录为：
 
 - `exp_2/task4/artifacts/course_motor_run/`
 - `exp_2/task4/artifacts/course_encoder_run/`
