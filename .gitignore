@@ -19,3 +19,72 @@ __pycache__/
 /server.json
 /server.key
 /server.crt
+
+CH341SER*
+Artery_ISP_Programmer_*
+HiBurn.exe
+
+# Local serial captures and generated diagnostics
+/logs/
+*.log
+*.ndjson
+*.disassembly.txt
+*.disasm.txt
+*.symbols.txt
+*.sym.sorted
+/exp_2/task4/runfix/evidence/
+/exp_2/task4/serialfix/evidence/
+
+# One canonical copy of each compiled artifact lives in firmware/
+/exp_2/task4/artifacts/
+/exp_3/task6/artifacts/
+
+# Course source bundles and downloaded tool archives stay local
+*.zip
+*.ZIP
+*.tar.gz
+*.7z
+
+# Keep concise verification results; omit raw build and inspection dumps
+/exp_2/task3/logs/*
+!/exp_2/task3/logs/*.json
+!/exp_2/task3/logs/README.md
+/exp_2/task4/logs/*
+!/exp_2/task4/logs/README.md
+/exp_3/task6/logs/*
+!/exp_3/task6/logs/*.verify.json
+!/exp_3/task6/logs/verify_all.json
+!/exp_3/task6/logs/source_checks.json
+!/exp_3/task6/logs/README.md
+/exp_3/task8/logs/*
+!/exp_3/task8/logs/*.json
+!/exp_3/task8/logs/TASK8_CHECK_SUMMARY.txt
+!/exp_3/task8/logs/README.md
+/exp_3/task6/docs/
+
+# Historical full-workspace manifests include local caches and raw evidence
+/exp_2/task3/SHA256SUMS*
+/exp_2/task3/course_build/source/SHA256SUMS
+/exp_2/task4/firmware/SHA256SUMS.txt
+/exp_2/task4/runfix/SHA256SUMS.txt
+/exp_3/task6/SHA256SUMS
+/exp_3/task6/manifest.json
+/exp_3/task8/SHA256SUMS
+/exp_3/task8/firmware/*.sha256
+/exp_3/task6/i2cfix/SHA256SUMS
+/exp_3/task6/i2creadfix/SHA256SUMS
+/exp_3/task6/i2cfix/*.elf
+/exp_3/task6/i2cfix/*.hex
+/exp_3/task6/i2cfix/disassembly.txt
+/exp_3/task6/i2creadfix/*.elf
+/exp_3/task6/i2creadfix/*.hex
+/exp_3/task6/i2creadfix/disassembly.txt
+
+# Feishu editing scratch data; retain the reusable report templates and image
+/exp_3/report-drafts/_*
+/exp_3/report-drafts/review/
+/exp_3/report-drafts/review_apply.ps1
+/exp_3/report-drafts/task6.xml
+/exp_3/report-drafts/task7.xml
+/exp_3/report-drafts/task8.xml
+/openspec/**/evidence/_*.json

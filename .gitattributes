@@ -1,2 +1,14 @@
 # 备份产物需要字节级一致，禁止 Git 做行尾转换
 backups/** -text
+
+# Preserve bytes used by firmware checksums on every platform.
+*.bin binary
+*.elf binary
+*.hex -text
+*.map -text -diff
+
+# Build scripts are also run from WSL.
+*.sh text eol=lf
+*.py text eol=lf
+*.gn text eol=lf
+SHA256SUMS text eol=lf
