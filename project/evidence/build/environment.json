@@ -1,0 +1,32 @@
+{
+  "observed_at_utc": "2026-12-15T06:31:01Z",
+  "phase": "foundation-host-environment",
+  "host": {
+    "distribution": "Ubuntu 24.04.3 LTS",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "architecture": "x86_64"
+  },
+  "tools": {
+    "python": "3.10.20 (Miniconda jetson)",
+    "arm_gcc_release": "GNU Arm Embedded Toolchain 10.3-2021.10",
+    "arm_gcc_version": "10.3.1",
+    "gn": "2021 (1cdd270b)",
+    "ninja": "1.11.0"
+  },
+  "source": {
+    "build_commit": "8ae41bfca4ecd539b7ac26038fafcb496da5c48e",
+    "liteos_m_commit": "6760a3478d8ee502c788238ff8a8fee1d4d669b7",
+    "sdk_version_declared_in_build_version_gni": "4.1.7.5"
+  },
+  "observation_commands": [
+    "uname -srm",
+    "cat /etc/os-release",
+    "python --version",
+    "arm-none-eabi-gcc --version",
+    "arm-none-eabi-gcc -dumpfullversion",
+    "gn --version",
+    "ninja --version",
+    "git -C /home/chest/ohos/build rev-parse HEAD",
+    "git -C /home/chest/ohos/kernel/liteos_m rev-parse HEAD"
+  ]
+}

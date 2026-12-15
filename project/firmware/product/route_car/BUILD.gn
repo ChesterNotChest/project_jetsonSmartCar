@@ -1,0 +1,21 @@
+# route_car single product image.
+#
+# Derived from the course AT32 product layout
+# (exp_2/task2/附件/vendor/hihope/HIHOPE-HH-SLHSP104/BUILD.gn).
+# The whole-archive list keeps bootstrap/broadcast and links the single
+# route_car_app library built from firmware/src.  Course demo libraries
+# (led_demo, demo_group, task8_*) are intentionally not referenced here.
+import("//device/soc/artery/at32f4xx/util/util.gni")
+
+at32f4xxx_firmware("route_car") {
+  explicit_libs = [
+    "bootstrap",
+    "broadcast",
+    "route_car_app",
+  ]
+
+  deps = [
+    "//build/lite:ohos",
+    "//vendor/hihope/route_car/demo/route_car:route_car_app",
+  ]
+}

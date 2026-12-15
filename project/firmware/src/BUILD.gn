@@ -1,0 +1,39 @@
+# route_car application static library.
+# The product BUILD.gn links route_car_app with -Wl,--whole-archive via
+# explicit_libs so RouteCarEntry (APP_FEATURE_INIT) and USART1_IRQHandler
+# are retained from the archive.
+static_library("route_car_app") {
+  sources = [
+    "app/route_car_main.c",
+    "platform/board_init.c",
+    "platform/route_car_hooks.c",
+    "platform/route_car_resources.c",
+    "serial/uart1_port.c",
+  ]
+
+  include_dirs = [
+    ".",
+    "app",
+    "platform",
+    "serial",
+    "//commonlibrary/utils_lite/include",
+    "//kernel/liteos_m/kal/cmsis",
+    "//kernel/liteos_m/kernel/include",
+    "//kernel/liteos_m/utils",
+    "//kernel/liteos_m/arch/include",
+    "//kernel/liteos_m/arch/arm/cortex-m4/gcc",
+    "//device/soc/artery/at32f4xx/liteos_m/include",
+    "//device/soc/artery/at32f4xx/libraries/drivers/inc",
+    "//device/soc/artery/at32f4xx/libraries/cmsis/cm4/inc",
+    "//third_party/cmsis/CMSIS/Core/Include",
+    "//third_party/cmsis/CMSIS/RTOS2/Include",
+  ]
+
+  cflags = [
+    "-Wall",
+    "-Wextra",
+    "-Werror=implicit-function-declaration",
+    "-Werror=incompatible-pointer-types",
+    "-Werror=return-type",
+  ]
+}
