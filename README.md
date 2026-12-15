@@ -15,6 +15,8 @@
 
 [OpenSpec 工作状态](openspec/WORK_STATUS.md) 按任务记录实现、编译、实板观察和待处理问题。[下位机独立项目思考稿](docs/proposals/lower-controller-project.md) 讨论后续集成方向。
 
+[下位机综合项目](project/README.md) 规划绘图路线自主执行与定点采样，[实施路线](project/ROADMAP.md) 按七个 OpenSpec change 划分依赖、实现与验收。
+
 ## 构建与校验
 
 构建在 WSL Ubuntu 中进行，使用课程匹配的 `vendor/device`、ARM GCC 10.3-2021.10、GN/Ninja，以及 Miniconda 的 `jetson` 环境。各任务目录保存对应源码、适配补丁和脚本；脚本中的本机路径需要按实际位置调整。

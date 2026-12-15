@@ -1,0 +1,32 @@
+schema: spec-driven
+
+context: |
+  本根目录是下位机自主路线与定点采样项目 project/，采用 spec-driven。
+  说明使用中文，保留 OpenSpec 结构标题、SHALL/MUST、标识符和路径。
+  共同约定以 docs/contracts.md 为准，阶段依赖以 ROADMAP.md 为准。
+  AT32F403A + OpenHarmony 4.1 / LiteOS-M 承担运动闭环、任务执行和采样。
+  Windows Python 窗口用于绘制、保存、上传路线与读取结果。
+  保留仓库既有课程源码与固件，集成产物使用独立名称。
+  分别记录计划、主机测试、交叉编译和实板测量，任务完成须有对应证据。
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
