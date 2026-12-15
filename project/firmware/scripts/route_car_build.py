@@ -70,6 +70,8 @@ def build_id_now(bin_sha: str) -> str:
 
 def tool_versions(python: Path, compiler: Path, hc_gen: Path, prep: dict[str, Any]) -> dict[str, Any]:
     gcc = compiler / "arm-none-eabi-gcc"
+    if hc_gen.is_dir():
+        hc_gen = hc_gen / "hc-gen"
     return {
         "python": common.tool_version([str(python), "--version"]),
         "arm_gcc": {
@@ -697,7 +699,7 @@ def build_manifest(
             "installed_route_car": prepare_report.get("inputs", {}).get(
                 "installed_route_car"
             ),
-            "prepare_report_sha256": common.sha256_file(root / common.PREPARE_REPORT),
+            "prepare_report_sha256": common.sha256_file(common.resolve_path(common.read_json(root / common.MANAGED_MARKER).get("prepare_report", str(root / common.PREPARE_REPORT)))),
             "patches": prepare_report.get("inputs", {}).get("patches", []),
             "source_preserved": prepare_report.get("source_preserved"),
             "product_layout": {

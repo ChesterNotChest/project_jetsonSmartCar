@@ -112,6 +112,23 @@ def make_staged_dist(
     return manifest
 
 
+class PrepareReportTest(unittest.TestCase):
+    def test_custom_report_path_and_hash(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            report = root / "evidence/prepare.json"
+            write_json(report, {"product": "route_car", "status": "prepared"})
+            write_json(root / common.MANAGED_MARKER, {
+                "product": "route_car", "status": "prepared",
+                "prepare_report": str(report),
+                "prepare_report_sha256": common.sha256_file(report),
+            })
+            self.assertEqual(build.load_prepare_report(root)["status"], "prepared")
+            report.write_text("{}")
+            with self.assertRaises(build.BuildError):
+                build.load_prepare_report(root)
+
+
 class MemoryBoundaryTest(unittest.TestCase):
     def _good_kwargs(self) -> dict:
         return dict(

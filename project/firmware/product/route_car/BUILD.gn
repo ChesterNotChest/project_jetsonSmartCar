@@ -8,6 +8,7 @@
 import("//device/soc/artery/at32f4xx/util/util.gni")
 
 at32f4xxx_firmware("route_car") {
+  ldflags = [ "-Wl,-Map=" + rebase_path("$root_out_dir/bin/route_car.map") ]
   explicit_libs = [
     "bootstrap",
     "broadcast",

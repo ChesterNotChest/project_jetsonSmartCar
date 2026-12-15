@@ -283,6 +283,14 @@
  
    sources += [
      "src/at32f403a_407_board.c",
+@@ -53,7 +55,6 @@
+   ldflags = [
+       "-Wl,-T" + rebase_path("startup/AT32F403AxC_FLASH.ld"),
+       "-Wl,-u_printf_float",
+-      "-Wl,-Map=" + rebase_path("$root_out_dir/bin/HIHOPE-HH-SLHSP104.map"),
+   ]
+ 
+   include_dirs = [
 --- a/device/soc/artery/at32f4xx/liteos_m/system/dprintf.c
 +++ b/device/soc/artery/at32f4xx/liteos_m/system/dprintf.c
 @@ -18,19 +18,15 @@

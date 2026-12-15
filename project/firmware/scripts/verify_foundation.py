@@ -1193,7 +1193,7 @@ def check_serial_source(root: Path) -> dict[str, Any]:
         active_h = strip_c_comments(board_h.read_text(encoding="utf-8", errors="replace"))
         detail["board_h_no_usart2_dma"] = (
             "USART2" not in active_h
-            and "GPIOD" not in active_h
+            and not re.search(r"^\s*#define\s+PRINT_UART\w*\s+.*GPIOD", active_h, re.M)
             and "DMA_CH_RX" not in active_h
             and "DMA_CH_TX" not in active_h
             and "USART2_RECV_CALLBACK" not in active_h

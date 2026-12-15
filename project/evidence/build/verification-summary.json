@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-15",
+  "host_foundation": {"command": "bash tests/foundation/run_tests.sh", "exit_code": 0, "cases": 42},
+  "host_build": {"command": "bash tests/build/run_tests.sh", "exit_code": 0, "cases": 38},
+  "firmware": {"command": "bash firmware/scripts/build_route_car.sh", "exit_code": 0, "checks": 27, "bin_sha256": "3fb455814b5c083d971cba67649af0b649c52ea703ab404eec5434969e296bd3"},
+  "course_preservation": {"tracked_files_checked": 417, "changed": 0},
+  "pending": ["01 tasks 1.2, 3.3, 4.2, 4.3 require the remaining explicit acceptance checks", "encoder strong vectors in change 02", "board flashing and hardware measurements"]
+}

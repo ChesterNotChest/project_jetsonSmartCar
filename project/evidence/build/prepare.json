@@ -2,7 +2,7 @@
   "schema_version": 1,
   "product": "route_car",
   "status": "prepared",
-  "prepared_at": "2026-12-15T14:55:09+08:00",
+  "prepared_at": "2026-12-15T15:11:11+08:00",
   "paths": {
     "root": "/home/chest/ohos-route-car",
     "source": "/home/chest/ohos",
@@ -125,7 +125,7 @@
     }
   },
   "inputs": {
-    "input_tree_sha256": "744dbde5eeb50b89a4b61b3e8a815ad34bf54542adcb6ae784fb6f39a7ccdd40",
+    "input_tree_sha256": "14766c18d35d8c2269cedeb112128e3deceaa6ebf0cb5e51be320f99774caf6f",
     "base_source_manifest": {
       "root": "/home/chest/ohos",
       "mode": "metadata",
@@ -152,8 +152,8 @@
       "root": "/mnt/e/project_jetsonSmartCar/project/firmware/product/route_car",
       "mode": "content",
       "file_count": 10,
-      "total_bytes": 12250,
-      "sha256": "b38e3a6880bc0237827b3fd7e19a33f4efea7d2550f87e764512735a9f98a24f"
+      "total_bytes": 12327,
+      "sha256": "b5bb5e0d0ca29a1a915fab149bd6dc3b661f9304997ab8c5ad521cab5014e04f"
     },
     "src_overlay": {
       "root": "/mnt/e/project_jetsonSmartCar/project/firmware/src",
@@ -172,16 +172,16 @@
       {
         "order": 2,
         "file": "0002-usart1-bidirectional.patch",
-        "sha256": "dc9516d5da7635f40d6c43f594bf77b350cba52459bc271f3734b001188d6c44",
-        "size": 12069
+        "sha256": "5b0d7c0894c9ed24d09875a54b7d8b255512d9922345e120a1bf569442d8238d",
+        "size": 12300
       }
     ],
     "installed_route_car": {
       "root": "/home/chest/ohos-route-car/vendor/hihope/route_car",
       "mode": "content",
       "file_count": 24,
-      "total_bytes": 76462,
-      "sha256": "485dfaab806e982f938e0d360426a64923976773d01a98d98acdecd29daa97bd"
+      "total_bytes": 76539,
+      "sha256": "d84a5dc48ce8a906c95c687bf249cf739895c867836b48c51751755e5edcfeeb"
     }
   },
   "copy": {
@@ -227,8 +227,8 @@
     "installed_files": [
       {
         "path": "vendor/hihope/route_car/BUILD.gn",
-        "size": 637,
-        "sha256": "b0bc4753c889fdf06ccf0650709c90daa7bd2be7e4701c5be7671a8d071828d2"
+        "size": 714,
+        "sha256": "1ec05c5b318453bd295eaef2fd0e71eea796e359cb1ec4455a2b11bb076334ae"
       },
       {
         "path": "vendor/hihope/route_car/config.json",
@@ -425,9 +425,9 @@
     {
       "order": 2,
       "file": "0002-usart1-bidirectional.patch",
-      "sha256": "dc9516d5da7635f40d6c43f594bf77b350cba52459bc271f3734b001188d6c44",
-      "applied_lf_sha256": "dc9516d5da7635f40d6c43f594bf77b350cba52459bc271f3734b001188d6c44",
-      "size": 12069,
+      "sha256": "5b0d7c0894c9ed24d09875a54b7d8b255512d9922345e120a1bf569442d8238d",
+      "applied_lf_sha256": "5b0d7c0894c9ed24d09875a54b7d8b255512d9922345e120a1bf569442d8238d",
+      "size": 12300,
       "targets": [
         {
           "path": "device/soc/artery/at32f4xx/liteos_m/include/at32f403a_407_board.h",
@@ -454,7 +454,7 @@
           "path": "device/soc/artery/at32f4xx/liteos_m/BUILD.gn",
           "before_sha256": "0b4e2c13021261bdc197e1dbe7bdd3f9cf9f4d54dfe7ae5f3bb787f69d28c9d9",
           "normalized_sha256": "21d35a6d5b6999b1ca6967314bc609d091c6bb3165f1f0dbd784c93532ca5b7a",
-          "after_sha256": "bda3f2c8e4b1e484af4e0156ec4d8fbd94b6b0638185b639d574dbaad78965c8",
+          "after_sha256": "fdc7be25875de500bf79e64db1cf30bbe140aefacaf147e244362df221a72e45",
           "changed": true
         },
         {
