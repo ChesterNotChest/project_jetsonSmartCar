@@ -13,3 +13,8 @@ backups/** -text
 *.py text eol=lf
 *.gn text eol=lf
 SHA256SUMS text eol=lf
+
+# JSON reports participate in firmware SHA-256 manifests.
+project/**/*.json text eol=lf
+project/openspec/**/*.md text eol=lf
+exp_3/task5/logs/*.json text eol=lf
