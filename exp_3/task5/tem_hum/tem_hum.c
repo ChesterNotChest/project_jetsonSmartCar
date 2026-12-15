@@ -1,5 +1,9 @@
 #include "tem_hum.h"
 
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
+
 #define AHT20_STARTUP_TIME (20 * 1000)     // 上电启动时间
 #define AHT20_CALIBRATION_TIME (40 * 1000) // 初始化（校准）时间
 #define AHT20_MEASURE_TIME (75 * 1000)     // 测量时间
@@ -8,7 +12,25 @@
 #define AHT20_CMD_CALIBRATION_ARG0 0x08
 #define AHT20_CMD_CALIBRATION_ARG1 0x00
 
-int state = 0;
+#define AHT20_ERR_INVALID_ARG (-1)
+#define AHT20_ERR_BUSY (-2)
+
+/* Raw master transfers used by the AHT20 command protocol.  The reduced
+ * course i2c_application helper only provides memory read/write, so
+ * i2c_master_compat.c supplies these weak definitions; a full helper with
+ * strong definitions overrides them. */
+i2c_status_type i2c_master_transmit(i2c_handle_type *hi2c,
+                                    uint16_t address,
+                                    uint8_t *buffer,
+                                    uint16_t buffLen,
+                                    uint32_t timeout);
+i2c_status_type i2c_master_receive(i2c_handle_type *hi2c,
+                                   uint16_t address,
+                                   uint8_t *buffer,
+                                   uint16_t buffLen,
+                                   uint32_t timeout);
+
+static int state = 0;
 void i2c_lowlevel_init(i2c_handle_type *hi2c)
 {
     gpio_init_type gpio_config;
@@ -66,7 +88,7 @@ void i2c_lowlevel_init(i2c_handle_type *hi2c)
         break;
     }
 }
-void tem_hum_init()
+void tem_hum_init(void)
 {
     state = 0;
     hi2cx.i2cx = I2C1;
@@ -100,22 +122,22 @@ uint32_t AHT20_Read(uint8_t *buffer, uint32_t buffLen)
 {
     i2c_status_type i2c_status = I2C_ERR_INTERRUPT;
     /* start the request reception process */
-    if ((i2c_status = i2c_master_receive(&hi2cx, AHT20_WRITE_ADDR, buffer, buffLen, 0xFFFF)) != I2C_OK)
+    if ((i2c_status = i2c_master_receive(&hi2cx, AHT20_WRITE_ADDR, buffer, (uint16_t)buffLen, 0xFFFF)) != I2C_OK)
     {
         printf("AHT20_Read: NG\n");
     }
-    return i2c_status;
+    return (uint32_t)i2c_status;
 }
 
 uint32_t AHT20_Write(uint8_t *buffer, uint32_t buffLen)
 {
     i2c_status_type i2c_status = I2C_ERR_INTERRUPT;
     /* start the request reception process */
-    if ((i2c_status = i2c_master_transmit(&hi2cx, AHT20_WRITE_ADDR, buffer, buffLen, 0xFFFF)) != I2C_OK)
+    if ((i2c_status = i2c_master_transmit(&hi2cx, AHT20_WRITE_ADDR, buffer, (uint16_t)buffLen, 0xFFFF)) != I2C_OK)
     {
         printf("AHT20_Write: NG\n");
     }
-    return i2c_status;
+    return (uint32_t)i2c_status;
 }
 //-----------------------------------------------------------
 // #define AHT20_STATUS_BUSY(status) (((status) & AHT20_STATUS_BUSY_MASK) >> AHT20_STATUS_BUSY_SHIFT)
@@ -172,8 +194,8 @@ static uint32_t AHT20_CalibrateCommand(void)
 uint32_t AHT20_Calibrate(void)
 {
     uint32_t ret = 0;
-    uint8_t buffer[AHT20_STATUS_RESPONSE_MAX]; // 6
-    memset_s(&buffer, sizeof(buffer), 0x0, sizeof(buffer));
+    uint8_t buffer[1];
+    memset(buffer, 0, sizeof(buffer));
 
     ret = AHT20_StatusCommand();
     if (ret != 0)
@@ -210,24 +232,38 @@ uint32_t AHT20_StartMeasure(void)
     return AHT20_Write(triggerCmd, sizeof(triggerCmd));
 }
 
-float tem_hum_get_data(float *temp, float *humi)
+int32_t tem_hum_get_data(float *temp, float *humi)
 {
-    AHT20_Calibrate();
-    AHT20_StartMeasure();
+    uint32_t ret = 0;
+    uint32_t i = 0;
     uint32_t humiRaw = 0;
     uint32_t tempRaw = 0;
-    uint32_t ret = 0, i = 0;
+    uint8_t buffer[AHT20_STATUS_RESPONSE_MAX]; // 6
+
     if (temp == NULL || humi == NULL)
     {
-        return -1;
+        return AHT20_ERR_INVALID_ARG;
     }
 
-    uint8_t buffer[AHT20_STATUS_RESPONSE_MAX]; // 6
-    memset_s(&buffer, sizeof(buffer), 0x0, sizeof(buffer));
+    ret = AHT20_Calibrate();
+    if (ret != 0)
+    {
+        return (int32_t)ret;
+    }
+
+    ret = AHT20_StartMeasure();
+    if (ret != 0)
+    {
+        return (int32_t)ret;
+    }
+
+    usleep(AHT20_MEASURE_TIME);
+
+    memset(buffer, 0, sizeof(buffer));
     ret = AHT20_Read(buffer, sizeof(buffer)); // recv status command result
     if (ret != 0)
     {
-        return ret;
+        return (int32_t)ret;
     }
 
     for (i = 0; aht20_status_busy(buffer[0]) && i < AHT20_MAX_RETRY; i++)
@@ -237,19 +273,19 @@ float tem_hum_get_data(float *temp, float *humi)
         ret = AHT20_Read(buffer, sizeof(buffer)); // recv status command result
         if (ret != 0)
         {
-            return ret;
+            return (int32_t)ret;
         }
     }
-    if (i >= AHT20_MAX_RETRY)
+    if (aht20_status_busy(buffer[0]))
     {
         printf("AHT20 device always busy!\r\n");
-        return 0;
+        return AHT20_ERR_BUSY;
     }
     // printf("AHT20_GetMeasureResult: AHT20_Read[0x%02X][0x%02X][0x%02X][0x%02X][0x%02X][0x%02X]\n",
     // buffer[0],buffer[1],buffer[2],buffer[3],buffer[4],buffer[5]);
 
-    humiRaw = (buffer[1] << 12) | (buffer[2] << 4) | (buffer[3] >> 4);
-    tempRaw = ((buffer[3] & 0x0F) << 16) | (buffer[4] << 8) | (buffer[5]);
+    humiRaw = ((uint32_t)buffer[1] << 12) | ((uint32_t)buffer[2] << 4) | ((uint32_t)buffer[3] >> 4);
+    tempRaw = (((uint32_t)buffer[3] & 0x0F) << 16) | ((uint32_t)buffer[4] << 8) | (uint32_t)buffer[5];
 
     *humi = humiRaw / (float)AHT20_RESOLUTION * 100;
     *temp = tempRaw / (float)AHT20_RESOLUTION * 200 - 50;

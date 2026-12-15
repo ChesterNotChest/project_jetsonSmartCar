@@ -1,6 +1,7 @@
 #ifndef _UART7_GPS_H_
 #define _UART7_GPS_H_
 
+#include <stdint.h>
 #include <stdio.h>
 #include <unistd.h>
 #include <string.h>
@@ -49,5 +50,11 @@ void CLR_Buf(void);
 uint8_t Hand(char *a);
 //清空结构体数据
 void clrStruct(void);
+//解析GPS数据
+void parseGpsBuffer(void);
+//输出解析后的GPS数据
+void printGpsBuffer(void);
+//GPS错误日志
+void errorLog(int num);
 
 #endif

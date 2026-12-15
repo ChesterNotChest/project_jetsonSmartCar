@@ -1,0 +1,35 @@
+{
+  "product": "course_gps",
+  "command": [
+    "/home/chest/miniconda3/envs/jetson/bin/python",
+    "build.py",
+    "--python-dir",
+    "/home/chest/miniconda3/envs/jetson/bin",
+    "--product-name",
+    "course_gps",
+    "--ccache",
+    "--no-prebuilt-sdk"
+  ],
+  "exit_code": 0,
+  "entry": "GpsExampleEntry",
+  "artifacts": {
+    "course_gps.bin": {
+      "size": 150148,
+      "sha256": "48e2849ea86bdf36cb37d890c51068d3b53f77198c051789f8cca84bed7dc529"
+    },
+    "course_gps.hex": {
+      "size": 422401,
+      "sha256": "658fb67b6bcae0cb2c07c7e9f9ac2a51a039c39840af416de1594dca6ec74507"
+    },
+    "course_gps.elf": {
+      "size": 1442028,
+      "sha256": "9ba02e42a1b9a469808a8a29f52059ac0bf949824a8ef92087c8fd203c19520d"
+    }
+  },
+  "source_sha256": {
+    "main.c": "09fedf17225c526334b28d4ab5aa251a72e44fc489f42ec860e0d26f9236d688",
+    "uart7_gps.h": "08c04bc5b60f444940a66dfecf3c4b9cf465439f386157588620ec299fbaa9bc",
+    "BUILD.gn": "57c0fcfa2f0bf5a89c9ab708df119673fa712b6e5b6da02b6bcd0c735c75332b",
+    "uart7_gps.c": "f77c97c51d259e00553dd6a7be8044bb90e1d9345b0733cbbaa93ddb94bfe10c"
+  }
+}

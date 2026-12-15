@@ -1,3 +1,12 @@
+#include "uart7_gps.h"
+
+#include <stdio.h>
+#include <string.h>
+#include "at32f403a_407_crm.h"
+#include "at32f403a_407_gpio.h"
+#include "at32f403a_407_misc.h"
+#include "at32f403a_407_usart.h"
+
 void uart7_init(uint32_t bound)
 {
 	gpio_init_type gpio_init_struct;
@@ -37,9 +46,12 @@ void uart7_init(uint32_t bound)
 }
 
 //串口7的中断函数
-#define GPSRX_LEN_MAX 255
+#define GPSRX_LEN_MAX 80
 unsigned char GPSRX_BUFF[GPSRX_LEN_MAX];
 unsigned char GPSRX_LEN = 0;
+static unsigned char GPSRX_OVERFLOW = 0;
+
+_SaveData Save_Data;
 
 void UART7_IRQHandler(void)
 {
@@ -48,33 +60,40 @@ void UART7_IRQHandler(void)
 	{
 		usart_flag_clear(UART7, USART_RDBF_FLAG);
 		// 获取寄存器里的数据
-		Res = usart_data_receive(UART7);
-		// 缓存到buffer中
-		// g_rx_buffer[g_rx_cnt++] = data;
-		// 避免缓冲区溢出 (可选)
+		Res = (uint8_t)usart_data_receive(UART7);
 
 		if (Res == '$')
+		{
 			GPSRX_LEN = 0;
-		GPSRX_BUFF[GPSRX_LEN++] = Res;
-		// if (g_rx_cnt >= RX_BUFFER_LEN)
-		// 	g_rx_cnt = 0;
-		if (GPSRX_BUFF[0] == '$' && GPSRX_BUFF[4] == 'M' && GPSRX_BUFF[5] == 'C') // 确定是否收到"GPRMC/GNRMC"这一帧数据
-		{
-			if (Res == '\n')
-			{
-				memset(Save_Data.GPS_Buffer, 0, GPS_Buffer_Length);	 // 清空
-				memcpy(Save_Data.GPS_Buffer, GPSRX_BUFF, GPSRX_LEN); // 保存数据
-				Save_Data.isGetData = 1;
-				GPSRX_LEN = 0;
-				memset(GPSRX_BUFF, 0, GPSRX_LEN_MAX); // 清空
-			}
+			GPSRX_OVERFLOW = 0;
 		}
-		if (GPSRX_LEN >= GPSRX_LEN_MAX)
+		if (GPSRX_LEN < (GPSRX_LEN_MAX - 1))
 		{
-			GPSRX_LEN = GPSRX_LEN_MAX;
+			GPSRX_BUFF[GPSRX_LEN++] = Res;
+			GPSRX_BUFF[GPSRX_LEN] = '\0';
+		}
+		else
+		{
+			GPSRX_OVERFLOW = 1;
+		}
+
+		if (Res == '\n')
+		{
+			if (!GPSRX_OVERFLOW && GPSRX_LEN > 5 &&
+				GPSRX_BUFF[0] == '$' &&
+				GPSRX_BUFF[4] == 'M' && GPSRX_BUFF[5] == 'C' &&
+				GPSRX_LEN < GPS_Buffer_Length)
+			{
+				memset(Save_Data.GPS_Buffer, 0, GPS_Buffer_Length);
+				memcpy(Save_Data.GPS_Buffer, GPSRX_BUFF, GPSRX_LEN);
+				Save_Data.isGetData = 1;
+			}
+			GPSRX_LEN = 0;
+			GPSRX_OVERFLOW = 0;
+			memset(GPSRX_BUFF, 0, GPSRX_LEN_MAX);
 		}
 #if (recv_view == 1)
-		usart_data_transmit(UART7, data);
+		usart_data_transmit(UART7, Res);
 #endif
 	}
 }
@@ -82,6 +101,10 @@ void UART7_IRQHandler(void)
 //在GPS数据中，识别是否有想要的串口命令
 uint8_t Hand(char *a)                   
 { 
+    if (a == NULL)
+    {
+        return 0;
+    }
     if(strstr((const char*)GPSRX_BUFF,a)!=NULL)
             return 1;
         else
@@ -91,7 +114,8 @@ uint8_t Hand(char *a)
 void CLR_Buf(void)                           
 {
     memset(GPSRX_BUFF, 0, GPSRX_LEN_MAX);      //清空
-    GPSRX_LEN = 0;                    
+    GPSRX_LEN = 0;
+    GPSRX_OVERFLOW = 0;
 }
 //清除GPS结构体数据
 void clrStruct(void)
@@ -110,75 +134,159 @@ void clrStruct(void)
 //错误日志打印
 void errorLog(int num)
 {
-	while (1)
-	{
-		printf("GPS_ERROR:%d\r\n", num);
-	}
+	printf("GPS_ERROR:%d\r\n", num);
+}
+
+static int copyField(char *dst, size_t dstSize, const char *src, size_t len)
+{
+    if (dst == NULL || src == NULL || dstSize == 0 || len >= dstSize)
+    {
+        return -1;
+    }
+    memcpy(dst, src, len);
+    dst[len] = '\0';
+    return 0;
 }
 
 //解析GPS发送过来的数据
 void parseGpsBuffer(void)
 {
-	char *subString;
-	char *subStringNext;
-	char i = 0;
-	if (Save_Data.isGetData)
-	{
-		Save_Data.isGetData = 0;
-		printf("**************\r\n");
-		printf("%s\r\n", Save_Data.GPS_Buffer);
+    char frame[GPS_Buffer_Length];
+    char utc[UTCTime_Length];
+    char latitude[latitude_Length];
+    char ns[N_S_Length];
+    char longitude[longitude_Length];
+    char ew[E_W_Length];
+    char status = 0;
+    char *p;
+    char *end;
+    uint32_t irq_state;
+    int field;
+    int have_data = 0;
 
-		for (i = 0; i <= 6; i++)
-		{
-			if (i == 0)
-			{
-				if ((subString = strstr(Save_Data.GPS_Buffer, ",")) == NULL)
-					errorLog(1); // 解析错误
-			}
-			else
-			{
-				subString++;
-				if ((subStringNext = strstr(subString, ",")) != NULL)
-				{
-					char usefullBuffer[2];
-					switch (i)
-					{
-					case 1:
-						memcpy(Save_Data.UTCTime, subString, subStringNext - subString);
-						break; // 获取UTC时间
-					case 2:
-						memcpy(usefullBuffer, subString, subStringNext - subString);
-						break; // 获取UTC时间
-					case 3:
-						memcpy(Save_Data.latitude, subString, subStringNext - subString);
-						break; // 获取纬度信息
-					case 4:
-						memcpy(Save_Data.N_S, subString, subStringNext - subString);
-						break; // 获取N/S
-					case 5:
-						memcpy(Save_Data.longitude, subString, subStringNext - subString);
-						break; // 获取经度信息
-					case 6:
-						memcpy(Save_Data.E_W, subString, subStringNext - subString);
-						break; // 获取E/W
+    irq_state = __get_PRIMASK();
+    __disable_irq();
+    if (Save_Data.isGetData)
+    {
+        memcpy(frame, Save_Data.GPS_Buffer, sizeof(frame));
+        Save_Data.isGetData = 0;
+        have_data = 1;
+    }
+    __set_PRIMASK(irq_state);
 
-					default:
-						break;
-					}
-					subString = subStringNext;
-					Save_Data.isParseData = 1;
-					if (usefullBuffer[0] == 'A')
-						Save_Data.isUsefull = 1;
-					else if (usefullBuffer[0] == 'V')
-						Save_Data.isUsefull = 0;
-				}
-				else
-				{
-					errorLog(2); // 解析错误
-				}
-			}
-		}
-	}
+    if (!have_data)
+    {
+        return;
+    }
+
+    frame[sizeof(frame) - 1] = '\0';
+    printf("**************\r\n");
+    printf("%s\r\n", frame);
+
+    memset(utc, 0, sizeof(utc));
+    memset(latitude, 0, sizeof(latitude));
+    memset(ns, 0, sizeof(ns));
+    memset(longitude, 0, sizeof(longitude));
+    memset(ew, 0, sizeof(ew));
+
+    if (frame[0] != '$')
+    {
+        errorLog(1);
+        Save_Data.isParseData = 0;
+        Save_Data.isUsefull = 0;
+        return;
+    }
+
+    p = strchr(frame, ',');
+    if (p == NULL)
+    {
+        errorLog(1);
+        Save_Data.isParseData = 0;
+        Save_Data.isUsefull = 0;
+        return;
+    }
+    p++;
+
+    for (field = 1; field <= 6; field++)
+    {
+        if (field < 6)
+        {
+            end = strchr(p, ',');
+            if (end == NULL)
+            {
+                errorLog(2);
+                Save_Data.isParseData = 0;
+                Save_Data.isUsefull = 0;
+                return;
+            }
+        }
+        else
+        {
+            end = strchr(p, ',');
+            if (end == NULL)
+            {
+                end = p + strcspn(p, "\r\n");
+            }
+        }
+
+        {
+            size_t len = (size_t)(end - p);
+            int copy_ret = 0;
+
+            switch (field)
+            {
+            case 1:
+                copy_ret = copyField(utc, sizeof(utc), p, len);
+                break;
+            case 2:
+                if (len != 1)
+                {
+                    copy_ret = -1;
+                }
+                else
+                {
+                    status = *p;
+                }
+                break;
+            case 3:
+                copy_ret = copyField(latitude, sizeof(latitude), p, len);
+                break;
+            case 4:
+                copy_ret = copyField(ns, sizeof(ns), p, len);
+                break;
+            case 5:
+                copy_ret = copyField(longitude, sizeof(longitude), p, len);
+                break;
+            case 6:
+                copy_ret = copyField(ew, sizeof(ew), p, len);
+                break;
+            default:
+                copy_ret = -1;
+                break;
+            }
+
+            if (copy_ret != 0)
+            {
+                errorLog(3);
+                Save_Data.isParseData = 0;
+                Save_Data.isUsefull = 0;
+                return;
+            }
+        }
+
+        if (field < 6)
+        {
+            p = end + 1;
+        }
+    }
+
+    memcpy(Save_Data.UTCTime, utc, sizeof(utc));
+    memcpy(Save_Data.latitude, latitude, sizeof(latitude));
+    memcpy(Save_Data.N_S, ns, sizeof(ns));
+    memcpy(Save_Data.longitude, longitude, sizeof(longitude));
+    memcpy(Save_Data.E_W, ew, sizeof(ew));
+    Save_Data.isUsefull = (status == 'A') ? 1 : 0;
+    Save_Data.isParseData = 1;
 }
 //输出解析后的数据
 void printGpsBuffer(void)

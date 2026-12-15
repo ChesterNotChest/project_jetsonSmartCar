@@ -1,10 +1,19 @@
 // 获取温湿度的值
-static void *TEM_HUM_TASK(void)
-{
+#include <stdio.h>
+#include <stdint.h>
 
+#include "cmsis_os2.h"
+#include "ohos_init.h"
+#include "tem_hum.h"
+
+static void TEM_HUM_TASK(void *argument)
+{
     float tem_value = 0;
     float hum_value = 0;
-    uint32_t ret = 0;
+    int32_t ret = 0;
+
+    (void)argument;
+
     while (1)
     {
         ret = tem_hum_get_data(&tem_value, &hum_value);
@@ -23,8 +32,8 @@ static void *TEM_HUM_TASK(void)
 static void MAIN_Entry(void)
 {
     /********sensor init*******/
-    // // Tem&Hum
-tem_hum_init();
+    // Tem&Hum
+    tem_hum_init();
 
     osThreadAttr_t attr;
     attr.name = "TEM_HUM_TASK";
@@ -33,7 +42,7 @@ tem_hum_init();
     attr.cb_size = 0U;
     attr.stack_mem = NULL;
     attr.stack_size = 1024 * 5;
-attr.priority = osPriorityNormal;
+    attr.priority = osPriorityNormal;
 
     if (osThreadNew((osThreadFunc_t)TEM_HUM_TASK, NULL, &attr) == NULL)
     {
