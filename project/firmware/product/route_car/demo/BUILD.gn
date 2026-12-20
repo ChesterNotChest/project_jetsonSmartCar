@@ -1,0 +1,9 @@
+# demo_group：route_car 唯一应用静态库 route_car_app。
+# 布局镜像课程产品 vendor/hihope/HIHOPE-HH-SLHSP104/demo/BUILD.gn（lite_component）。
+import("//build/lite/config/component/lite_component.gni")
+
+lite_component("demo_group") {
+  features = [
+    "route_car:route_car_app",
+  ]
+}

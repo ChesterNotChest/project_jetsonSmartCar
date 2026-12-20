@@ -1,0 +1,12 @@
+{
+  "patch_count": 2,
+  "patch_order": [
+    "0001",
+    "0002"
+  ],
+  "python": "Python 3.10.12",
+  "schema": "input-tree-v1",
+  "src": "/home/yggdts/openharmony4.1",
+  "toolchain": "arm-none-eabi-gcc (15:10.3-2021.07-4) 10.3.1 20210621 (release)",
+  "tree_sha256": "35c1eae86c1c1318ebb13cb3bcf816d5e6151eca1ce03d65eafc3b6c972e9564"
+}

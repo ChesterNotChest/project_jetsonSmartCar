@@ -1,0 +1,82 @@
+{
+  "all_pass": true,
+  "checks": [
+    {
+      "detail": "installed product layout complete",
+      "id": "C01",
+      "status": "pass"
+    },
+    {
+      "detail": "repo-side layout complete; course product dir preserved",
+      "id": "C02",
+      "status": "pass"
+    },
+    {
+      "detail": "APP_FEATURE_INIT=['RouteCarEntry'] SYS_RUN=[]",
+      "id": "C03",
+      "status": "pass"
+    },
+    {
+      "detail": "product links route_car_app only",
+      "id": "C04",
+      "status": "pass"
+    },
+    {
+      "detail": "RouteCarEntry present; demo symbols found: []",
+      "id": "C05",
+      "status": "pass"
+    },
+    {
+      "detail": "ISR strong symbols: each exactly once; USART2 strong present=False",
+      "id": "C06",
+      "status": "pass"
+    },
+    {
+      "detail": "no test-hook symbols",
+      "id": "C12",
+      "status": "pass"
+    },
+    {
+      "detail": "board_init called once; motor_safe_stop referenced",
+      "id": "C15",
+      "status": "pass"
+    },
+    {
+      "detail": "LOSCFG_SYS_HEAP_SIZE from linker symbols",
+      "id": "C07",
+      "status": "pass"
+    },
+    {
+      "detail": "heap_start=0x20004b00 heap_end=0x20016000 stack_limit=0x20016400 stack_end=0x20018000 heap=70912 stack_region=7168 order_ok=True in_96k=True",
+      "id": "C08",
+      "status": "pass"
+    },
+    {
+      "detail": "board.h USART1 PA9/PA10 115200; board.c no DMA/USART2; usart_init calls=1",
+      "id": "C09",
+      "status": "pass"
+    },
+    {
+      "detail": "threads={'motion': 2048, 'serial_rx_cmd': 2048, 'serial_tx': 2048, 'sampling': 2048} queues={'tx_control_q': (8, 256), 'tx_telemetry_q': (1, 256), 'serial_cmd_q': (16, 32), 'sample_job_q': (4, 48), 'sample_result_q': (4, 48)} mutexes=4 peripherals_missing=[]",
+      "id": "C10",
+      "status": "pass"
+    },
+    {
+      "detail": "create calls only in resources.c; no delete/terminate/malloc: {'thread_new': ['platform/route_car_resources.c'], 'queue_new': ['platform/route_car_resources.c'], 'mutex_new': ['platform/route_car_resources.c']}; critical sections clean: True",
+      "id": "C11",
+      "status": "pass"
+    },
+    {
+      "detail": "printf only in pre-scheduler files",
+      "id": "C13",
+      "status": "pass"
+    },
+    {
+      "detail": "artifacts missing: none",
+      "id": "C14",
+      "status": "pass"
+    }
+  ],
+  "product": "route_car",
+  "schema": "foundation-check-v1"
+}

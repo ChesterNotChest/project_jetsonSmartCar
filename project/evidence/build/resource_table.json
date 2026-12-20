@@ -1,0 +1,239 @@
+{
+  "generated": "2026-12-15T16:58:47",
+  "mutexes": [
+    {
+      "attr": "prio_inherit",
+      "name": "g_state_mutex",
+      "owner": "02/04"
+    },
+    {
+      "attr": "prio_inherit",
+      "name": "g_result_mutex",
+      "owner": "04"
+    },
+    {
+      "attr": "prio_inherit",
+      "name": "g_calibration_mutex",
+      "owner": "02"
+    },
+    {
+      "attr": "prio_inherit",
+      "name": "g_adc_mutex",
+      "owner": "05"
+    }
+  ],
+  "peripherals": [
+    {
+      "name": "TMR2_CH1_CH2_M1",
+      "note": "PWM mode B, active low; TMR2_MUX_10 \u540c\u65f6\u670d\u52a1 M2",
+      "owner": "02",
+      "pins": "PA0/PA1"
+    },
+    {
+      "name": "TMR2_CH3_CH4_M2",
+      "note": "TMR2_MUX_10; CCTRL \u6821\u9a8c 0x1111",
+      "owner": "02",
+      "pins": "PB10/PB11"
+    },
+    {
+      "name": "TMR4_CH3_CH4_M3",
+      "note": "TMR4_MUX; CCTRL \u6821\u9a8c 0x1100; \u4e0d\u542f\u7528\u677f\u8f7d LED3/LED4",
+      "owner": "02",
+      "pins": "PD14/PD15"
+    },
+    {
+      "name": "TMR9_CH1_CH2_M4",
+      "note": "TMR9_MUX; CCTRL \u6821\u9a8c 0x0011",
+      "owner": "02",
+      "pins": "PE5/PE6"
+    },
+    {
+      "name": "EXINT2_ENC_M1",
+      "note": "Flash \u5411\u91cf\u5f3a\u7b26\u53f7; NVIC \u4f18\u5148\u7ea7 1; \u4e0d\u8c03\u7528 LOS_HwiCreate",
+      "owner": "02",
+      "pins": "PA2/PA3"
+    },
+    {
+      "name": "EXINT0_ENC_M2",
+      "note": "\u540c\u4e0a",
+      "owner": "02",
+      "pins": "PB0/PB1"
+    },
+    {
+      "name": "EXINT15_10_ENC_M3",
+      "note": "\u540c\u4e0a",
+      "owner": "02",
+      "pins": "PB13/PB12"
+    },
+    {
+      "name": "EXINT9_5_ENC_M4",
+      "note": "\u540c\u4e0a",
+      "owner": "02",
+      "pins": "PB9/PB8"
+    },
+    {
+      "name": "USART1",
+      "note": "115200 8N1 \u65e0\u6d41\u63a7; RX \u4e2d\u65ad\u4f18\u5148\u7ea7 2; USART1_MUX \u5173\u95ed",
+      "owner": "01/03",
+      "pins": "PA9_TX/PA10_RX"
+    },
+    {
+      "name": "ADC2_IN4_MQ2",
+      "note": "\u5171\u4eab ADC2 \u4e92\u65a5, 12 \u4f4d\u53f3\u5bf9\u9f50",
+      "owner": "05",
+      "pins": "PA4"
+    },
+    {
+      "name": "ADC2_IN6_PM25",
+      "note": "\u5171\u4eab ADC2 \u4e92\u65a5",
+      "owner": "05",
+      "pins": "PA6"
+    },
+    {
+      "name": "GPIO_PC8_PM25_LED",
+      "note": "\u63a8\u633d\u8f93\u51fa, \u4e0a\u7535\u9ad8\u7535\u5e73, \u4f4e\u6709\u6548\u8109\u51b2",
+      "owner": "05",
+      "pins": "PC8"
+    },
+    {
+      "name": "TMR3_PULSE",
+      "note": "\u5185\u90e8 1 MHz \u8ba1\u6570, 280/23/9680 us \u65f6\u5e8f; NVIC \u4f18\u5148\u7ea7\u4f4e\u4e8e\u7f16\u7801\u5668",
+      "owner": "05",
+      "pins": "-"
+    },
+    {
+      "name": "GPIO_PC1_LED",
+      "note": "\u63a8\u633d\u8f93\u51fa, \u5f85\u673a/\u8fd0\u884c/\u6545\u969c\u6307\u793a",
+      "owner": "01",
+      "pins": "PC1"
+    },
+    {
+      "name": "SysTick",
+      "note": "1000 Hz; \u5355\u8c03\u65f6\u95f4\u6362\u7b97\u4e0e\u56de\u7ed5\u4fdd\u62a4\u7531\u5404\u6a21\u5757\u5171\u4eab",
+      "owner": "kernel",
+      "pins": "-"
+    },
+    {
+      "name": "TMR1_5_6_7_8_10_11",
+      "note": "\u4e0d\u521d\u59cb\u5316\u3001\u4e0d\u5206\u914d; \u6269\u5c55\u65f6\u66f4\u65b0\u8d44\u6e90\u8868",
+      "owner": "unused",
+      "pins": "-"
+    },
+    {
+      "name": "DMA1",
+      "note": "\u9996\u7248\u4e0d\u542f\u7528 DMA",
+      "owner": "unused",
+      "pins": "-"
+    },
+    {
+      "name": "USART2",
+      "note": "\u4e0d\u521d\u59cb\u5316\uff08\u539f\u8bfe\u7a0b\u6253\u5370\u4e32\u53e3\uff09",
+      "owner": "unused",
+      "pins": "-"
+    },
+    {
+      "name": "I2C3_BME",
+      "note": "\u9ed8\u8ba4\u4e0d\u52a0\u8f7d",
+      "owner": "unused",
+      "pins": "PA8/PC9"
+    },
+    {
+      "name": "SPI2",
+      "note": "\u4e0e M3 \u7f16\u7801\u5668\u590d\u7528\u811a, \u4e0d\u542f\u7528",
+      "owner": "unused",
+      "pins": "-"
+    },
+    {
+      "name": "GPIO_PC2_BUZZER",
+      "note": "\u5668\u4ef6\u7c7b\u578b/\u6781\u6027\u672a\u786e\u8ba4",
+      "owner": "unused",
+      "pins": "PC2"
+    }
+  ],
+  "product": "route_car",
+  "queues": [
+    {
+      "count": 8,
+      "msg_size": 256,
+      "name": "tx_control_q",
+      "owner": "03",
+      "storage": "static"
+    },
+    {
+      "count": 1,
+      "msg_size": 256,
+      "name": "tx_telemetry_q",
+      "owner": "03",
+      "storage": "static"
+    },
+    {
+      "count": 16,
+      "msg_size": 32,
+      "name": "serial_cmd_q",
+      "owner": "03/04",
+      "storage": "static"
+    },
+    {
+      "count": 4,
+      "msg_size": 48,
+      "name": "sample_job_q",
+      "owner": "04/05",
+      "storage": "static"
+    },
+    {
+      "count": 4,
+      "msg_size": 48,
+      "name": "sample_result_q",
+      "owner": "04/05",
+      "storage": "static"
+    }
+  ],
+  "rings": [
+    {
+      "name": "rx_ring",
+      "owner": "01/03",
+      "size": 1024,
+      "storage": "static"
+    }
+  ],
+  "schema": "resource-table-v1",
+  "static_bytes": {
+    "queue_mem": 3200,
+    "rx_ring": 1024,
+    "thread_stacks": 8192
+  },
+  "threads": [
+    {
+      "name": "motion",
+      "owner": "02/04",
+      "period_ms": 10,
+      "priority": "above_normal",
+      "stack_size": 2048,
+      "storage": "static"
+    },
+    {
+      "name": "serial_rx_cmd",
+      "owner": "03",
+      "period_ms": null,
+      "priority": "normal",
+      "stack_size": 2048,
+      "storage": "static"
+    },
+    {
+      "name": "serial_tx",
+      "owner": "03",
+      "period_ms": 1,
+      "priority": "normal",
+      "stack_size": 2048,
+      "storage": "static"
+    },
+    {
+      "name": "sampling",
+      "owner": "05",
+      "period_ms": null,
+      "priority": "normal",
+      "stack_size": 2048,
+      "storage": "static"
+    }
+  ]
+}

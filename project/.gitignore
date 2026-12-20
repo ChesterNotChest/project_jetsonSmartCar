@@ -1,0 +1,7 @@
+# 主机测试产物与本地缓存
+tests/foundation/build/
+__pycache__/
+*.py[cod]
+
+# 本地编辑缓存
+.obsidian/
