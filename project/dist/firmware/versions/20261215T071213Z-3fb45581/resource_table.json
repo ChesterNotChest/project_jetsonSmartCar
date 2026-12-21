@@ -1,0 +1,418 @@
+{
+  "schema_version": 1,
+  "product": "route_car",
+  "threads": [
+    {
+      "name": "motion",
+      "owner": "02/04",
+      "stack_bytes": 2048,
+      "priority": "above_normal",
+      "period_ms": 10,
+      "static_storage": true,
+      "storage": "static stack_mem s_motion_stack",
+      "create_order": 1
+    },
+    {
+      "name": "serial_rx_cmd",
+      "owner": "03",
+      "stack_bytes": 2048,
+      "priority": "normal",
+      "static_storage": true,
+      "storage": "static stack_mem s_serial_rx_stack",
+      "create_order": 2
+    },
+    {
+      "name": "serial_tx",
+      "owner": "03",
+      "stack_bytes": 2048,
+      "priority": "normal",
+      "static_storage": true,
+      "storage": "static stack_mem s_serial_tx_stack",
+      "create_order": 3
+    },
+    {
+      "name": "sampling",
+      "owner": "05",
+      "stack_bytes": 2048,
+      "priority": "normal",
+      "static_storage": true,
+      "storage": "static stack_mem s_sampling_stack",
+      "create_order": 4
+    }
+  ],
+  "queues": [
+    {
+      "name": "tx_control_q",
+      "owner": "03",
+      "count": 8,
+      "msg_size": 256,
+      "static_storage": false,
+      "storage": "LiteOS-M queue data allocated once at startup; fixed lifetime",
+      "create_order": 5
+    },
+    {
+      "name": "tx_telemetry_slot",
+      "owner": "03",
+      "count": 1,
+      "msg_size": 256,
+      "static_storage": false,
+      "storage": "LiteOS-M queue data allocated once at startup; fixed lifetime",
+      "create_order": 6
+    },
+    {
+      "name": "serial_cmd_q",
+      "owner": "03/04",
+      "count": 16,
+      "msg_size": 32,
+      "static_storage": false,
+      "storage": "LiteOS-M queue data allocated once at startup; fixed lifetime",
+      "create_order": 7
+    },
+    {
+      "name": "sample_job_q",
+      "owner": "04/05",
+      "count": 4,
+      "msg_size": 48,
+      "static_storage": false,
+      "storage": "LiteOS-M queue data allocated once at startup; fixed lifetime",
+      "create_order": 8
+    },
+    {
+      "name": "sample_result_q",
+      "owner": "04/05",
+      "count": 4,
+      "msg_size": 48,
+      "static_storage": false,
+      "storage": "LiteOS-M queue data allocated once at startup; fixed lifetime",
+      "create_order": 9
+    }
+  ],
+  "mutexes": [
+    {
+      "name": "state_mutex",
+      "owner": "02/04",
+      "static_storage": true,
+      "storage": "LiteOS-M kernel mutex control block array",
+      "create_order": 10
+    },
+    {
+      "name": "result_mutex",
+      "owner": "04/05",
+      "static_storage": true,
+      "storage": "LiteOS-M kernel mutex control block array",
+      "create_order": 11
+    },
+    {
+      "name": "calibration_mutex",
+      "owner": "02",
+      "static_storage": true,
+      "storage": "LiteOS-M kernel mutex control block array",
+      "create_order": 12
+    },
+    {
+      "name": "adc_mutex",
+      "owner": "05",
+      "static_storage": true,
+      "storage": "LiteOS-M kernel mutex control block array",
+      "create_order": 13
+    }
+  ],
+  "buffers": [
+    {
+      "name": "rx_ring",
+      "owner": "01/03",
+      "bytes": 1024,
+      "kind": "static byte ring",
+      "static_storage": true,
+      "storage": "serial/uart1_port.c s_rx_ring[1024]",
+      "create_order": 14
+    }
+  ],
+  "peripherals": [
+    {
+      "resource": "TMR2 CH1/CH2",
+      "pins": [
+        "PA0",
+        "PA1"
+      ],
+      "owner": "02",
+      "purpose": "M1 PWM (PWM mode B, active low)",
+      "irq": null,
+      "vector": null,
+      "init_owner": "motor",
+      "status": "reserved_for_02"
+    },
+    {
+      "resource": "TMR2 CH3/CH4",
+      "pins": [
+        "PB10",
+        "PB11"
+      ],
+      "owner": "02",
+      "purpose": "M2 PWM (shared TMR2, CCTRL 0x1111)",
+      "irq": null,
+      "vector": null,
+      "init_owner": "motor",
+      "status": "reserved_for_02"
+    },
+    {
+      "resource": "TMR4 CH3/CH4",
+      "pins": [
+        "PD14",
+        "PD15"
+      ],
+      "owner": "02",
+      "purpose": "M3 PWM (CCTRL 0x1100)",
+      "irq": null,
+      "vector": null,
+      "init_owner": "motor",
+      "status": "reserved_for_02"
+    },
+    {
+      "resource": "TMR9 CH1/CH2",
+      "pins": [
+        "PE5",
+        "PE6"
+      ],
+      "owner": "02",
+      "purpose": "M4 PWM (CCTRL 0x0011)",
+      "irq": null,
+      "vector": null,
+      "init_owner": "motor",
+      "status": "reserved_for_02"
+    },
+    {
+      "resource": "EXINT2 encoder M1",
+      "pins": [
+        "PA2",
+        "PA3"
+      ],
+      "owner": "02",
+      "purpose": "M1 encoder EXINT2 strong vector",
+      "irq": "EXINT2",
+      "vector": "EXINT2_IRQHandler",
+      "init_owner": "encoder",
+      "status": "reserved_for_02"
+    },
+    {
+      "resource": "EXINT0 encoder M2",
+      "pins": [
+        "PB0",
+        "PB1"
+      ],
+      "owner": "02",
+      "purpose": "M2 encoder EXINT0 strong vector",
+      "irq": "EXINT0",
+      "vector": "EXINT0_IRQHandler",
+      "init_owner": "encoder",
+      "status": "reserved_for_02"
+    },
+    {
+      "resource": "EXINT15_10 encoder M3",
+      "pins": [
+        "PB13",
+        "PB12"
+      ],
+      "owner": "02",
+      "purpose": "M3 encoder EXINT15_10 strong vector",
+      "irq": "EXINT15_10",
+      "vector": "EXINT15_10_IRQHandler",
+      "init_owner": "encoder",
+      "status": "reserved_for_02"
+    },
+    {
+      "resource": "EXINT9_5 encoder M4",
+      "pins": [
+        "PB9",
+        "PB8"
+      ],
+      "owner": "02",
+      "purpose": "M4 encoder EXINT9_5 strong vector",
+      "irq": "EXINT9_5",
+      "vector": "EXINT9_5_IRQHandler",
+      "init_owner": "encoder",
+      "status": "reserved_for_02"
+    },
+    {
+      "resource": "USART1",
+      "pins": [
+        "PA9",
+        "PA10"
+      ],
+      "owner": "01/03",
+      "purpose": "CH340 bidirectional command/result 115200 8N1",
+      "irq": "USART1",
+      "vector": "USART1_IRQHandler",
+      "init_owner": "uart1_port",
+      "status": "implemented_01"
+    },
+    {
+      "resource": "ADC2_IN4 MQ-2",
+      "pins": [
+        "PA4"
+      ],
+      "owner": "05",
+      "purpose": "MQ-2 gas ADC2 channel 4",
+      "irq": null,
+      "vector": null,
+      "init_owner": "sensor_adc",
+      "status": "reserved_for_05"
+    },
+    {
+      "resource": "ADC2_IN6 PM2.5",
+      "pins": [
+        "PA6"
+      ],
+      "owner": "05",
+      "purpose": "PM2.5 ADC2 channel 6",
+      "irq": null,
+      "vector": null,
+      "init_owner": "sensor_adc",
+      "status": "reserved_for_05"
+    },
+    {
+      "resource": "PC8 PM2.5 LED",
+      "pins": [
+        "PC8"
+      ],
+      "owner": "05",
+      "purpose": "PM2.5 LED pulse drive",
+      "irq": null,
+      "vector": null,
+      "init_owner": "sensor_adc",
+      "status": "reserved_for_05"
+    },
+    {
+      "resource": "PC1",
+      "pins": [
+        "PC1"
+      ],
+      "owner": "01",
+      "purpose": "status LED",
+      "irq": null,
+      "vector": null,
+      "init_owner": "board_init",
+      "status": "implemented_01"
+    },
+    {
+      "resource": "TMR3",
+      "pins": [],
+      "owner": "05",
+      "purpose": "PM2.5 pulse timing, internal 1 MHz, no pin mux",
+      "irq": null,
+      "vector": null,
+      "init_owner": "sensor_adc",
+      "status": "reserved_for_05"
+    },
+    {
+      "resource": "SysTick / LiteOS tick",
+      "pins": [],
+      "owner": "kernel",
+      "purpose": "1000 Hz LiteOS tick and monotonic time",
+      "irq": "SysTick",
+      "vector": "OsTickHandler",
+      "init_owner": "kernel",
+      "status": "kernel"
+    }
+  ],
+  "reserved_unused": [
+    "TMR1",
+    "TMR5",
+    "TMR6",
+    "TMR7",
+    "TMR8",
+    "TMR10",
+    "TMR11",
+    "DMA",
+    "USART2",
+    "I2C3",
+    "SPI2",
+    "PC2 buzzer"
+  ],
+  "source_export": {
+    "format": "json",
+    "path": "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/platform/route_car_resources.json",
+    "relative_path": "platform/route_car_resources.json",
+    "sha256": "d771b676ca1374b0ca7f923692a8190d37fa5c342edd9618eddfc0c23a02820e",
+    "export_complete": true
+  },
+  "validation": {
+    "checks": {
+      "threads_present_unique": true,
+      "queues_present_unique": true,
+      "mutexes_present_unique": true,
+      "buffers_present_unique": true,
+      "positive_capacities": true,
+      "peripheral_resource_unique": true,
+      "pins_unique": true,
+      "irq_unique": true,
+      "vectors_unique": true,
+      "required_pins_covered": true,
+      "required_vectors_covered": true,
+      "required_peripherals_covered": true,
+      "all_peripherals_have_owner": true
+    },
+    "details": {
+      "invalid_sizes": [],
+      "duplicate_resources": [],
+      "duplicate_pins": {},
+      "duplicate_irqs": {},
+      "duplicate_vectors": {},
+      "missing_pins": [],
+      "missing_vectors": [],
+      "missing_peripherals": [],
+      "owners": {
+        "TMR2 CH1/CH2": "02",
+        "TMR2 CH3/CH4": "02",
+        "TMR4 CH3/CH4": "02",
+        "TMR9 CH1/CH2": "02",
+        "EXINT2 encoder M1": "02",
+        "EXINT0 encoder M2": "02",
+        "EXINT15_10 encoder M3": "02",
+        "EXINT9_5 encoder M4": "02",
+        "USART1": "01/03",
+        "ADC2_IN4 MQ-2": "05",
+        "ADC2_IN6 PM2.5": "05",
+        "PC8 PM2.5 LED": "05",
+        "PC1": "01",
+        "TMR3": "05",
+        "SysTick / LiteOS tick": "kernel"
+      },
+      "coverage": {
+        "threads": [
+          "motion",
+          "serial_rx_cmd",
+          "serial_tx",
+          "sampling"
+        ],
+        "queues": [
+          "tx_control_q",
+          "tx_telemetry_slot",
+          "serial_cmd_q",
+          "sample_job_q",
+          "sample_result_q"
+        ],
+        "mutexes": [
+          "state_mutex",
+          "result_mutex",
+          "calibration_mutex",
+          "adc_mutex"
+        ],
+        "buffers": [
+          "rx_ring"
+        ],
+        "peripheral_count": 15,
+        "pin_count": 22,
+        "vector_count": 6
+      },
+      "static_budget_estimate": {
+        "thread_stacks_bytes": 8192,
+        "queue_storage_bytes": 3200,
+        "buffer_bytes": 1024,
+        "mutex_count": 4,
+        "static_total_bytes": 12416
+      }
+    },
+    "pass": true
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "command": [
+    "bash",
+    "tests/stack/run_tests.sh"
+  ],
+  "exit_code": 0,
+  "log": "evidence/host/integrated/stack.log",
+  "log_sha256": "e78b5c07c7455a62240cec5a76f106ad002d5341125a2d21a8d1baf82ca6e8b6",
+  "python_test_suites": [
+    8
+  ],
+  "c_pass_markers": 0
+}

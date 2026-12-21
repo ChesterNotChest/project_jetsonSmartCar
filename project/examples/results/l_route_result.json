@@ -1,0 +1,54 @@
+{
+  "format_version": 1,
+  "route_file": "../routes/l_route.json",
+  "run_id": 1,
+  "summary": {
+    "state": "completed",
+    "fault": "NONE",
+    "reached_count": 3,
+    "sample_count": 2,
+    "trace_count": 5,
+    "records_truncated": 0,
+    "trace_interval_ms": 100,
+    "rx_overflow": 0,
+    "tx_dropped": 0,
+    "max_control_interval_us": 9800,
+    "calibration_version": 1
+  },
+  "samples": [
+    {
+      "point_index": 1,
+      "timestamp_ms": 9600,
+      "x_mm": 0,
+      "y_mm": 800,
+      "heading_mdeg": 90000,
+      "gas_adc": 2048,
+      "gas_permille": 500,
+      "gas_quality": "OK",
+      "pm_adc": 100,
+      "pm_course_milli": 16900,
+      "pm_quality": "OK"
+    },
+    {
+      "point_index": 2,
+      "timestamp_ms": 18300,
+      "x_mm": 800,
+      "y_mm": 800,
+      "heading_mdeg": 0,
+      "gas_adc": 2048,
+      "gas_permille": 500,
+      "gas_quality": "OK",
+      "pm_adc": 120,
+      "pm_course_milli": 20300,
+      "pm_quality": "OK"
+    }
+  ],
+  "trace": [
+    {"timestamp_ms": 0, "x_mm": 0, "y_mm": 0, "heading_mdeg": 90000},
+    {"timestamp_ms": 2000, "x_mm": 0, "y_mm": 0, "heading_mdeg": 90000},
+    {"timestamp_ms": 7000, "x_mm": 0, "y_mm": 500, "heading_mdeg": 90000},
+    {"timestamp_ms": 11600, "x_mm": 0, "y_mm": 800, "heading_mdeg": 90000},
+    {"timestamp_ms": 18400, "x_mm": 800, "y_mm": 800, "heading_mdeg": 0}
+  ],
+  "display_notes": "采样为课程公式换算值（MQ2_ADC_RATIO_V1 / PM25_COURSE_V1），标定状态 course_uncalibrated；轨迹为编码器估计轨迹，不是外部尺量结果。"
+}

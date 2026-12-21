@@ -3,12 +3,20 @@
 #include "route_car_resources.h"
 #include "uart1_port.h"
 
+__attribute__((weak)) int route_car_calibration_restore(void)
+{
+    return 0;
+}
+
 int route_car_modules_init(void)
 {
     if (!uart1_port_ensure_init(UART1_PORT_BAUDRATE)) {
         return -1;
     }
     if (route_car_motion_init() != 0) {
+        return -2;
+    }
+    if (route_car_calibration_restore() != 0) {
         return -2;
     }
     if (route_car_serial_init() != 0) {

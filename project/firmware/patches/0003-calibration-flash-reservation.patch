@@ -1,0 +1,26 @@
+--- a/device/soc/artery/at32f4xx/liteos_m/startup/AT32F403AxC_FLASH.ld
++++ b/device/soc/artery/at32f4xx/liteos_m/startup/AT32F403AxC_FLASH.ld
+@@ -33,8 +33,12 @@
+ MEMORY
+ {
+-FLASH (rx)      : ORIGIN = 0x08000000, LENGTH = 1000K
++FLASH (rx)      : ORIGIN = 0x08000000, LENGTH = 252K
++CALIBRATION (r) : ORIGIN = 0x0803F000, LENGTH = 4K
+ RAM (xrw)       : ORIGIN = 0x20000000, LENGTH = 96K
+ }
++__calibration_start = ORIGIN(CALIBRATION);
++__calibration_end = ORIGIN(CALIBRATION) + LENGTH(CALIBRATION);
++ASSERT(ORIGIN(FLASH) + LENGTH(FLASH) == __calibration_start, "route_car: calibration overlaps application")
+ 
+ /* Define output sections */
+ SECTIONS
+--- a/device/soc/artery/at32f4xx/liteos_m/system/dprintf.c
++++ b/device/soc/artery/at32f4xx/liteos_m/system/dprintf.c
+@@ -38,6 +38,6 @@
+     len = vsnprintf_s(buf, sizeof(buf), BUFSIZE - 1, __format, ap);
+     va_end(ap);
+-    if(len > 0) {
++    if(len >= 0) {
+         dputs(buf, fputc, 0);
+     } else {
+         dputs("printf error!\n", fputc, 0);

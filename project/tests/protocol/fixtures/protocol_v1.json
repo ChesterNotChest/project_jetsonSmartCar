@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "protocol": "route_car ascii line frame v1",
+  "crc16": {
+    "algorithm": "CRC-16/CCITT-FALSE poly=0x1021 init=0xFFFF xorout=0 refin=false refout=false",
+    "vector_ascii": "123456789",
+    "vector_hex": "313233343536373839",
+    "result_hex": "29B1"
+  },
+  "frames": {
+    "status": {
+      "session": "1234567890ABCDEF",
+      "request": 1,
+      "payload": "STATUS",
+      "line": "@1|1234567890ABCDEF|1|STATUS|2E43\n"
+    }
+  },
+  "route_crc_example": {
+    "route_id": 1,
+    "count": 2,
+    "speed_mm_s": 100,
+    "turn_rate_mdeg_s": 20000,
+    "policy": "CONTINUE",
+    "policy_code": 0,
+    "points": [
+      {"index": 0, "x_mm": 0, "y_mm": 0, "sample": 0, "dwell_ms": 0},
+      {"index": 1, "x_mm": 0, "y_mm": 800, "sample": 1, "dwell_ms": 1000}
+    ],
+    "canonical_bytes": 35,
+    "route_crc_hex": "F003",
+    "route_crc_decimal": 61443
+  },
+  "limits": {
+    "points_min": 2,
+    "points_max": 32,
+    "x_mm": [-2000, 2000],
+    "y_mm": [-2000, 2000],
+    "min_segment_mm": 50,
+    "speed_mm_s": [50, 200],
+    "turn_rate_mdeg_s": [5000, 30000],
+    "dwell_ms": [0, 10000],
+    "sample_budget_ms": 1000,
+    "result_page_max": 8,
+    "max_samples": 128,
+    "max_trace_points": 256,
+    "trace_initial_interval_ms": 100,
+    "countdown_ms": 2000,
+    "ack_timeout_ms": 500,
+    "settle_ms": 200,
+    "settle_timeout_ms": 2000,
+    "position_tolerance_mm": 20,
+    "heading_tolerance_mdeg": 3000
+  },
+  "response_fields": {
+    "OPEN": ["OPEN", "state", "route_id", "run_id", "calibrated"],
+    "STATUS": ["STATUS", "state", "route_id", "run_id", "point_index", "countdown_ms", "fault", "calibrated"],
+    "BEGIN": ["BEGIN", "route_id", "count"],
+    "POINT": ["POINT", "route_id", "index"],
+    "COMMIT": ["COMMIT", "route_id", "count", "route_crc"],
+    "EXECUTE": ["EXECUTE", "route_id", "run_id", "state", "countdown_ms"],
+    "STOP": ["STOP", "run_id", "state"],
+    "RESULT_SUMMARY_ITEM": ["RESULT", "run_id", "SUMMARY", "ITEM", "index", "state", "fault", "reached_count", "sample_count", "trace_count", "records_truncated", "trace_interval_ms", "rx_overflow", "tx_dropped", "max_control_interval_us", "calibration_version"],
+    "RESULT_SAMPLES_ITEM": ["RESULT", "run_id", "SAMPLES", "ITEM", "index", "point_index", "timestamp_ms", "x_mm", "y_mm", "heading_mdeg", "gas_adc", "gas_permille", "gas_quality", "pm_adc", "pm_course_milli", "pm_quality"],
+    "RESULT_TRACE_ITEM": ["RESULT", "run_id", "TRACE", "ITEM", "index", "timestamp_ms", "x_mm", "y_mm", "heading_mdeg"],
+    "RESULT_END": ["RESULT", "run_id", "kind", "END", "next_offset", "total"],
+    "CALIBRATE_SAVE": ["SAVE", "generation", "calibrated"],
+    "CALIBRATE_LOAD": ["LOAD", "generation", "calibrated"],
+    "CALIBRATE_DEFAULTS": ["DEFAULTS", "0"],
+    "CALIBRATE_DIAG": ["DIAG", "schema", "length", "generation", "slot", "crc32", "slot0_valid", "slot1_valid", "cal_ver", "complete", "calibrated", "verified_mask", "fault"]
+  },
+  "summary_fields": ["state", "fault", "reached_count", "sample_count", "trace_count", "records_truncated", "trace_interval_ms", "rx_overflow", "tx_dropped", "max_control_interval_us", "calibration_version"],
+  "sample_fields": ["point_index", "timestamp_ms", "x_mm", "y_mm", "heading_mdeg", "gas_adc", "gas_permille", "gas_quality", "pm_adc", "pm_course_milli", "pm_quality"],
+  "trace_fields": ["timestamp_ms", "x_mm", "y_mm", "heading_mdeg"],
+  "summary_example": {
+    "state": "completed",
+    "fault": "NONE",
+    "reached_count": 2,
+    "sample_count": 0,
+    "trace_count": 3,
+    "records_truncated": 0,
+    "trace_interval_ms": 100,
+    "rx_overflow": 0,
+    "tx_dropped": 0,
+    "max_control_interval_us": 12345,
+    "calibration_version": 1
+  },
+  "sample_formulas": {
+    "gas_permille": {"formula": "(raw_adc*1000+2047)/4095 integer division", "cases": [{"raw_adc": 2048, "gas_permille": 500, "gas_quality": "OK"}, {"raw_adc": 4095, "gas_permille": 1000, "gas_quality": "OK"}, {"raw_adc": -1, "gas_permille": -1, "gas_quality": "TIMEOUT"}]},
+    "pm_course_milli": {"formula": "170*raw_adc-100", "cases": [{"raw_adc": 100, "pm_course_milli": 16900, "pm_quality": "OK"}, {"raw_adc": 0, "pm_course_milli": -100, "pm_quality": "INVALID"}, {"raw_adc": 4095, "pm_course_milli": 696050, "pm_quality": "OK"}, {"raw_adc": -1, "pm_course_milli": -1, "pm_quality": "TIMEOUT"}]},
+    "calibration_state": "course_uncalibrated",
+    "gas_formula_id": "MQ2_ADC_RATIO_V1",
+    "pm_formula_id": "PM25_COURSE_V1",
+    "sample_flags_course": 10
+  },
+  "state_names": ["idle", "ready", "countdown", "running", "completed", "cancelled", "fault"],
+  "fault_tokens": ["NONE", "TX_TIMEOUT", "WHEEL_NO_COUNT", "CONTROL_OVERRUN", "SEGMENT_TIMEOUT", "SETTLE_TIMEOUT", "ENDPOINT_MISS", "SAMPLE_TIMEOUT", "SAMPLE_INVALID", "SAMPLE_CAPACITY"],
+  "sample_qualities": ["OK", "TIMEOUT", "INVALID"],
+  "error_codes": ["BAD_FRAME", "BAD_CRC", "OVERFLOW", "RANGE", "BAD_VERSION", "SESSION_BUSY", "BAD_SESSION", "REQUEST_CONFLICT", "STALE_REQUEST", "STALE_ROUTE", "STALE_RUN", "BUSY", "NO_ROUTE", "INCOMPLETE", "ROUTE_CRC", "NOT_CALIBRATED", "NO_RESULT", "BAD_RUN", "RESULT_CHANGED", "INVALID_HEADING", "BAD_ACTION", "FAULT", "NO_SAVED", "FLASH_IO"]
+}

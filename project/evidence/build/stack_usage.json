@@ -1,0 +1,1370 @@
+{
+  "schema_version": 1,
+  "product": "route_car",
+  "generated_at": "2026-12-22T05:23:34+08:00",
+  "pass": true,
+  "root": "/home/chest/ohos-route-car",
+  "project_root": "/mnt/e/project_jetsonSmartCar/project",
+  "out": "/mnt/e/project_jetsonSmartCar/project/evidence/build/stack_usage.json",
+  "checks": [
+    {
+      "name": "project_root_exists",
+      "ok": true,
+      "detail": "/mnt/e/project_jetsonSmartCar/project"
+    },
+    {
+      "name": "root_exists",
+      "ok": true,
+      "detail": "/home/chest/ohos-route-car"
+    },
+    {
+      "name": "source_root_exists",
+      "ok": true,
+      "detail": "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car"
+    },
+    {
+      "name": "build_gn_present",
+      "ok": true,
+      "detail": "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/BUILD.gn"
+    },
+    {
+      "name": "build_gn_sources_27",
+      "ok": true,
+      "detail": {
+        "count": 27,
+        "expected": 27,
+        "sources": [
+          "app/route_car_main.c",
+          "mission/mission_hal.c",
+          "mission/mission_types.c",
+          "mission/polyline_mission.c",
+          "mission/result_store.c",
+          "mission/route_store.c",
+          "motion/calibration.c",
+          "motion/calibration_diag.c",
+          "motion/encoder.c",
+          "motion/motion_control.c",
+          "motion/motor_driver.c",
+          "motion/route_car_motion_hooks.c",
+          "motion/wheel_map.c",
+          "platform/board_init.c",
+          "platform/route_car_hooks.c",
+          "platform/route_car_resources.c",
+          "platform/flash_store.c",
+          "platform/flash_store_at32.c",
+          "platform/calibration_persist.c",
+          "sampling/sampling_service.c",
+          "sampling/sensor_adc.c",
+          "sampling/sensor_mq2.c",
+          "sampling/sensor_pm25.c",
+          "serial/protocol_codec.c",
+          "serial/protocol_port.c",
+          "serial/route_service.c",
+          "serial/uart1_port.c"
+        ]
+      }
+    },
+    {
+      "name": "required_sources_present",
+      "ok": true,
+      "detail": {
+        "missing": []
+      }
+    },
+    {
+      "name": "stack_declaration_sources_present",
+      "ok": true,
+      "detail": {
+        "header": true,
+        "json": true,
+        "source": true
+      }
+    },
+    {
+      "name": "thread_stack_declarations_consistent",
+      "ok": true,
+      "detail": {
+        "header": {
+          "motion": 4096,
+          "serial_rx_cmd": 4096,
+          "serial_tx": 4096,
+          "sampling": 4096
+        },
+        "json": {
+          "motion": 4096,
+          "serial_rx_cmd": 4096,
+          "serial_tx": 4096,
+          "sampling": 4096
+        },
+        "source": {
+          "motion": 4096,
+          "serial_rx_cmd": 4096,
+          "serial_tx": 4096,
+          "sampling": 4096
+        }
+      }
+    },
+    {
+      "name": "include_roots_present",
+      "ok": true,
+      "detail": {
+        "missing": [],
+        "root": "/home/chest/ohos-route-car"
+      }
+    },
+    {
+      "name": "tools_present",
+      "ok": true,
+      "detail": {
+        "compiler": "/home/chest/ohos-tools/gcc-arm-none-eabi-10.3-2021.10/bin/arm-none-eabi-gcc",
+        "objdump": "/home/chest/ohos-tools/gcc-arm-none-eabi-10.3-2021.10/bin/arm-none-eabi-objdump",
+        "version": "arm-none-eabi-gcc (GNU Arm Embedded Toolchain 10.3-2021.10) 10.3.1 20210824 (release)"
+      }
+    },
+    {
+      "name": "compiler_version_gcc_10_3",
+      "ok": true,
+      "detail": "arm-none-eabi-gcc (GNU Arm Embedded Toolchain 10.3-2021.10) 10.3.1 20210824 (release)"
+    },
+    {
+      "name": "compilation_succeeded",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "stack_usage_records_present",
+      "ok": true,
+      "detail": {
+        "missing_su_files": [],
+        "records_total": 366,
+        "record_files": 27
+      }
+    },
+    {
+      "name": "reviewed_chains_resolved",
+      "ok": true,
+      "detail": {
+        "missing": []
+      }
+    },
+    {
+      "name": "focus_operations_covered",
+      "ok": true,
+      "detail": [
+        "LOAD",
+        "DEFAULTS",
+        "SAVE",
+        "GET",
+        "DIAG"
+      ]
+    },
+    {
+      "name": "thread_stack_sufficient",
+      "ok": true,
+      "detail": {
+        "declared_stack_bytes": {
+          "motion": 4096,
+          "serial_rx_cmd": 4096,
+          "serial_tx": 4096,
+          "sampling": 4096
+        },
+        "failed_chains": []
+      }
+    }
+  ],
+  "failed_checks": [],
+  "errors": [],
+  "warnings": [],
+  "reserve_policy": {
+    "libc_format_reserve_bytes": 512,
+    "rtos_context_reserve_bytes": 256,
+    "rtos_api_reserve_bytes": 256,
+    "unresolved_indirect_call_reserve_bytes": 256,
+    "statement": "libc 与 RTOS/内核调用使用显式保守预算。应用代码栈帧来自课程 ARM GCC 10.3 对当前 27 源的 -fstack-usage 记录。间接调用由 objdump 检测，已审查目标按目标函数栈帧计入，未解析的间接调用按次数加保守余量并在报告中列出。",
+    "measured_scope": "27 application .c files only (firmware/src), not libc/kernel"
+  },
+  "focus_operations": [
+    "LOAD",
+    "DEFAULTS",
+    "SAVE",
+    "GET",
+    "DIAG"
+  ],
+  "reviewed_chains": [
+    {
+      "id": "MOTION:CALIBRATE_LOAD_read",
+      "operation": "LOAD",
+      "thread": "motion",
+      "frames": [
+        {
+          "file": "platform/route_car_resources.c",
+          "function": "route_car_thread_entry",
+          "bytes": 24,
+          "qualifier": "static",
+          "source_line": 316
+        },
+        {
+          "file": "motion/route_car_motion_hooks.c",
+          "function": "route_car_motion_step",
+          "bytes": 16,
+          "qualifier": "static",
+          "source_line": 15
+        },
+        {
+          "file": "mission/polyline_mission.c",
+          "function": "mission_step",
+          "bytes": 600,
+          "qualifier": "static",
+          "source_line": 1219
+        },
+        {
+          "file": "mission/mission_hal.c",
+          "function": "mission_hal_persist_execute",
+          "bytes": 312,
+          "qualifier": "static",
+          "source_line": 301
+        },
+        {
+          "file": "platform/calibration_persist.c",
+          "function": "calibration_persist_command",
+          "bytes": 632,
+          "qualifier": "static",
+          "source_line": 40
+        },
+        {
+          "file": "platform/calibration_persist.c",
+          "function": "restore",
+          "bytes": 392,
+          "qualifier": "static",
+          "source_line": 9
+        },
+        {
+          "file": "platform/flash_store.c",
+          "function": "flash_store_load",
+          "bytes": 88,
+          "qualifier": "static",
+          "source_line": 82
+        },
+        {
+          "file": "platform/flash_store.c",
+          "function": "newest",
+          "bytes": 72,
+          "qualifier": "static",
+          "source_line": 51
+        },
+        {
+          "file": "platform/flash_store.c",
+          "function": "valid_slot",
+          "bytes": 80,
+          "qualifier": "static",
+          "source_line": 29
+        },
+        {
+          "file": "platform/flash_store_at32.c",
+          "function": "read_reserved",
+          "bytes": 24,
+          "qualifier": "static",
+          "source_line": 13
+        }
+      ],
+      "frame_sum_bytes": 2240,
+      "libc_format_reserve_bytes": 512,
+      "rtos_context_reserve_bytes": 256,
+      "rtos_api_reserve_bytes": 256,
+      "unresolved_indirect_call_count": 0,
+      "unresolved_indirect_call_reserve_bytes": 0,
+      "required_bytes": 3264,
+      "declared_stack_bytes": 4096,
+      "headroom_bytes": 832,
+      "pass": true,
+      "resolved_indirect_calls": [
+        {
+          "file": "platform/flash_store.c",
+          "function": "flash_store_load",
+          "instruction_count": 2,
+          "instructions": [
+            "4c:\t4798      \tblx\tr3",
+            "80:\t4798      \tblx\tr3"
+          ],
+          "status": "resolved_by_reviewed_target",
+          "targets": [
+            "platform/flash_store_at32.c:read_reserved"
+          ]
+        },
+        {
+          "file": "platform/flash_store.c",
+          "function": "valid_slot",
+          "instruction_count": 2,
+          "instructions": [
+            "36:\t4798      \tblx\tr3",
+            "ac:\t4798      \tblx\tr3"
+          ],
+          "status": "resolved_by_reviewed_target",
+          "targets": [
+            "platform/flash_store_at32.c:read_reserved"
+          ]
+        }
+      ],
+      "unresolved_indirect_calls": [],
+      "notes": "empty/corrupt and read path of CALIBRATE LOAD; flash callback frame included"
+    },
+    {
+      "id": "MOTION:CALIBRATE_LOAD_import",
+      "operation": "LOAD",
+      "thread": "motion",
+      "frames": [
+        {
+          "file": "platform/route_car_resources.c",
+          "function": "route_car_thread_entry",
+          "bytes": 24,
+          "qualifier": "static",
+          "source_line": 316
+        },
+        {
+          "file": "motion/route_car_motion_hooks.c",
+          "function": "route_car_motion_step",
+          "bytes": 16,
+          "qualifier": "static",
+          "source_line": 15
+        },
+        {
+          "file": "mission/polyline_mission.c",
+          "function": "mission_step",
+          "bytes": 600,
+          "qualifier": "static",
+          "source_line": 1219
+        },
+        {
+          "file": "mission/mission_hal.c",
+          "function": "mission_hal_persist_execute",
+          "bytes": 312,
+          "qualifier": "static",
+          "source_line": 301
+        },
+        {
+          "file": "platform/calibration_persist.c",
+          "function": "calibration_persist_command",
+          "bytes": 632,
+          "qualifier": "static",
+          "source_line": 40
+        },
+        {
+          "file": "platform/calibration_persist.c",
+          "function": "restore",
+          "bytes": 392,
+          "qualifier": "static",
+          "source_line": 9
+        },
+        {
+          "file": "motion/calibration.c",
+          "function": "calibration_import_blob",
+          "bytes": 160,
+          "qualifier": "static",
+          "source_line": 585
+        },
+        {
+          "file": "motion/calibration.c",
+          "function": "calibration_import_state",
+          "bytes": 136,
+          "qualifier": "static",
+          "source_line": 358
+        }
+      ],
+      "frame_sum_bytes": 2272,
+      "libc_format_reserve_bytes": 512,
+      "rtos_context_reserve_bytes": 256,
+      "rtos_api_reserve_bytes": 256,
+      "unresolved_indirect_call_count": 0,
+      "unresolved_indirect_call_reserve_bytes": 0,
+      "required_bytes": 3296,
+      "declared_stack_bytes": 4096,
+      "headroom_bytes": 800,
+      "pass": true,
+      "resolved_indirect_calls": [],
+      "unresolved_indirect_calls": [],
+      "notes": "valid-record restore path; import_blob calls import_state"
+    },
+    {
+      "id": "MOTION:CALIBRATE_DEFAULTS",
+      "operation": "DEFAULTS",
+      "thread": "motion",
+      "frames": [
+        {
+          "file": "platform/route_car_resources.c",
+          "function": "route_car_thread_entry",
+          "bytes": 24,
+          "qualifier": "static",
+          "source_line": 316
+        },
+        {
+          "file": "motion/route_car_motion_hooks.c",
+          "function": "route_car_motion_step",
+          "bytes": 16,
+          "qualifier": "static",
+          "source_line": 15
+        },
+        {
+          "file": "mission/polyline_mission.c",
+          "function": "mission_step",
+          "bytes": 600,
+          "qualifier": "static",
+          "source_line": 1219
+        },
+        {
+          "file": "mission/mission_hal.c",
+          "function": "mission_hal_persist_execute",
+          "bytes": 312,
+          "qualifier": "static",
+          "source_line": 301
+        },
+        {
+          "file": "platform/calibration_persist.c",
+          "function": "calibration_persist_command",
+          "bytes": 632,
+          "qualifier": "static",
+          "source_line": 40
+        },
+        {
+          "file": "motion/calibration.c",
+          "function": "calibration_command",
+          "bytes": 536,
+          "qualifier": "static",
+          "source_line": 913
+        },
+        {
+          "file": "motion/calibration.c",
+          "function": "result_ok",
+          "bytes": 24,
+          "qualifier": "static",
+          "source_line": 698
+        }
+      ],
+      "frame_sum_bytes": 2144,
+      "libc_format_reserve_bytes": 512,
+      "rtos_context_reserve_bytes": 256,
+      "rtos_api_reserve_bytes": 256,
+      "unresolved_indirect_call_count": 2,
+      "unresolved_indirect_call_reserve_bytes": 512,
+      "required_bytes": 3680,
+      "declared_stack_bytes": 4096,
+      "headroom_bytes": 416,
+      "pass": true,
+      "resolved_indirect_calls": [],
+      "unresolved_indirect_calls": [
+        {
+          "file": "motion/calibration.c",
+          "function": "calibration_command",
+          "instruction_count": 2,
+          "instructions": [
+            "78c:\t4798      \tblx\tr3",
+            "b50:\t4798      \tblx\tr3"
+          ],
+          "status": "unresolved_indirect_call"
+        }
+      ],
+      "notes": "DEFAULTS dispatches RESET through calibration_command/result_ok"
+    },
+    {
+      "id": "MOTION:CALIBRATE_SAVE_export",
+      "operation": "SAVE",
+      "thread": "motion",
+      "frames": [
+        {
+          "file": "platform/route_car_resources.c",
+          "function": "route_car_thread_entry",
+          "bytes": 24,
+          "qualifier": "static",
+          "source_line": 316
+        },
+        {
+          "file": "motion/route_car_motion_hooks.c",
+          "function": "route_car_motion_step",
+          "bytes": 16,
+          "qualifier": "static",
+          "source_line": 15
+        },
+        {
+          "file": "mission/polyline_mission.c",
+          "function": "mission_step",
+          "bytes": 600,
+          "qualifier": "static",
+          "source_line": 1219
+        },
+        {
+          "file": "mission/mission_hal.c",
+          "function": "mission_hal_persist_execute",
+          "bytes": 312,
+          "qualifier": "static",
+          "source_line": 301
+        },
+        {
+          "file": "platform/calibration_persist.c",
+          "function": "calibration_persist_command",
+          "bytes": 632,
+          "qualifier": "static",
+          "source_line": 40
+        },
+        {
+          "file": "motion/calibration.c",
+          "function": "calibration_export_blob",
+          "bytes": 152,
+          "qualifier": "static",
+          "source_line": 563
+        }
+      ],
+      "frame_sum_bytes": 1736,
+      "libc_format_reserve_bytes": 512,
+      "rtos_context_reserve_bytes": 256,
+      "rtos_api_reserve_bytes": 256,
+      "unresolved_indirect_call_count": 0,
+      "unresolved_indirect_call_reserve_bytes": 0,
+      "required_bytes": 2760,
+      "declared_stack_bytes": 4096,
+      "headroom_bytes": 1336,
+      "pass": true,
+      "resolved_indirect_calls": [],
+      "unresolved_indirect_calls": [],
+      "notes": "SAVE export path before Flash write"
+    },
+    {
+      "id": "MOTION:CALIBRATE_SAVE_flash",
+      "operation": "SAVE",
+      "thread": "motion",
+      "frames": [
+        {
+          "file": "platform/route_car_resources.c",
+          "function": "route_car_thread_entry",
+          "bytes": 24,
+          "qualifier": "static",
+          "source_line": 316
+        },
+        {
+          "file": "motion/route_car_motion_hooks.c",
+          "function": "route_car_motion_step",
+          "bytes": 16,
+          "qualifier": "static",
+          "source_line": 15
+        },
+        {
+          "file": "mission/polyline_mission.c",
+          "function": "mission_step",
+          "bytes": 600,
+          "qualifier": "static",
+          "source_line": 1219
+        },
+        {
+          "file": "mission/mission_hal.c",
+          "function": "mission_hal_persist_execute",
+          "bytes": 312,
+          "qualifier": "static",
+          "source_line": 301
+        },
+        {
+          "file": "platform/calibration_persist.c",
+          "function": "calibration_persist_command",
+          "bytes": 632,
+          "qualifier": "static",
+          "source_line": 40
+        },
+        {
+          "file": "platform/flash_store.c",
+          "function": "flash_store_save",
+          "bytes": 152,
+          "qualifier": "static",
+          "source_line": 113
+        },
+        {
+          "file": "platform/flash_store.c",
+          "function": "newest",
+          "bytes": 72,
+          "qualifier": "static",
+          "source_line": 51
+        },
+        {
+          "file": "platform/flash_store.c",
+          "function": "valid_slot",
+          "bytes": 80,
+          "qualifier": "static",
+          "source_line": 29
+        },
+        {
+          "file": "platform/flash_store_at32.c",
+          "function": "read_reserved",
+          "bytes": 24,
+          "qualifier": "static",
+          "source_line": 13
+        }
+      ],
+      "frame_sum_bytes": 1912,
+      "libc_format_reserve_bytes": 512,
+      "rtos_context_reserve_bytes": 256,
+      "rtos_api_reserve_bytes": 256,
+      "unresolved_indirect_call_count": 0,
+      "unresolved_indirect_call_reserve_bytes": 0,
+      "required_bytes": 2936,
+      "declared_stack_bytes": 4096,
+      "headroom_bytes": 1160,
+      "pass": true,
+      "resolved_indirect_calls": [
+        {
+          "file": "platform/flash_store.c",
+          "function": "flash_store_save",
+          "instruction_count": 7,
+          "instructions": [
+            "c6:\t4798      \tblx\tr3",
+            "e6:\t4798      \tblx\tr3",
+            "11e:\t4798      \tblx\tr3",
+            "134:\t4798      \tblx\tr3",
+            "168:\t4798      \tblx\tr3",
+            "188:\t4798      \tblx\tr3",
+            "1b6:\t4798      \tblx\tr3"
+          ],
+          "status": "resolved_by_reviewed_target",
+          "targets": [
+            "platform/flash_store_at32.c:read_reserved",
+            "platform/flash_store_at32.c:erase_reserved",
+            "platform/flash_store_at32.c:program_reserved"
+          ]
+        },
+        {
+          "file": "platform/flash_store.c",
+          "function": "valid_slot",
+          "instruction_count": 2,
+          "instructions": [
+            "36:\t4798      \tblx\tr3",
+            "ac:\t4798      \tblx\tr3"
+          ],
+          "status": "resolved_by_reviewed_target",
+          "targets": [
+            "platform/flash_store_at32.c:read_reserved"
+          ]
+        }
+      ],
+      "unresolved_indirect_calls": [],
+      "notes": "SAVE erase/program/read callbacks are indirect; max callback frame 24 B included"
+    },
+    {
+      "id": "RX:CALIBRATE_GET_dispatch",
+      "operation": "GET",
+      "thread": "serial_rx_cmd",
+      "frames": [
+        {
+          "file": "platform/route_car_resources.c",
+          "function": "route_car_thread_entry",
+          "bytes": 24,
+          "qualifier": "static",
+          "source_line": 316
+        },
+        {
+          "file": "serial/route_service.c",
+          "function": "route_car_serial_rx_thread_body",
+          "bytes": 16,
+          "qualifier": "static",
+          "source_line": 1886
+        },
+        {
+          "file": "serial/route_service.c",
+          "function": "route_service_poll",
+          "bytes": 80,
+          "qualifier": "static",
+          "source_line": 1639
+        },
+        {
+          "file": "serial/route_service.c",
+          "function": "route_service_feed_byte",
+          "bytes": 24,
+          "qualifier": "static",
+          "source_line": 1520
+        },
+        {
+          "file": "serial/route_service.c",
+          "function": "process_frame.constprop",
+          "bytes": 752,
+          "qualifier": "static",
+          "source_line": 1110
+        },
+        {
+          "file": "serial/protocol_port.c",
+          "function": "route_port_calibration_dispatch",
+          "bytes": 312,
+          "qualifier": "static",
+          "source_line": 195
+        },
+        {
+          "file": "motion/calibration.c",
+          "function": "calibration_command",
+          "bytes": 536,
+          "qualifier": "static",
+          "source_line": 913
+        },
+        {
+          "file": "motion/calibration.c",
+          "function": "result_ok",
+          "bytes": 24,
+          "qualifier": "static",
+          "source_line": 698
+        }
+      ],
+      "frame_sum_bytes": 1768,
+      "libc_format_reserve_bytes": 512,
+      "rtos_context_reserve_bytes": 256,
+      "rtos_api_reserve_bytes": 256,
+      "unresolved_indirect_call_count": 2,
+      "unresolved_indirect_call_reserve_bytes": 512,
+      "required_bytes": 3304,
+      "declared_stack_bytes": 4096,
+      "headroom_bytes": 792,
+      "pass": true,
+      "resolved_indirect_calls": [],
+      "unresolved_indirect_calls": [
+        {
+          "file": "motion/calibration.c",
+          "function": "calibration_command",
+          "instruction_count": 2,
+          "instructions": [
+            "78c:\t4798      \tblx\tr3",
+            "b50:\t4798      \tblx\tr3"
+          ],
+          "status": "unresolved_indirect_call"
+        }
+      ],
+      "notes": "GET parse/build payload/result_ok path"
+    },
+    {
+      "id": "RX:CALIBRATE_GET_reply",
+      "operation": "GET",
+      "thread": "serial_rx_cmd",
+      "frames": [
+        {
+          "file": "platform/route_car_resources.c",
+          "function": "route_car_thread_entry",
+          "bytes": 24,
+          "qualifier": "static",
+          "source_line": 316
+        },
+        {
+          "file": "serial/route_service.c",
+          "function": "route_car_serial_rx_thread_body",
+          "bytes": 16,
+          "qualifier": "static",
+          "source_line": 1886
+        },
+        {
+          "file": "serial/route_service.c",
+          "function": "route_service_poll",
+          "bytes": 80,
+          "qualifier": "static",
+          "source_line": 1639
+        },
+        {
+          "file": "serial/route_service.c",
+          "function": "route_service_feed_byte",
+          "bytes": 24,
+          "qualifier": "static",
+          "source_line": 1520
+        },
+        {
+          "file": "serial/route_service.c",
+          "function": "process_frame.constprop",
+          "bytes": 752,
+          "qualifier": "static",
+          "source_line": 1110
+        },
+        {
+          "file": "serial/route_service.c",
+          "function": "send_ok.constprop",
+          "bytes": 72,
+          "qualifier": "static",
+          "source_line": 326
+        },
+        {
+          "file": "serial/route_service.c",
+          "function": "format_reply.constprop",
+          "bytes": 48,
+          "qualifier": "static",
+          "source_line": 251
+        },
+        {
+          "file": "serial/protocol_codec.c",
+          "function": "protocol_encode_frame",
+          "bytes": 312,
+          "qualifier": "static",
+          "source_line": 216
+        }
+      ],
+      "frame_sum_bytes": 1328,
+      "libc_format_reserve_bytes": 512,
+      "rtos_context_reserve_bytes": 256,
+      "rtos_api_reserve_bytes": 256,
+      "unresolved_indirect_call_count": 0,
+      "unresolved_indirect_call_reserve_bytes": 0,
+      "required_bytes": 2352,
+      "declared_stack_bytes": 4096,
+      "headroom_bytes": 1744,
+      "pass": true,
+      "resolved_indirect_calls": [],
+      "unresolved_indirect_calls": [],
+      "notes": "generic OK response formatting path after GET"
+    },
+    {
+      "id": "RX:CALIBRATE_DIAG_dispatch",
+      "operation": "DIAG",
+      "thread": "serial_rx_cmd",
+      "frames": [
+        {
+          "file": "platform/route_car_resources.c",
+          "function": "route_car_thread_entry",
+          "bytes": 24,
+          "qualifier": "static",
+          "source_line": 316
+        },
+        {
+          "file": "serial/route_service.c",
+          "function": "route_car_serial_rx_thread_body",
+          "bytes": 16,
+          "qualifier": "static",
+          "source_line": 1886
+        },
+        {
+          "file": "serial/route_service.c",
+          "function": "route_service_poll",
+          "bytes": 80,
+          "qualifier": "static",
+          "source_line": 1639
+        },
+        {
+          "file": "serial/route_service.c",
+          "function": "route_service_feed_byte",
+          "bytes": 24,
+          "qualifier": "static",
+          "source_line": 1520
+        },
+        {
+          "file": "serial/route_service.c",
+          "function": "process_frame.constprop",
+          "bytes": 752,
+          "qualifier": "static",
+          "source_line": 1110
+        },
+        {
+          "file": "serial/protocol_port.c",
+          "function": "route_port_calibration_dispatch",
+          "bytes": 312,
+          "qualifier": "static",
+          "source_line": 195
+        },
+        {
+          "file": "platform/calibration_persist.c",
+          "function": "calibration_persist_command",
+          "bytes": 632,
+          "qualifier": "static",
+          "source_line": 40
+        },
+        {
+          "file": "platform/flash_store.c",
+          "function": "flash_store_info",
+          "bytes": 72,
+          "qualifier": "static",
+          "source_line": 97
+        },
+        {
+          "file": "platform/flash_store.c",
+          "function": "newest",
+          "bytes": 72,
+          "qualifier": "static",
+          "source_line": 51
+        },
+        {
+          "file": "platform/flash_store.c",
+          "function": "valid_slot",
+          "bytes": 80,
+          "qualifier": "static",
+          "source_line": 29
+        },
+        {
+          "file": "platform/flash_store_at32.c",
+          "function": "read_reserved",
+          "bytes": 24,
+          "qualifier": "static",
+          "source_line": 13
+        }
+      ],
+      "frame_sum_bytes": 2088,
+      "libc_format_reserve_bytes": 512,
+      "rtos_context_reserve_bytes": 256,
+      "rtos_api_reserve_bytes": 256,
+      "unresolved_indirect_call_count": 0,
+      "unresolved_indirect_call_reserve_bytes": 0,
+      "required_bytes": 3112,
+      "declared_stack_bytes": 4096,
+      "headroom_bytes": 984,
+      "pass": true,
+      "resolved_indirect_calls": [
+        {
+          "file": "platform/flash_store.c",
+          "function": "valid_slot",
+          "instruction_count": 2,
+          "instructions": [
+            "36:\t4798      \tblx\tr3",
+            "ac:\t4798      \tblx\tr3"
+          ],
+          "status": "resolved_by_reviewed_target",
+          "targets": [
+            "platform/flash_store_at32.c:read_reserved"
+          ]
+        }
+      ],
+      "unresolved_indirect_calls": [],
+      "notes": "DIAG reads flash info via indirect read callback then formats payload"
+    }
+  ],
+  "operations": {
+    "LOAD": {
+      "present": true,
+      "pass": true,
+      "deepest_chain": "MOTION:CALIBRATE_LOAD_import",
+      "thread": "motion",
+      "required_bytes": 3296,
+      "frame_sum_bytes": 2272,
+      "reserves_bytes": 1024,
+      "declared_stack_bytes": 4096,
+      "headroom_bytes": 800,
+      "unresolved_indirect_calls": []
+    },
+    "DEFAULTS": {
+      "present": true,
+      "pass": true,
+      "deepest_chain": "MOTION:CALIBRATE_DEFAULTS",
+      "thread": "motion",
+      "required_bytes": 3680,
+      "frame_sum_bytes": 2144,
+      "reserves_bytes": 1536,
+      "declared_stack_bytes": 4096,
+      "headroom_bytes": 416,
+      "unresolved_indirect_calls": [
+        {
+          "file": "motion/calibration.c",
+          "function": "calibration_command",
+          "instruction_count": 2,
+          "instructions": [
+            "78c:\t4798      \tblx\tr3",
+            "b50:\t4798      \tblx\tr3"
+          ],
+          "status": "unresolved_indirect_call"
+        }
+      ]
+    },
+    "SAVE": {
+      "present": true,
+      "pass": true,
+      "deepest_chain": "MOTION:CALIBRATE_SAVE_flash",
+      "thread": "motion",
+      "required_bytes": 2936,
+      "frame_sum_bytes": 1912,
+      "reserves_bytes": 1024,
+      "declared_stack_bytes": 4096,
+      "headroom_bytes": 1160,
+      "unresolved_indirect_calls": []
+    },
+    "GET": {
+      "present": true,
+      "pass": true,
+      "deepest_chain": "RX:CALIBRATE_GET_dispatch",
+      "thread": "serial_rx_cmd",
+      "required_bytes": 3304,
+      "frame_sum_bytes": 1768,
+      "reserves_bytes": 1536,
+      "declared_stack_bytes": 4096,
+      "headroom_bytes": 792,
+      "unresolved_indirect_calls": [
+        {
+          "file": "motion/calibration.c",
+          "function": "calibration_command",
+          "instruction_count": 2,
+          "instructions": [
+            "78c:\t4798      \tblx\tr3",
+            "b50:\t4798      \tblx\tr3"
+          ],
+          "status": "unresolved_indirect_call"
+        }
+      ]
+    },
+    "DIAG": {
+      "present": true,
+      "pass": true,
+      "deepest_chain": "RX:CALIBRATE_DIAG_dispatch",
+      "thread": "serial_rx_cmd",
+      "required_bytes": 3112,
+      "frame_sum_bytes": 2088,
+      "reserves_bytes": 1024,
+      "declared_stack_bytes": 4096,
+      "headroom_bytes": 984,
+      "unresolved_indirect_calls": []
+    }
+  },
+  "max_chain": {
+    "id": "MOTION:CALIBRATE_DEFAULTS",
+    "operation": "DEFAULTS",
+    "thread": "motion",
+    "required_bytes": 3680,
+    "declared_stack_bytes": 4096,
+    "headroom_bytes": 416,
+    "pass": true
+  },
+  "source_root": "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car",
+  "build_flags": {
+    "build_gn": "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/BUILD.gn",
+    "target_cflags": [
+      "-Wall",
+      "-Wextra",
+      "-Werror=implicit-function-declaration",
+      "-Werror=incompatible-pointer-types",
+      "-Werror=return-type"
+    ],
+    "target_cflags_c": [
+      "-Os"
+    ],
+    "toolchain_default_flags": [
+      "-mcpu=cortex-m4",
+      "-march=armv7e-m",
+      "-mthumb",
+      "-mfloat-abi=hard",
+      "-mfpu=fpv4-sp-d16",
+      "-O0",
+      "-ffunction-sections",
+      "-g",
+      "-DAT_START_F403A_V1",
+      "-DTRACE",
+      "-DOS_USE_TRACE_SEMIHOSTING_DEBUG",
+      "-DAT32F403AVGT7",
+      "-DUSE_STDPERIPH_DRIVER",
+      "-std=c99",
+      "-fno-common",
+      "-fno-builtin",
+      "-fno-strict-aliasing",
+      "-Wall",
+      "-fsigned-char",
+      "-fstack-protector-all",
+      "-Wno-array-bounds"
+    ],
+    "note": "flag order mirrors OpenHarmony cc: target cflags, toolchain defaults (including -O0), then cflags_c last"
+  },
+  "thread_stacks": {
+    "route_car_resources_h": {
+      "motion": 4096,
+      "serial_rx_cmd": 4096,
+      "serial_tx": 4096,
+      "sampling": 4096
+    },
+    "route_car_resources_json": {
+      "motion": 4096,
+      "serial_rx_cmd": 4096,
+      "serial_tx": 4096,
+      "sampling": 4096
+    },
+    "route_car_resources_c_tokens": {
+      "motion": "ROUTE_CAR_THREAD_STACK_BYTES",
+      "serial_rx_cmd": "ROUTE_CAR_THREAD_STACK_BYTES",
+      "serial_tx": "ROUTE_CAR_THREAD_STACK_BYTES",
+      "sampling": "ROUTE_CAR_THREAD_STACK_BYTES"
+    },
+    "route_car_resources_c": {
+      "motion": 4096,
+      "serial_rx_cmd": 4096,
+      "serial_tx": 4096,
+      "sampling": 4096
+    }
+  },
+  "toolchain": {
+    "compiler": "/home/chest/ohos-tools/gcc-arm-none-eabi-10.3-2021.10/bin/arm-none-eabi-gcc",
+    "objdump": "/home/chest/ohos-tools/gcc-arm-none-eabi-10.3-2021.10/bin/arm-none-eabi-objdump",
+    "version": "arm-none-eabi-gcc (GNU Arm Embedded Toolchain 10.3-2021.10) 10.3.1 20210824 (release)"
+  },
+  "effective_flags": {
+    "flags": [
+      "-Wall",
+      "-Wextra",
+      "-Werror=implicit-function-declaration",
+      "-Werror=incompatible-pointer-types",
+      "-Werror=return-type",
+      "-mcpu=cortex-m4",
+      "-march=armv7e-m",
+      "-mthumb",
+      "-mfloat-abi=hard",
+      "-mfpu=fpv4-sp-d16",
+      "-O0",
+      "-ffunction-sections",
+      "-g",
+      "-DAT_START_F403A_V1",
+      "-DTRACE",
+      "-DOS_USE_TRACE_SEMIHOSTING_DEBUG",
+      "-DAT32F403AVGT7",
+      "-DUSE_STDPERIPH_DRIVER",
+      "-std=c99",
+      "-fno-common",
+      "-fno-builtin",
+      "-fno-strict-aliasing",
+      "-Wall",
+      "-fsigned-char",
+      "-fstack-protector-all",
+      "-Wno-array-bounds",
+      "-Os",
+      "-imacros",
+      "/home/chest/ohos-route-car/out/slhsp104/route_car/config.h"
+    ],
+    "include_flags": [
+      "-I",
+      "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car",
+      "-I",
+      "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/app",
+      "-I",
+      "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/platform",
+      "-I",
+      "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/serial",
+      "-I",
+      "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/motion",
+      "-I",
+      "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/mission",
+      "-I",
+      "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/sampling",
+      "-I",
+      "/home/chest/ohos-route-car/commonlibrary/utils_lite/include",
+      "-I",
+      "/home/chest/ohos-route-car/kernel/liteos_m/kal/cmsis",
+      "-I",
+      "/home/chest/ohos-route-car/kernel/liteos_m/kernel/include",
+      "-I",
+      "/home/chest/ohos-route-car/kernel/liteos_m/utils",
+      "-I",
+      "/home/chest/ohos-route-car/kernel/liteos_m/arch/include",
+      "-I",
+      "/home/chest/ohos-route-car/kernel/liteos_m/arch/arm/cortex-m4/gcc",
+      "-I",
+      "/home/chest/ohos-route-car/device/soc/artery/at32f4xx/liteos_m/include",
+      "-I",
+      "/home/chest/ohos-route-car/device/soc/artery/at32f4xx/libraries/drivers/inc",
+      "-I",
+      "/home/chest/ohos-route-car/device/soc/artery/at32f4xx/libraries/cmsis/cm4/inc",
+      "-I",
+      "/home/chest/ohos-route-car/third_party/cmsis/CMSIS/Core/Include",
+      "-I",
+      "/home/chest/ohos-route-car/third_party/cmsis/CMSIS/RTOS2/Include",
+      "-I",
+      "/home/chest/ohos-route-car/kernel/liteos_m/arch/arm/common",
+      "-I",
+      "/home/chest/ohos-route-car/kernel/liteos_m/arch/arm/include",
+      "-I",
+      "/home/chest/ohos-route-car/kernel/liteos_m/kal/libc/newlib/porting/include",
+      "-I",
+      "/home/chest/ohos-route-car/kernel/liteos_m/kal/posix/include",
+      "-I",
+      "/home/chest/ohos-route-car/third_party/bounds_checking_function/include",
+      "-I",
+      "/home/chest/ohos-route-car/device/soc/artery/at32f4xx/liteos_m"
+    ],
+    "effective_optimization": "-Os",
+    "cflags_c_used": true,
+    "config_h": "/home/chest/ohos-route-car/out/slhsp104/route_car/config.h",
+    "config_h_used": true,
+    "include_dirs": [
+      "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car",
+      "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/app",
+      "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/platform",
+      "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/serial",
+      "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/motion",
+      "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/mission",
+      "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/sampling",
+      "/home/chest/ohos-route-car/commonlibrary/utils_lite/include",
+      "/home/chest/ohos-route-car/kernel/liteos_m/kal/cmsis",
+      "/home/chest/ohos-route-car/kernel/liteos_m/kernel/include",
+      "/home/chest/ohos-route-car/kernel/liteos_m/utils",
+      "/home/chest/ohos-route-car/kernel/liteos_m/arch/include",
+      "/home/chest/ohos-route-car/kernel/liteos_m/arch/arm/cortex-m4/gcc",
+      "/home/chest/ohos-route-car/device/soc/artery/at32f4xx/liteos_m/include",
+      "/home/chest/ohos-route-car/device/soc/artery/at32f4xx/libraries/drivers/inc",
+      "/home/chest/ohos-route-car/device/soc/artery/at32f4xx/libraries/cmsis/cm4/inc",
+      "/home/chest/ohos-route-car/third_party/cmsis/CMSIS/Core/Include",
+      "/home/chest/ohos-route-car/third_party/cmsis/CMSIS/RTOS2/Include",
+      "/home/chest/ohos-route-car/kernel/liteos_m/arch/arm/common",
+      "/home/chest/ohos-route-car/kernel/liteos_m/arch/arm/include",
+      "/home/chest/ohos-route-car/kernel/liteos_m/kal/libc/newlib/porting/include",
+      "/home/chest/ohos-route-car/kernel/liteos_m/kal/posix/include",
+      "/home/chest/ohos-route-car/third_party/bounds_checking_function/include",
+      "/home/chest/ohos-route-car/device/soc/artery/at32f4xx/liteos_m"
+    ]
+  },
+  "source_sha256": {
+    "app/route_car_main.c": "d59b9f6cbcac18fde146fb6800295caea8df3b708f43808a6c6262c8c24d2358",
+    "mission/mission_hal.c": "e1398283c8bb066e432172178607a3c110145538c11a58a30f0b48abade5f03f",
+    "mission/mission_types.c": "7454375817cad9dec263f0a208a33f31ae7b6c0b654bdc442efa25f2cec75a32",
+    "mission/polyline_mission.c": "028e2eec729f7df6b5526592468835e4f0ed6bf9c0c2b39bb479b214ecdbc331",
+    "mission/result_store.c": "7cf1b3c2cef598534ed30c924150347da3123c11cae9736fc5af69719045c6ed",
+    "mission/route_store.c": "96ab7cfa68deba642ecade7b7e81d3b3189cbd60ba85cba8fd5d512d5fba3f7c",
+    "motion/calibration.c": "b2b38ea43a2597a2a6222ced7b0f0ee2952968424432367e2098201e5ca7229c",
+    "motion/calibration_diag.c": "13b849463df6a1dedcd6c30d99f63b7adcd5f48b9f8137d3cd4b705b11bf89fb",
+    "motion/encoder.c": "8621da93532e52ef640eace637f29b2847429f23e32746442cf807eba07d892e",
+    "motion/motion_control.c": "dcae2749f9345da54a02d66839f45d5d68fc2aff3ec415f4e21885f2533e85cc",
+    "motion/motor_driver.c": "51685f23694f7bc6c79fc07fd4990935c202beafe7c10ea2a9adb46a7daa4838",
+    "motion/route_car_motion_hooks.c": "b40270ef75dfa0e5bc89810f78d5c5a67b1ce1613eb206bad0871b8b7bb2b24f",
+    "motion/wheel_map.c": "8b518f72ce8942b987ba3ab9482df439d337de9462a71825ceacafcf5da22dc0",
+    "platform/board_init.c": "17bec8e437ba78db3e571630f76794650b2809966b0b8022be31ab00e0c17e7b",
+    "platform/route_car_hooks.c": "0ac9ce57c35e5f375dc22fd347ed3f35a70cf728f1fb918226e7cdd7fbdb9057",
+    "platform/route_car_resources.c": "94598661b51a64bbdba14ccfdf884c40f9ff766fbc7a56e1643ff6cc989802fd",
+    "platform/flash_store.c": "0db873cf9e6dac545c292bd63b483275d4802af2dc64d33effec0039c8bd2039",
+    "platform/flash_store_at32.c": "bc19380a212435a75ef4dacce12dc427c247375b9b944d95927392f34c959bd0",
+    "platform/calibration_persist.c": "5eed9d0e43066afca643bcd6b960fd85a18eb2894b93013af2bfb026783c2b3d",
+    "sampling/sampling_service.c": "83ce63813dd044760e4baaf1eb233e2301b7ec2aacaa184e5c379e054c14564d",
+    "sampling/sensor_adc.c": "982614dba28378628e8c2bf9628ecf55230495fddbb02adacc7fd11641391966",
+    "sampling/sensor_mq2.c": "733f69c565821c8e16b6e725d1ebcb7865df0641da9d0a05dfd6ede6e5ae98cc",
+    "sampling/sensor_pm25.c": "38f21843e728b68cd2954610e2a993e1c1bd78ccb55aeac2ee84a88b98d3cf9e",
+    "serial/protocol_codec.c": "ad77828f30a567019d888fc5ad958a1f59ee982a1ca79356c43afb276fff309a",
+    "serial/protocol_port.c": "92bf57cd44a4390c183b5b7ce773d085d437b0167f16aa3c60e8e5277674bd37",
+    "serial/route_service.c": "ab1721418a58767bd37f753d800cc3c299b44d7112063579bbd6e897dafcc1a5",
+    "serial/uart1_port.c": "65cfc6ed170213d27bfbf992b6a5056c2bdfe3bc462bda2bd0487b9011b30fc5"
+  },
+  "compiled_sources": {
+    "count": 27,
+    "success_count": 27,
+    "records_total": 366,
+    "record_files": [
+      {
+        "source": "app/route_car_main.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/app__route_car_main.c.su",
+        "record_count": 3
+      },
+      {
+        "source": "mission/mission_hal.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/mission__mission_hal.c.su",
+        "record_count": 21
+      },
+      {
+        "source": "mission/mission_types.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/mission__mission_types.c.su",
+        "record_count": 3
+      },
+      {
+        "source": "mission/polyline_mission.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/mission__polyline_mission.c.su",
+        "record_count": 31
+      },
+      {
+        "source": "mission/result_store.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/mission__result_store.c.su",
+        "record_count": 28
+      },
+      {
+        "source": "mission/route_store.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/mission__route_store.c.su",
+        "record_count": 19
+      },
+      {
+        "source": "motion/calibration.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/motion__calibration.c.su",
+        "record_count": 36
+      },
+      {
+        "source": "motion/calibration_diag.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/motion__calibration_diag.c.su",
+        "record_count": 8
+      },
+      {
+        "source": "motion/encoder.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/motion__encoder.c.su",
+        "record_count": 10
+      },
+      {
+        "source": "motion/motion_control.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/motion__motion_control.c.su",
+        "record_count": 26
+      },
+      {
+        "source": "motion/motor_driver.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/motion__motor_driver.c.su",
+        "record_count": 6
+      },
+      {
+        "source": "motion/route_car_motion_hooks.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/motion__route_car_motion_hooks.c.su",
+        "record_count": 3
+      },
+      {
+        "source": "motion/wheel_map.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/motion__wheel_map.c.su",
+        "record_count": 6
+      },
+      {
+        "source": "platform/board_init.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/platform__board_init.c.su",
+        "record_count": 12
+      },
+      {
+        "source": "platform/route_car_hooks.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/platform__route_car_hooks.c.su",
+        "record_count": 9
+      },
+      {
+        "source": "platform/route_car_resources.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/platform__route_car_resources.c.su",
+        "record_count": 32
+      },
+      {
+        "source": "platform/flash_store.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/platform__flash_store.c.su",
+        "record_count": 7
+      },
+      {
+        "source": "platform/flash_store_at32.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/platform__flash_store_at32.c.su",
+        "record_count": 4
+      },
+      {
+        "source": "platform/calibration_persist.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/platform__calibration_persist.c.su",
+        "record_count": 4
+      },
+      {
+        "source": "sampling/sampling_service.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/sampling__sampling_service.c.su",
+        "record_count": 13
+      },
+      {
+        "source": "sampling/sensor_adc.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/sampling__sensor_adc.c.su",
+        "record_count": 12
+      },
+      {
+        "source": "sampling/sensor_mq2.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/sampling__sensor_mq2.c.su",
+        "record_count": 1
+      },
+      {
+        "source": "sampling/sensor_pm25.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/sampling__sensor_pm25.c.su",
+        "record_count": 4
+      },
+      {
+        "source": "serial/protocol_codec.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/serial__protocol_codec.c.su",
+        "record_count": 9
+      },
+      {
+        "source": "serial/protocol_port.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/serial__protocol_port.c.su",
+        "record_count": 11
+      },
+      {
+        "source": "serial/route_service.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/serial__route_service.c.su",
+        "record_count": 32
+      },
+      {
+        "source": "serial/uart1_port.c",
+        "su_file": "/tmp/route_car_stack_usage_s_f8au2e/serial__uart1_port.c.su",
+        "record_count": 16
+      }
+    ],
+    "compile_errors": [],
+    "missing_su_files": []
+  },
+  "missing_chain_records": []
+}

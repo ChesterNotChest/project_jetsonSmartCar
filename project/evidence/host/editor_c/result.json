@@ -1,0 +1,20 @@
+{
+  "command": [
+    "/usr/bin/python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests/editor",
+    "-p",
+    "test_real_c_controller.py",
+    "-v"
+  ],
+  "exit_code": 0,
+  "log": "evidence/host/integrated/editor_c.log",
+  "log_sha256": "259792c992d909614ec47526ebf7f535893323d161785c7f741dd87d4a2083eb",
+  "python_test_suites": [
+    6
+  ],
+  "c_pass_markers": 0
+}

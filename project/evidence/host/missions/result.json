@@ -1,0 +1,11 @@
+{
+  "command": [
+    "bash",
+    "tests/missions/run_tests.sh"
+  ],
+  "exit_code": 0,
+  "log": "evidence/host/integrated/missions.log",
+  "log_sha256": "719395c2f70862bc7250183ef2af84abf722e35535d7b731d5faf607ad784ba1",
+  "python_test_suites": [],
+  "c_pass_markers": 2
+}

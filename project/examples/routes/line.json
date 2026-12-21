@@ -1,0 +1,12 @@
+{
+  "format_version": 1,
+  "name": "line-800mm",
+  "start_heading_mdeg": 90000,
+  "speed_mm_s": 100,
+  "turn_rate_mdeg_s": 20000,
+  "sample_failure_policy": "continue",
+  "waypoints": [
+    {"x_mm": 0, "y_mm": 0, "sample": false, "dwell_ms": 0},
+    {"x_mm": 0, "y_mm": 800, "sample": true, "dwell_ms": 1000}
+  ]
+}

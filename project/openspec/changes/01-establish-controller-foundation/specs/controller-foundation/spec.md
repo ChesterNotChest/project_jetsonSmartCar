@@ -2,7 +2,7 @@
 
 ## Purpose
 
-定义 `route_car` 单一固件产品的基础运行契约，覆盖单一入口与板级初始化、链接堆边界、固定生命周期线程与队列资源、USART1 双向底层通道、资源冲突表、独立可复现构建以及 USB 供电与 DTR/RTS 行为，为后续运动、串口、任务与采样能力提供稳定底座。
+定义 `route_car` 单一固件产品的基础运行契约，覆盖单一入口与板级初始化、链接堆边界、252 KiB Flash 程序上限与末两页标定保留区、Flash 存储平台接口、固定生命周期线程与队列资源、USART1 双向底层通道、资源冲突表、独立可复现构建以及 USB 供电与 DTR/RTS 行为，为后续运动、串口、任务与采样能力提供稳定底座。
 
 ## ADDED Requirements
 
@@ -23,7 +23,7 @@
 #### Scenario: 复位后待机
 
 - **WHEN** 开发板在倒计时、运行或待机期间复位或重新上电
-- **THEN** 固件重新执行统一板级初始化，四轮输出保持停车，串口发送启动标识，RAM 中路线、结果、会话与标定均为空
+- **THEN** 固件重新执行统一板级初始化，四轮输出保持停车，串口发送启动标识，RAM 中路线、结果与会话为空；标定在初始化后从 Flash 最新有效保存记录自动加载，无有效记录时保持未校准默认值
 
 #### Scenario: 独立演示入口不进入镜像
 
@@ -48,6 +48,25 @@
 
 - **WHEN** 固定线程栈、队列或静态缓冲使 RAM 或链接堆边界超限
 - **THEN** 链接阶段报错并返回非零退出码，构建不产出可烧录镜像
+
+### Requirement: Flash 程序上限与标定保留页
+
+系统 SHALL 将 256 KiB Flash 末两个 2 KiB 页 `0x0803F000`/`0x0803F800` 保留给标定双页持久化，并将程序镜像链接与装载限制在 252 KiB（`0x08000000..0x0803F000`）；镜像越界或与保留页重叠时链接与构建检查 SHALL 失败并阻断产出；启动时 SHALL 在标定自动加载前初始化 Flash 存储后端。
+
+#### Scenario: 程序镜像限制在 252 KiB
+
+- **WHEN** 链接并生成 `route_car` 镜像
+- **THEN** 映射文件与构建检查确认 `_flash_end <= 0x0803F000` 且全部装载段位于 `0x08000000..0x0803F000`，manifest 记录 252 KiB 上限与保留区地址
+
+#### Scenario: 镜像越界或重叠阻断
+
+- **WHEN** 程序段或静态数据延伸进入 `0x0803F000..0x08040000` 或链接结果超过 252 KiB
+- **THEN** 链接/构建检查返回非零退出码并停止产出可烧录镜像，报告越界地址或重叠段
+
+#### Scenario: 保留页符号与后端校验
+
+- **WHEN** 检查 ELF 与源码
+- **THEN** `__calibration_start`/`__calibration_end` 分别等于 `0x0803F000`/`0x08040000`，`flash_store` 后端拒绝越出保留区的读写擦除，启动流程先初始化后端再执行自动加载
 
 ### Requirement: 固定生命周期的线程、队列与锁
 
@@ -113,7 +132,7 @@
 
 ### Requirement: 独立可复现构建
 
-项目 SHALL 通过 `firmware/scripts/` 的准备与构建脚本在独立 WSL 隔离树中安装课程 `vendor/device`、按真实产品布局安装 `vendor/hihope/route_car/`（含 `BUILD.gn`、`config.json`、`kernel_configs/`、`ohos.build`、`hals/`）、叠加 `firmware/src/` 并按记录顺序应用补丁，产出 `dist/firmware/route_car.{bin,elf,hex,map}`、`dist/firmware/manifest.json`、`dist/firmware/SHA256SUMS` 与 `evidence/build/{resource_table,foundation_check}.json`；manifest SHALL 与 07 交付契约一致，记录源码版本/输入 hash、补丁顺序、工具版本、退出码、产物 SHA-256、RAM/Flash、堆范围、线程栈与队列资源表，发布构建不含测试钩子符号，`exp_2/`、`exp_3/` 保持原样。
+项目 SHALL 通过 `firmware/scripts/` 的准备与构建脚本在独立 WSL 隔离树中安装课程 `vendor/device`、按真实产品布局安装 `vendor/hihope/route_car/`、叠加 `firmware/src/` 并按记录顺序应用补丁，产出 `dist/firmware/route_car.{bin,elf,hex,map}`、manifest、`SHA256SUMS` 与 `evidence/build/` 检查报告；manifest SHALL 记录输入 hash、补丁、工具版本、退出码、产物 SHA-256、RAM/Flash/保留区、堆与资源表，发布构建不含测试钩子符号，`exp_2/`、`exp_3/` 保持原样。
 
 #### Scenario: 从干净隔离树构建
 
@@ -123,7 +142,7 @@
 #### Scenario: 输出校验与追溯
 
 - **WHEN** 检查 `dist/firmware/manifest.json`、`SHA256SUMS` 与 `evidence/build/` 报告
-- **THEN** manifest 记录输入树 hash、补丁列表及顺序、ARM GCC 10.3-2021.10 与 OpenHarmony 4.1 版本、构建退出码、每个产物 SHA-256、RAM/Flash、堆边界、线程/队列资源表与测试/实板索引，`resource_table.json`、`foundation_check.json` 与 manifest 一致，全部 SHA-256 复核通过
+- **THEN** manifest 记录输入树 hash、补丁列表及顺序、ARM GCC 10.3-2021.10 与 OpenHarmony 4.1 版本、构建退出码、每个产物 SHA-256、RAM/Flash、252 KiB 程序上限与标定保留区、堆边界、线程/队列资源表与测试/实板索引，`resource_table.json`、`foundation_check.json` 与 manifest 一致，全部 SHA-256 复核通过
 
 #### Scenario: 历史资料保持原样
 
@@ -132,19 +151,19 @@
 
 ### Requirement: USB 插拔、供电与 DTR/RTS 行为
 
-固件 SHALL 在 GND 档运行、VDD 档烧录后切回 GND 并复位，并支持电池独立供电下的脱线执行；实板验收 SHALL 量测 USB 插拔、串口打开关闭与 DTR/RTS 电平对 MCU 供电和复位的影响，将端口打开参数和供电结论写入 `evidence/hardware/foundation/`，供窗口打开串口时禁用自动复位并区分同次上电与复位。
+固件 SHALL 在 GND 档运行、软件验证完成后按 VDD 档集中烧录最终综合镜像并切回 GND 复位，默认支持 USB 保持连接完成全流程，并支持电池独立供电下的可选脱线执行；实板验收 SHALL 量测 USB 插拔、串口打开关闭与 DTR/RTS 电平对 MCU 供电、复位和标定自动加载的影响，将端口打开参数和供电结论写入 `evidence/hardware/foundation/`，供窗口打开串口时禁用自动复位并区分同次上电与复位。
 
 #### Scenario: 电池独立供电
 
-- **WHEN** 开发板在 GND 档由电池供电、USB 串口线拔出且已收到执行受理
-- **THEN** 固件保持原有倒计时与任务运行，电机与编码器继续由电池供电工作，串口断开不改变任务状态与倒计时截止时间
+- **WHEN** 在可选脱线验收中开发板由电池供电、USB 串口线拔出且已收到执行受理
+- **THEN** 固件保持原有倒计时与任务运行，电机与编码器继续由电池供电工作，串口断开不改变任务状态与倒计时截止时间；默认验收保持 USB 连接完成同一任务
 
 #### Scenario: USB 插拔与复位量测
 
 - **WHEN** 依次插拔 USB、打开和关闭串口并改变 DTR/RTS 电平
-- **THEN** 记录各操作后的电源电压、MCU 是否复位、会话 token 是否变化及复位后四轮停车行为，形成窗口打开串口的端口参数与复测记录
+- **THEN** 记录各操作后的电源电压、MCU 是否复位、会话 token 是否变化、复位后四轮停车行为及 Flash 标定自动加载结果，形成窗口打开串口的端口参数、历史 USB 回归测试用例与复测记录
 
 #### Scenario: 烧录与运行档位
 
 - **WHEN** 执行烧录与运行验证
-- **THEN** 烧录在 VDD 档完成，运行前切回 GND 档并复位，串口运行参数记录为 USART1 PA9/PA10、115200、8N1、无流控
+- **THEN** 软件主机测试、ARM 构建与 DSH 复查完成后仅集中烧录最终综合镜像一次，烧录在 VDD 档完成，运行前切回 GND 档并复位，串口运行参数记录为 USART1 PA9/PA10、115200、8N1、无流控

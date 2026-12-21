@@ -1,0 +1,22 @@
+{
+  "mode": "mock",
+  "steps": [
+    "first_run_wizard",
+    "CHECK",
+    "SAVE",
+    "reset_autoload",
+    "route_upload",
+    "execute",
+    "result"
+  ],
+  "state": "completed",
+  "run_id": 1,
+  "samples": 2,
+  "trace": 248,
+  "flash_generation": 1,
+  "x": 39,
+  "y": 68,
+  "width": 1320,
+  "height": 900,
+  "hardware_port_opened": false
+}

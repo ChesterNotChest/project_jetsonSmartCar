@@ -8,7 +8,11 @@
 import("//device/soc/artery/at32f4xx/util/util.gni")
 
 at32f4xxx_firmware("route_car") {
-  ldflags = [ "-Wl,-Map=" + rebase_path("$root_out_dir/bin/route_car.map") ]
+  ldflags = [
+    "-Wl,-Map=" + rebase_path("$root_out_dir/bin/route_car.map"),
+    # Retain the local calibration diagnostic ABI and its registered state.
+    "-Wl,--undefined=calibration_diag_execute",
+  ]
   explicit_libs = [
     "bootstrap",
     "broadcast",

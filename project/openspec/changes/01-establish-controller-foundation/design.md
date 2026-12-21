@@ -22,7 +22,7 @@
 **Non-Goals:**
 
 - 范围归属：电机 TMR 通道映射、OEN 修复、速度闭环、编码器里程计与标定协议由 02 负责；行帧、CRC、会话、路线事务与结果分页由 03 负责；折线任务状态机由 04 负责；采样与共享 ADC 服务由 05 负责；Windows 窗口由 06 负责；最终综合验收包由 07 负责。
-- 首版资源聚焦电机、编码器、USART1、MQ-2、PM2.5 和 PC1，任务数据驻 RAM，课程源码和历史固件保持原样。
+- 首版资源聚焦电机、编码器、USART1、MQ-2、PM2.5 和 PC1；任务、路线与结果驻 RAM，标定快照持久化到末两页 Flash 并由 02 负责记录内容与动作，课程源码和历史固件保持原样。
 - 串口日志通过有界发送路径输出，分析使用 Agent Log CLI。
 
 ## Decisions
@@ -31,8 +31,8 @@
 
 - 仓库新增完整产品目录 `firmware/product/route_car/` 与 `firmware/src/`。按课程附件 `exp_2/task2/附件/vendor/hihope/HIHOPE-HH-SLHSP104/` 的真实产品布局发现并镜像 `BUILD.gn`、`config.json`、`kernel_configs/`（课程含 `debug.config`）、`ohos.build` 与 `hals/` 适配目录；`config.json` 设置 `product_name=route_car`、board `slhsp104`、kernel_type `liteos_m`、`product_adapter_dir=//vendor/hihope/route_car/hals` 并保留课程子系统清单，`ohos.build` 指向 `//vendor/hihope/route_car:route_car`，`kernel_configs/` 复制课程配置，`hals/` 保留产品适配文件。`firmware/src/BUILD.gn` 编译静态库 `route_car_app`，由产品 `BUILD.gn` 以 whole-archive 方式链接；产品名 `route_car`，board `hihope/slhsp104`，SoC `artery/at32f4xx`，内核 LiteOS-M。
 - 准备脚本把 `firmware/product/route_car/` 安装为隔离树的 `vendor/hihope/route_car/`（保留课程 `vendor/hihope/HIHOPE-HH-SLHSP104/` 原样），把 `firmware/src/` 叠加到 `vendor/hihope/route_car/demo/route_car/`，把 `firmware/patches/` 中的补丁应用到 `device/` 与 `vendor/`；构建调用 `build.py --product-name route_car` 并从 `out/slhsp104/route_car/` 收集产物；仓库内路径仍以 `firmware/product/route_car/` 与 `firmware/src/` 为准。
-- `firmware/src/app/route_car_main.c` 定义一个 `RouteCarEntry`（`APP_FEATURE_INIT`）。启动顺序固定为：板级时钟与电机 GPIO 低电平停车 → 平台与资源初始化 → 创建固定线程/队列/锁 → 启动模块 → 打印启动标识与资源摘要。启动失败时四轮保持停车，状态 LED 显示故障码。
-- `firmware/src/platform/board_init.c` 统一管理时钟、PC1 状态 LED、复位标识与模块初始化表；各模块导出 `route_car_xxx_init()`，由平台按依赖顺序调用，不再各自声明 `APP_FEATURE_INIT`。
+- `firmware/src/app/route_car_main.c` 定义一个 `RouteCarEntry`（`APP_FEATURE_INIT`）。启动顺序固定为：板级时钟与电机 GPIO 低电平停车 → 平台与资源初始化（含 Flash 存储后端与保留页指针校验）→ 标定从 Flash 最新有效页自动加载 → 创建固定线程/队列/锁 → 启动模块 → 打印启动标识与资源摘要。启动失败时四轮保持停车，状态 LED 显示故障码。
+- `firmware/src/platform/board_init.c` 统一管理时钟、PC1 状态 LED、复位标识与模块初始化表；各模块导出 `route_car_xxx_init()`，由平台按依赖顺序调用，不再各自声明 `APP_FEATURE_INIT`。`firmware/src/platform/flash_store.{c,h}` 提供双页记录读写（头部 magic/schema/length/generation/CRC/commit，最后写 commit），`flash_store_at32.c` 提供 AT32 Flash 擦写/校验后端并核对链接符号 `__calibration_start=0x0803F000`、`__calibration_end=0x08040000`。
 - 状态 LED PC1 由运动线程每 10 ms 周期计数翻转：待机 1 Hz 慢闪，正常运行常亮，fault 或启动失败 5 Hz 快闪。LED 状态由平台接口设置，不占用额外定时器。
 
 ### 2. 链接堆边界、栈与 MAP 审计
@@ -47,10 +47,10 @@
 
 | 资源 | 归属 | 初值 | 说明 |
 | --- | --- | --- | --- |
-| `motion` 线程 | 02/04 | 2048 B 栈，高于 normal 优先级，10 ms 周期 | 唯一持有电机输出、编码器读清、姿态与任务周期 |
-| `serial_rx_cmd` 线程 | 03 | 2048 B 栈，normal 优先级 | 解析 RX 行帧、处理命令、提交消息 |
-| `serial_tx` 线程 | 03 | 2048 B 栈，normal 优先级 | 发送控制响应与限频遥测，完成 ACK 发送通知 |
-| `sampling` 线程 | 05 | 2048 B 栈，normal 优先级 | 执行 ADC2 采样与结果回传 |
+| `motion` 线程 | 02/04 | 4096 B 栈，高于 normal 优先级，10 ms 周期 | 唯一持有电机输出、编码器读清、姿态与任务周期 |
+| `serial_rx_cmd` 线程 | 03 | 4096 B 栈，normal 优先级 | 解析 RX 行帧、处理命令、提交消息 |
+| `serial_tx` 线程 | 03 | 4096 B 栈，normal 优先级 | 发送控制响应与限频遥测，完成 ACK 发送通知 |
+| `sampling` 线程 | 05 | 4096 B 栈，normal 优先级 | 执行 ADC2 采样与结果回传 |
 | `rx_ring` | 01/03 | 1024 B 静态字节环 | USART1 接收中断写入，溢出计数 |
 | `tx_control_q` | 03 | 8 × 256 B | 控制响应与命令 ACK 有界队列 |
 | `tx_telemetry_slot` | 03 | 1 × 256 B | 运行遥测单槽，拥塞时丢弃并计数 |
@@ -61,6 +61,11 @@
 
 - 队列和锁创建失败时置资源失败位并停止启动；运行期生产者使用非阻塞发送或有限超时，队列满时计数丢弃，控制响应与 STOP 通道保留优先位。
 - 资源表由 01 建立骨架，02/03/04/05 在各自 change 中更新所属条目；每次构建核对静态 RAM 总量与启动后堆空闲量，新增对象不得在运行路径创建。
+
+### 3A. Flash 保留页与程序 252 KiB 上限
+
+- 目标芯片 256 KiB Flash 地址范围 `0x08000000..0x08040000`；末两个 2 KiB 页 `0x0803F000`（页 0，slot 0）与 `0x0803F800`（页 1，slot 1）保留给标定双页持久化。程序镜像链接/装载区限制为 `0x08000000..0x0803F000`（252 KiB = 258048 字节），链接脚本增加 `__calibration_start`/`__calibration_end` 符号并断言无 .text/.data/.rodata 等装载段或 BSS 占用保留地址；镜像超出 252 KiB 或 `_flash_end > 0x0803F000` 时链接报错返回非零，构建不产出可烧录镜像。
+- `verify_foundation.py` 增加检查：`_flash_end <= 0x0803F000`、镜像与保留页无重叠、`__calibration_start/__calibration_end` 等于 `0x0803F000/0x08040000`、链接脚本存在保留区与上限约束；manifest 记录 `flash_limit_bytes=258048`、`calibration_region={start:0x0803F000,end:0x08040000,page_bytes:2048,slots:2}` 与检查结果。启动时调用 `flash_store_at32_init()` 后由标定模块执行自动加载，只有显式 `CALIBRATE SAVE` 擦写保留页。
 
 ### 4. USART1 双向底层通道与协议层边界
 
@@ -96,14 +101,14 @@
   - `build_route_car.sh`：设置 `CCACHE_DISABLE=1`，调用 `build.py --product-name route_car --ccache --no-prebuilt-sdk`，退出码写入日志；复制 `route_car.{bin,elf,hex,map}` 到 `dist/firmware/`，生成 `dist/firmware/manifest.json`、`dist/firmware/SHA256SUMS` 与 `evidence/build/resource_table.json`。
   - `verify_foundation.py`：静态检查产品布局完整性、入口数量与名称、无课程 demo 入口、堆边界符号差、MAP 栈/堆关系、USART1 配置、EXINT/USART1 强向量、资源表条目、发布构建无 `ROUTE_CAR_TEST_HOOKS` 符号与产物 SHA-256；输出 `evidence/build/foundation_check.json`。
 - `manifest.json` 字段与 07 综合交付契约一致：产品名、源码版本与输入树 hash、补丁列表与顺序、ARM GCC 10.3-2021.10 与 OpenHarmony 4.1 工具版本、构建命令与退出码、产物文件名/大小/SHA-256、RAM/Flash 占用、堆范围、线程栈/队列资源表、构建信息与测试/实板记录索引；`evidence/build/resource_table.json` 保存资源表最终值，`foundation_check.json` 保存静态检查结果，三者字段互相引用一致。
-- 补丁列表由 01 建立：`0001-heap-from-linker.patch`、`0002-usart1-bidirectional.patch`；02 增加 `0003-motor-oen-cctrx.patch`，后续 change 按编号追加并保持顺序记录，已有课程目录保持原样。
+- 补丁列表由 01 建立：`0001-heap-from-linker.patch`、`0002-usart1-bidirectional.patch`；Flash 持久化增加 `0003-calibration-flash-reservation.patch`，02 在独立电机驱动落实 OEN/CCTRL 修正，后续 change 按编号追加并保持顺序记录，已有课程目录保持原样。
 
 ### 7. USB 插拔、供电与 DTR/RTS 实板验证
 
 - 验证清单写入 `evidence/hardware/foundation/power_usb.md`，记录开发板供电档位、电池与 USB 电压、复位线路、CH340 DTR/RTS 连线与测试结果。
-- 步骤：VDD 档烧录 `route_car` 基线并记录 SHA-256 → 切回 GND 档复位 → 电池单独供电确认启动与待机停车 → 插入/拔出 USB 记录电压、复位标识、会话变化与停车状态 → 在串口工具与 Python 中分别打开/关闭端口并切换 DTR/RTS 电平 → 记录是否触发复位以及复位后的会话识别结果。
+- 步骤：软件实现、主机测试与 ARM 构建完成并 DSH 复查后，在集中烧录阶段以 VDD 档烧录最终综合 `route_car` 并记录 SHA-256 → 切回 GND 档复位 → 电池单独供电确认启动与待机停车 → 插入/拔出 USB 记录电压、复位标识、会话变化与停车状态 → 在串口工具与 Python 中分别打开/关闭端口并切换 DTR/RTS 电平 → 记录是否触发复位以及复位后的会话识别与标定自动加载结果。默认 USB 保持连接，脱线仅在可选验收中单独记录。
 - 测量结论输出 `evidence/hardware/foundation/dtr_rts_findings.json`（字段：port、baud、dtr_initial、rts_initial、dtr_rts_effect、usb_power_effect、battery_runtime、notes），06 读取该记录在打开端口时设置 `dtr=False`、`rts=False`、`dsrdtr=False`、`rtscts=False` 并验证驱动行为。
-- 会话区分由 03 的 token 机制完成：同次上电重连读到相同 session token 与原任务结果；复位后读到空 token 并进入重新上传流程。01 提供启动标识与复位后 RAM 清空行为，会话协议由 03 维护。
+- 会话区分由 03 的 token 机制完成：同次上电重连读到相同 session token 与原任务结果；复位后读到空 token，窗口进入重新上传路线流程并查询 `STATUS`/`CALIBRATE DIAG` 确认 Flash 自动加载标定。01 提供启动标识与复位后 RAM 清空行为，会话协议由 03 维护。
 
 ## Risks / Trade-offs
 
@@ -112,12 +117,12 @@
 - [运行期不删除线程和队列带来长期占用] → 对象生命周期覆盖单次上电全过程，复位重新初始化；连续 10 次任务验证堆空闲与句柄稳定，规避 `OsMemFree check error` 清理路径。
 - [USART1 RX 中断负载与溢出影响控制周期] → 接收中断只做读寄存器与写环形缓冲，优先级低于编码器；1024 字节缓冲吸收突发，溢出计数与恢复由主机压力测试和实板测量验证。
 - [TMR3 脉冲时序与 1 MHz 时钟误差] → 资源表保留 TMR3，05 用逻辑分析仪/示波器量测 280/23/9680 µs 并记录分频校准；时钟配置变化同步更新资源表。
-- [DTR/RTS 或 USB 插拔触发复位] → 实板量测记录复位线路与供电效果；窗口禁用 DTR/RTS 并设置无流控；复位通过会话 token 变化识别并提示重新上传标定与路线。
+- [DTR/RTS 或 USB 插拔触发复位] → 实板量测记录复位线路与供电效果；窗口禁用 DTR/RTS 并设置无流控；复位通过会话 token 变化识别，路线需重新上传，标定由启动自动加载 Flash 有效记录恢复并在窗口显示 `calibrated` 与 `CALIBRATE DIAG`。
 - [隔离树与仓库源码漂移] → 准备脚本从 `firmware/` 单向叠加并记录输入 hash，构建产物清单记录补丁顺序；课程目录 hash 构建前后比对。
 
 ## Migration Plan
 
 - 新增 `firmware/product/route_car/`、`firmware/src/app/`、`firmware/src/platform/`、`firmware/src/serial/uart1_port.{c,h}`、`firmware/patches/`、`firmware/scripts/` 与 `tests/foundation/`、`tests/build/`；课程源码与既有固件保持原位。
-- 先构建基线镜像：单一入口、四轮停车、LED 待机、USART1 双向底层与资源表桩，运行主机与交叉编译检查并记录 `evidence/build/`；随后 02 接入电机/编码器/运动线程，03 接入串口协议与路线，04/05 接入任务与采样，06 接入窗口，07 形成综合交付包。
-- 每阶段产物保留在 `dist/firmware/` 并由 manifest 记录；回退时恢复上一版 `route_car.*` 与匹配标定 JSON，课程历史固件继续保留在 `exp_2/`、`exp_3/`。
-- 实板验证按 GND 运行、VDD 烧录后切回 GND 复位、架空四轮、落地标量、脱线任务的顺序推进，所有供电、USB、DTR/RTS 与串口测量保存到 `evidence/hardware/foundation/` 与后续阶段证据目录。
+- 各阶段在仓库/隔离树内完成源码、主机测试与 ARM 交叉构建并保留构建证据；全部软件经 DSH 复查后只在 07 集中烧录最终综合镜像一次。02 接入电机/编码器/运动线程与标定持久化动作，03 接入串口协议与路线，04/05 接入任务与采样，06 接入首次标定向导与窗口，07 形成综合交付包。
+- 每阶段产物保留在 `dist/firmware/` 并由 manifest 记录；回退时恢复上一版 `route_car.*` 与匹配标定 JSON，课程历史固件继续保留在 `exp_2/`、`exp_3/`。最终综合镜像遵循 252 KiB 程序上限与保留页检查。
+- 实板验证在集中烧录最终综合镜像后按 GND 运行、首次标定向导与 `SAVE`/复位自动加载、架空四轮、落地标量、默认 USB 全流程与可选脱线验收推进，所有供电、USB、DTR/RTS、Flash 诊断与串口测量保存到 `evidence/hardware/foundation/` 与后续阶段证据目录。

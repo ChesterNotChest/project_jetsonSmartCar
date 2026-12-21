@@ -1,0 +1,17 @@
+{
+  "archived_at": "2026-12-22T05:24:28+08:00",
+  "source_dist": "/mnt/e/project_jetsonSmartCar/project/dist/firmware",
+  "files": [
+    "SHA256SUMS",
+    "manifest.json",
+    "resource_table.json",
+    "route_car.bin",
+    "route_car.elf",
+    "route_car.hex",
+    "route_car.map"
+  ],
+  "evidence_files": [
+    "foundation_check.json",
+    "resource_table.json"
+  ]
+}

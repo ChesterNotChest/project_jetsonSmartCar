@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build route_car with build.py, verify and package versioned firmware.
 
-Outputs (default under project/):
+Release outputs (default under project/):
   dist/firmware/route_car.{bin,elf,hex,map}
   dist/firmware/manifest.json
   dist/firmware/SHA256SUMS
@@ -11,14 +11,25 @@ Outputs (default under project/):
   evidence/build/manifest.json
   evidence/build/build_route_car.log
   dist/firmware/versions/<previous-build-id>/   (previous current set)
+
+Diagnostic (ROUTE_CAR_TEST_HOOKS) outputs are isolated under:
+  dist/diagnostic/route_car.{bin,elf,hex,map,manifest.json,SHA256SUMS,resource_table.json}
+  evidence/build/diagnostic/{foundation_check.json,resource_table.json,manifest.json,build_diagnostic.log}
+
+The diagnostic variant temporarily injects "-DROUTE_CAR_TEST_HOOKS" into the
+installed isolated-tree GN target cflags, builds, restores the exact original
+GN file before verification/packaging, and requires the injected symbols in
+the resulting ELF. Release builds remain strictly hook-free.
 """
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 import datetime as dt
 import hashlib
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -56,11 +67,233 @@ SHA256SUMS_ENTRIES = (
     "resource_table.json",
 )
 
+FLASH_BASE = 0x08000000
+FLASH_LIMIT = 0x0803F000
+FLASH_LIMIT_BYTES = FLASH_LIMIT - FLASH_BASE  # 258048 = 252 KiB
+CALIBRATION_START = 0x0803F000
+CALIBRATION_END = 0x08040000
+CALIBRATION_PAGE_BYTES = 2048
+CALIBRATION_SLOTS = 2
+CALIBRATION_REGION = {
+    "start": "0x0803f000",
+    "end": "0x08040000",
+    "start_address": CALIBRATION_START,
+    "end_address": CALIBRATION_END,
+    "page_bytes": CALIBRATION_PAGE_BYTES,
+    "slots": CALIBRATION_SLOTS,
+    "page_starts": ["0x0803f000", "0x0803f800"],
+}
+BUILD_VARIANTS = ("release", "diagnostic")
+DIAGNOSTIC_MACRO = "ROUTE_CAR_TEST_HOOKS"
+REQUIRED_DIAGNOSTIC_TEST_HOOKS = (
+    "route_car_test_sampling_set_adc_timeout",
+    "route_car_test_sampling_set_adc_raw",
+)
+
 
 class BuildError(RuntimeError):
     def __init__(self, code: int, message: str):
         super().__init__(message)
         self.code = code
+
+
+def diagnostic_build_gn_path(root: Path) -> Path:
+    return root / "vendor/hihope/route_car/demo/route_car/BUILD.gn"
+
+
+def inject_diagnostic_cflag(gn_text: str) -> str:
+    """Return BUILD.gn text with -DROUTE_CAR_TEST_HOOKS in its cflags list.
+
+    The OpenHarmony toolchain appends a global -O0 after target cflags, which
+    overrides the target's earlier -Os.  The installed GN target's C-specific
+    cflags list (which is emitted after the global cflags in the cc command)
+    therefore gets "-Os" for the diagnostic build so the test-hook image fits
+    the same 252 KiB application window as the intended release optimisation.
+    Only the installed isolated-tree GN target is touched temporarily by the
+    diagnostic build; the repository and course attachments are never edited.
+    """
+    marker = f'"-D{DIAGNOSTIC_MACRO}"'
+    if marker in gn_text or f"'-D{DIAGNOSTIC_MACRO}'" in gn_text:
+        raise BuildError(
+            24,
+            f"installed GN target already defines {DIAGNOSTIC_MACRO}; refusing to "
+            "continue because restoration would leave a polluted tree",
+        )
+    match = re.search(
+        r"(?m)^(?P<indent>[ \t]*)cflags\s*=\s*\[(?P<body>.*?)\]",
+        gn_text,
+        re.S,
+    )
+    if not match:
+        raise BuildError(
+            24,
+            "installed route_car BUILD.gn has no cflags list; cannot inject "
+            f"-D{DIAGNOSTIC_MACRO}",
+        )
+    indent = match.group("indent")
+    body = match.group("body")
+    entry_indent = None
+    for line in body.splitlines():
+        if line.strip():
+            entry_indent = line[: len(line) - len(line.lstrip())]
+            break
+    if entry_indent is None:
+        entry_indent = indent + "  "
+    tail_match = re.search(r"(?P<tail>\n[ \t]*)$", body)
+    if tail_match:
+        tail = tail_match.group("tail")
+        core = body[: tail_match.start()].rstrip()
+        if core and not core.endswith(","):
+            core += ","
+        new_body = core + "\n" + entry_indent + f"{marker}," + tail
+    else:
+        core = body.strip()
+        if core and not core.endswith(","):
+            core += ","
+        new_body = (core + " " if core else "") + f"{marker}, "
+    mutated = (
+        gn_text[: match.start()]
+        + f"{indent}cflags = [{new_body}]"
+        + gn_text[match.end() :]
+    )
+    desired_cflags_c = ['"-Os"', '"-fno-function-sections"']
+    cflags_c_match = re.search(
+        r"(?m)^(?P<indent>[ \t]*)cflags_c\s*=\s*\[(?P<body>.*?)\]",
+        mutated,
+        re.S,
+    )
+    if cflags_c_match:
+        c_body = cflags_c_match.group("body")
+        missing_c_entries = [
+            entry
+            for entry in desired_cflags_c
+            if entry not in c_body and entry.replace('"', "'") not in c_body
+        ]
+        if missing_c_entries:
+            c_indent_match = re.search(r"\n([ \t]*)\S", c_body)
+            c_entry_indent = (
+                c_indent_match.group(1)
+                if c_indent_match
+                else cflags_c_match.group("indent") + "  "
+            )
+            if c_entry_indent == "":
+                c_entry_indent = "    "
+            c_tail_match = re.search(r"(?P<tail>\n[ \t]*)$", c_body)
+            if c_tail_match:
+                c_tail = c_tail_match.group("tail")
+                c_core = c_body[: c_tail_match.start()].rstrip()
+                if c_core and not c_core.endswith(","):
+                    c_core += ","
+                c_new_body = (
+                    c_core
+                    + "\n"
+                    + "".join(
+                        c_entry_indent + entry + ",\n" for entry in missing_c_entries
+                    ).rstrip("\n")
+                    + c_tail
+                )
+            else:
+                c_core = c_body.strip()
+                if c_core and not c_core.endswith(","):
+                    c_core += ","
+                c_new_body = (
+                    (" " + c_core + " " if c_core else " ")
+                    + ", ".join(missing_c_entries)
+                    + " "
+                )
+            mutated = (
+                mutated[: cflags_c_match.start()]
+                + f'{cflags_c_match.group("indent")}cflags_c = [{c_new_body}]'
+                + mutated[cflags_c_match.end() :]
+            )
+    else:
+        block_match = re.search(
+            r"(?m)^(?P<indent>[ \t]*)cflags\s*=\s*\[.*?\]", mutated, re.S
+        )
+        if block_match is None:
+            raise BuildError(24, "cannot locate cflags block for -Os injection")
+        insert_at = block_match.end()
+        mutated = (
+            mutated[:insert_at]
+            + f'\n{block_match.group("indent")}cflags_c = [ '
+            + ", ".join(desired_cflags_c)
+            + " ]"
+            + mutated[insert_at:]
+        )
+    return mutated
+
+
+@contextmanager
+def temporary_diagnostic_cflags(root: Path):
+    """Temporarily inject the diagnostic macro into the installed GN target.
+
+    The exact original bytes are restored in a finally block including build
+    failures.  The restored file keeps a fresh mtime so a subsequent release
+    build re-runs GN and cannot reuse diagnostic objects.
+    """
+    gn_path = diagnostic_build_gn_path(root)
+    if not gn_path.is_file():
+        raise BuildError(24, f"installed route_car BUILD.gn missing: {gn_path}")
+    original = gn_path.read_bytes()
+    original_sha = common.sha256_bytes(original)
+    try:
+        original_text = original.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise BuildError(24, f"installed BUILD.gn is not UTF-8: {exc}") from exc
+    mutated_text = inject_diagnostic_cflag(original_text)
+    mutated = mutated_text.encode("utf-8")
+    gn_path.write_bytes(mutated)
+    info = {
+        "path": str(gn_path),
+        "macro": DIAGNOSTIC_MACRO,
+        "cflags_c_extra": ["-Os", "-fno-function-sections"],
+        "original_sha256": original_sha,
+        "injected_sha256": common.sha256_bytes(mutated),
+        "injected": True,
+        "restored": False,
+        "restored_sha256": None,
+    }
+    try:
+        yield info
+    finally:
+        gn_path.write_bytes(original)
+        restored = gn_path.read_bytes()
+        restored_sha = common.sha256_bytes(restored)
+        if restored_sha != original_sha:
+            raise BuildError(
+                25,
+                f"failed to restore installed BUILD.gn exactly: {gn_path} "
+                f"expected={original_sha} actual={restored_sha}",
+            )
+        info["restored"] = True
+        info["restored_sha256"] = restored_sha
+
+
+def _calibration_region_valid(region: Any) -> bool:
+    if not isinstance(region, dict):
+        return False
+    try:
+        start = int(str(region.get("start")), 0) if region.get("start") is not None else None
+        end = int(str(region.get("end")), 0) if region.get("end") is not None else None
+    except (TypeError, ValueError):
+        return False
+    if start is not None and start != CALIBRATION_START:
+        return False
+    if end is not None and end != CALIBRATION_END:
+        return False
+    if "start_address" in region and region.get("start_address") != CALIBRATION_START:
+        return False
+    if "end_address" in region and region.get("end_address") != CALIBRATION_END:
+        return False
+    if start is None and region.get("start_address") != CALIBRATION_START:
+        return False
+    if end is None and region.get("end_address") != CALIBRATION_END:
+        return False
+    if region.get("page_bytes") != CALIBRATION_PAGE_BYTES:
+        return False
+    if region.get("slots") != CALIBRATION_SLOTS:
+        return False
+    return True
 
 
 def build_id_now(bin_sha: str) -> str:
@@ -158,8 +391,71 @@ def validate_dist(
         errors.append(f"manifest build.exit_code is not 0: {build.get('exit_code')}")
     if not build.get("command") or not build.get("command_line"):
         errors.append("manifest build command/command_line missing")
-    if manifest.get("test_hooks") != []:
-        errors.append(f"release manifest test_hooks must be []: {manifest.get('test_hooks')}")
+
+    diagnostic_flag = manifest.get("diagnostic", False)
+    if not isinstance(diagnostic_flag, bool):
+        errors.append(f"manifest diagnostic must be boolean: {diagnostic_flag!r}")
+        diagnostic_flag = False
+    raw_variant = manifest.get("build_variant")
+    if raw_variant is None:
+        variant = "diagnostic" if diagnostic_flag else "release"
+        if diagnostic_flag:
+            errors.append("diagnostic manifest missing field: build_variant")
+    elif raw_variant not in BUILD_VARIANTS:
+        errors.append(f"manifest build_variant invalid: {raw_variant!r}")
+        variant = "release"
+    else:
+        variant = raw_variant
+    if variant == "diagnostic":
+        if diagnostic_flag is not True:
+            errors.append("diagnostic manifest must set diagnostic=true")
+        hooks = manifest.get("test_hooks")
+        if not isinstance(hooks, list) or not hooks:
+            errors.append(
+                f"diagnostic manifest test_hooks must list injected symbols: {hooks!r}"
+            )
+        else:
+            missing_hooks = [
+                name for name in REQUIRED_DIAGNOSTIC_TEST_HOOKS if name not in hooks
+            ]
+            if missing_hooks:
+                errors.append(
+                    f"diagnostic manifest missing injected test_hooks: {missing_hooks}"
+                )
+            invalid_hooks = [
+                name
+                for name in hooks
+                if not isinstance(name, str) or not name.startswith("route_car_test_")
+            ]
+            if invalid_hooks:
+                errors.append(
+                    f"diagnostic manifest has invalid test_hooks entries: {invalid_hooks}"
+                )
+        if "flash_limit_bytes" not in manifest:
+            errors.append("diagnostic manifest missing field: flash_limit_bytes")
+        if "calibration_region" not in manifest:
+            errors.append("diagnostic manifest missing field: calibration_region")
+    else:
+        if diagnostic_flag is not False:
+            errors.append(f"release manifest diagnostic must be false: {diagnostic_flag!r}")
+        if manifest.get("test_hooks") != []:
+            errors.append(
+                f"release manifest test_hooks must be []: {manifest.get('test_hooks')}"
+            )
+        if "build_variant" in manifest and raw_variant != "release":
+            errors.append(f"release manifest build_variant must be release: {raw_variant!r}")
+
+    if "flash_limit_bytes" in manifest:
+        if manifest.get("flash_limit_bytes") != FLASH_LIMIT_BYTES:
+            errors.append(
+                "manifest flash_limit_bytes mismatch: "
+                f"got={manifest.get('flash_limit_bytes')} expected={FLASH_LIMIT_BYTES}"
+            )
+    if "calibration_region" in manifest:
+        if not _calibration_region_valid(manifest.get("calibration_region")):
+            errors.append(
+                f"manifest calibration_region mismatch: {manifest.get('calibration_region')!r}"
+            )
 
     artifacts = manifest.get("artifacts", {})
     if not isinstance(artifacts, dict):
@@ -225,6 +521,31 @@ def validate_dist(
                     errors.append("foundation_check pass is not true")
                 if fc.get("failed_checks"):
                     errors.append(f"foundation_check failed_checks: {fc.get('failed_checks')}")
+                if "diagnostic" in fc and bool(fc.get("diagnostic")) != (
+                    variant == "diagnostic"
+                ):
+                    errors.append(
+                        "foundation_check diagnostic flag mismatch: "
+                        f"manifest variant={variant} foundation={fc.get('diagnostic')!r}"
+                    )
+                if "build_variant" in fc and fc.get("build_variant") != variant:
+                    errors.append(
+                        "foundation_check build_variant mismatch: "
+                        f"manifest={variant} foundation={fc.get('build_variant')!r}"
+                    )
+                fc_hooks = fc.get("test_hooks")
+                if isinstance(fc_hooks, dict) and "symbols" in fc_hooks:
+                    fc_symbols = sorted(fc_hooks.get("symbols") or [])
+                    manifest_symbols = (
+                        sorted(manifest.get("test_hooks"))
+                        if isinstance(manifest.get("test_hooks"), list)
+                        else []
+                    )
+                    if fc_symbols != manifest_symbols:
+                        errors.append(
+                            "foundation_check test_hooks symbols mismatch: "
+                            f"manifest={manifest_symbols} foundation={fc_symbols}"
+                        )
             except (OSError, ValueError) as exc:
                 errors.append(f"foundation_check unreadable/corrupt: {exc}")
 
@@ -350,6 +671,8 @@ def commit_versioned(
     evidence_dir: Path,
     foundation_check_path: Path,
     build_log_path: Path,
+    *,
+    log_filename: str = "build_route_car.log",
 ) -> None:
     """Validate staging first, archive previous, then replace current files."""
     staging_dir = Path(staging_dir)
@@ -391,7 +714,7 @@ def commit_versioned(
     )
     if build_log_path.is_file():
         write_atomic_bytes(
-            evidence_dir / "build_route_car.log",
+            evidence_dir / log_filename,
             Path(build_log_path).read_bytes(),
         )
     else:
@@ -509,6 +832,27 @@ def build_env(root: Path, python_dir: Path, hc_gen: Path, compiler: Path) -> dic
     return env
 
 
+def source_date_epoch() -> int:
+    value = os.environ.get("SOURCE_DATE_EPOCH")
+    if value is None:
+        try:
+            result = subprocess.run(
+                ["git", "-C", str(REPO_ROOT), "show", "-s", "--format=%ct", "HEAD"],
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
+            )
+            value = result.stdout.decode().strip() if result.returncode == 0 else "0"
+        except OSError:
+            value = "0"
+    try:
+        epoch = int(value)
+        dt.datetime.fromtimestamp(epoch, dt.timezone.utc)
+        if epoch < 0:
+            raise ValueError("negative source date")
+        return epoch
+    except (ValueError, OverflowError) as exc:
+        raise BuildError(24, "SOURCE_DATE_EPOCH must be a nonnegative Unix timestamp") from exc
+
+
 def run_build(
     root: Path,
     python: Path,
@@ -516,7 +860,10 @@ def run_build(
     hc_gen: Path,
     compiler: Path,
     log_path: Path,
+    extra_header: list[str] | None = None,
 ) -> tuple[int, list[str], str]:
+    epoch = source_date_epoch()
+    build_date = dt.datetime.fromtimestamp(epoch, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     command = [
         str(python),
         str(root / "build.py"),
@@ -526,8 +873,17 @@ def run_build(
         PRODUCT,
         "--ccache",
         "--no-prebuilt-sdk",
+        "--gn-args",
+        f"ohos_build_time={epoch * 1000} ohos_build_datetime={build_date}",
     ]
     env = build_env(root, python_dir, hc_gen, compiler)
+    env["SOURCE_DATE_EPOCH"] = str(epoch)
+    # ar replaces existing members in place. Recreate this archive so a product
+    # expanded from the foundation has the same member order as a clean build.
+    archive = root / "out/slhsp104/route_car/libs/libroute_car_app.a"
+    if not archive.resolve().is_relative_to(root.resolve()):
+        raise BuildError(24, f"application archive leaves isolated workspace: {archive}")
+    archive.unlink(missing_ok=True)
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with log_path.open("w", encoding="utf-8", errors="replace") as log:
         log.write("=== route_car build ===\n")
@@ -535,8 +891,12 @@ def run_build(
         log.write(f"root={root}\n")
         log.write(f"command={shlex.join(command)}\n")
         log.write(f"CCACHE_DISABLE={env.get('CCACHE_DISABLE')}\n")
+        log.write(f"ARCHIVE_RECREATE={archive}\n")
+        log.write(f"SOURCE_DATE_EPOCH={epoch}\n")
         log.write(f"PATH={env.get('PATH')}\n")
         log.write(f"PYTHONPATH={env.get('PYTHONPATH')}\n")
+        for line in extra_header or []:
+            log.write(f"{line}\n")
         log.write("=== build output ===\n")
         log.flush()
         try:
@@ -607,7 +967,34 @@ def build_manifest(
     tools: dict[str, Any],
     previous: dict[str, Any] | None,
     build_id: str,
+    variant: str = "release",
+    diagnostic_meta: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
+    if variant not in BUILD_VARIANTS:
+        raise BuildError(44, f"invalid build variant: {variant!r}")
+    diagnostic = variant == "diagnostic"
+    foundation_hooks = foundation_check.get("test_hooks", {})
+    if diagnostic:
+        if not isinstance(foundation_hooks, dict):
+            hook_symbols: list[str] = []
+        else:
+            hook_symbols = sorted(foundation_hooks.get("symbols") or [])
+    else:
+        hook_symbols = []
+    foundation_resource_meta = (
+        foundation_check.get("resource_table")
+        if isinstance(foundation_check.get("resource_table"), dict)
+        else {}
+    )
+    resource_table_map_size = foundation_check.get(
+        "resource_table_map_size",
+        foundation_resource_meta.get("map_size", {}),
+    )
+    buffer_symbol_budgets = (
+        foundation_resource_meta.get("buffer_symbol_budgets")
+        if isinstance(foundation_resource_meta, dict)
+        else None
+    )
     config_path = root / "vendor/hihope/route_car/config.json"
     config = common.read_json(config_path) if config_path.is_file() else {}
     upstream = prepare_report.get("upstream_source", {})
@@ -630,6 +1017,7 @@ def build_manifest(
         },
         "accounted_ram_bytes": heap.get("accounted_ram_bytes"),
         "map_sections": heap.get("map_sections", {}),
+        "resource_table_map_size": resource_table_map_size,
     }
     rb = resource_table.get("validation", {}).get("details", {}).get("static_budget_estimate", {})
     resource_summary = {
@@ -647,6 +1035,8 @@ def build_manifest(
             "peripherals": len(resource_table.get("peripherals", [])),
         },
         "static_budget_estimate": rb,
+        "map_size": resource_table_map_size,
+        "buffer_symbol_budgets": buffer_symbol_budgets,
     }
     try:
         log_rel = str(build_log_path.relative_to(project_root))
@@ -674,6 +1064,10 @@ def build_manifest(
             "input_tree_sha256": prepare_report.get("inputs", {}).get("input_tree_sha256"),
         },
         "build_id": build_id,
+        "build_variant": variant,
+        "diagnostic": diagnostic,
+        "flash_limit_bytes": FLASH_LIMIT_BYTES,
+        "calibration_region": CALIBRATION_REGION,
         "generated_at": common.now_iso(),
         "build": {
             "cwd": str(root),
@@ -681,6 +1075,16 @@ def build_manifest(
             "command_line": build_command_line,
             "exit_code": 0,
             "ccache_disable": "1",
+              "source_date_epoch": (
+                  int(re.search(r"ohos_build_time=(\d+)", build_command_line).group(1)) // 1000
+                  if re.search(r"ohos_build_time=(\d+)", build_command_line) else None
+              ),
+              "application_archive_policy": "recreate_before_build",
+            "variant": variant,
+            "diagnostic": diagnostic,
+            "diagnostic_macro": DIAGNOSTIC_MACRO if diagnostic else None,
+            "diagnostic_cflags_injected": bool(diagnostic),
+            "diagnostic_gn_restore": diagnostic_meta,
             "log_file": log_rel,
             "log_sha256": common.sha256_file(build_log_path)
             if build_log_path.is_file()
@@ -727,19 +1131,43 @@ def build_manifest(
             "buffers": resource_table.get("buffers", []),
             "peripherals": resource_table.get("peripherals", []),
             "summary": resource_summary,
+            "map_size": resource_table_map_size,
+            "buffer_symbol_budgets": buffer_symbol_budgets,
         },
         "foundation_check": {
-            "file": "evidence/build/foundation_check.json",
+            "file": (
+                "evidence/build/diagnostic/foundation_check.json"
+                if diagnostic
+                else "evidence/build/foundation_check.json"
+            ),
             "sha256": foundation_check_sha,
             "pass": foundation_check.get("pass") is True,
             "checks_total": len(foundation_check.get("checks", [])),
             "failed_checks": foundation_check.get("failed_checks", []),
+            "variant": variant,
+            "diagnostic": diagnostic,
         },
-        "test_hooks": [],
+        "test_hooks": hook_symbols,
+        "test_hooks_detail": {
+            "diagnostic": diagnostic,
+            "required_symbols": list(REQUIRED_DIAGNOSTIC_TEST_HOOKS)
+            if diagnostic
+            else [],
+            "foundation_symbols": hook_symbols,
+            "foundation_strings": (
+                foundation_hooks.get("strings", [])
+                if isinstance(foundation_hooks, dict)
+                else []
+            ),
+        },
+        "resource_table_map_size": resource_table_map_size,
         "build_info": {
             "generator": "firmware/scripts/route_car_build.py",
             "verify_script": "firmware/scripts/verify_foundation.py",
             "resource_table_export": resource_table.get("source_export", {}),
+            "build_variant": variant,
+            "diagnostic": diagnostic,
+            "macro": DIAGNOSTIC_MACRO if diagnostic else None,
         },
         "test_records": {
             "host": ["tests/build/", "tests/foundation/"],
@@ -751,7 +1179,11 @@ def build_manifest(
             "versions_dir": "versions",
             "previous_archive": previous.get("archive_dir") if previous else None,
             "command": (
-                f"bash firmware/scripts/build_route_car.sh --rollback {previous['version']}"
+                (
+                    f"bash firmware/scripts/build_diagnostic.sh --rollback {previous['version']}"
+                    if diagnostic
+                    else f"bash firmware/scripts/build_route_car.sh --rollback {previous['version']}"
+                )
                 if previous
                 else None
             ),
@@ -789,6 +1221,18 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--compiler", default=env_compiler)
     parser.add_argument("--rollback", default="")
     parser.add_argument("--validate-dist", default="")
+    parser.add_argument(
+        "--variant",
+        choices=BUILD_VARIANTS,
+        default="",
+        help="Build variant; release is default, diagnostic enables "
+        f"-D{DIAGNOSTIC_MACRO} in the installed GN target temporarily.",
+    )
+    parser.add_argument(
+        "--diagnostic",
+        action="store_true",
+        help="Alias for --variant diagnostic.",
+    )
     return parser.parse_args(argv)
 
 
@@ -796,15 +1240,25 @@ def main(argv: list[str]) -> int:
     args = parse_args(argv)
     root = common.resolve_path(args.root)
     project_root = common.resolve_path(args.project_root)
+    variant = "diagnostic" if getattr(args, "diagnostic", False) else (
+        getattr(args, "variant", "") or "release"
+    )
+    if variant not in BUILD_VARIANTS:
+        print(f"ERROR: invalid build variant: {variant!r}", file=sys.stderr)
+        return 2
+    args.variant = variant
+    diagnostic = variant == "diagnostic"
     dist_dir = (
         common.resolve_path(args.dist_dir)
         if args.dist_dir
-        else project_root / "dist/firmware"
+        else project_root / ("dist/diagnostic" if diagnostic else "dist/firmware")
     )
     evidence_dir = (
         common.resolve_path(args.evidence_dir)
         if args.evidence_dir
-        else project_root / "evidence/build"
+        else project_root / (
+            "evidence/build/diagnostic" if diagnostic else "evidence/build"
+        )
     )
     if args.validate_dist:
         try:
@@ -827,7 +1281,8 @@ def main(argv: list[str]) -> int:
     python_dir = common.resolve_path(args.python_dir)
     hc_gen = common.resolve_path(args.hc_gen)
     compiler = common.resolve_path(args.compiler)
-    build_log_path = evidence_dir / "build_route_car.log"
+    build_log_name = "build_diagnostic.log" if diagnostic else "build_route_car.log"
+    build_log_path = evidence_dir / build_log_name
     try:
         prep = load_prepare_report(root)
         if not python.is_file():
@@ -843,9 +1298,66 @@ def main(argv: list[str]) -> int:
         # Resource table is required from src before packaging; validate early.
         resources.load_source_export(src_root)
 
-        rc, build_command, build_command_line = run_build(
-            root, python, python_dir, hc_gen, compiler, build_log_path
+        extra_header = [
+            f"variant={variant}",
+            f"diagnostic={diagnostic}",
+            f"dist_dir={dist_dir}",
+            f"evidence_dir={evidence_dir}",
+            f"output_artifacts={dist_dir}/route_car.bin,{dist_dir}/route_car.elf,"
+            f"{dist_dir}/route_car.hex,{dist_dir}/route_car.map,"
+            f"{dist_dir}/manifest.json,{dist_dir}/SHA256SUMS,"
+            f"{dist_dir}/resource_table.json",
+        ]
+        print(
+            f"BUILD_START variant={variant} dist={dist_dir} "
+            f"evidence={evidence_dir} log={build_log_path}",
+            flush=True,
         )
+        diagnostic_meta: dict[str, Any] | None = None
+        if diagnostic:
+            extra_header.append(f"diagnostic_macro={DIAGNOSTIC_MACRO}")
+            extra_header.append(
+                "diagnostic_gn_file="
+                + str(diagnostic_build_gn_path(root))
+                + " (temporary cflags injection, restored before verification/publish)"
+            )
+            with temporary_diagnostic_cflags(root) as diag_info:
+                diagnostic_meta = diag_info
+                rc, build_command, build_command_line = run_build(
+                    root,
+                    python,
+                    python_dir,
+                    hc_gen,
+                    compiler,
+                    build_log_path,
+                    extra_header=extra_header,
+                )
+            if (
+                not diagnostic_meta.get("injected")
+                or not diagnostic_meta.get("restored")
+            ):
+                raise BuildError(
+                    25,
+                    "diagnostic BUILD.gn cflags injection/restore was not completed",
+                )
+            restored_sha = common.sha256_file(Path(diagnostic_meta["path"]))
+            if restored_sha != diagnostic_meta["original_sha256"]:
+                raise BuildError(
+                    25,
+                    "diagnostic BUILD.gn restore hash mismatch after build: "
+                    f"expected={diagnostic_meta['original_sha256']} actual={restored_sha}",
+                )
+            diagnostic_meta["restored_sha256"] = restored_sha
+        else:
+            rc, build_command, build_command_line = run_build(
+                root,
+                python,
+                python_dir,
+                hc_gen,
+                compiler,
+                build_log_path,
+                extra_header=extra_header,
+            )
         if rc != 0:
             raise BuildError(rc if rc > 0 else 20, f"build.py failed with exit code {rc}; see {build_log_path}")
         artifact_paths = locate_artifacts(root)
@@ -891,6 +1403,8 @@ def main(argv: list[str]) -> int:
                 str(staging_dir / "route_car.map"),
                 "--resource-table",
                 str(resource_path),
+                "--variant",
+                variant,
                 "--out",
                 str(staging_dir / "foundation_check.json"),
             ]
@@ -941,6 +1455,8 @@ def main(argv: list[str]) -> int:
                 tools=tools,
                 previous=previous,
                 build_id=build_id,
+                variant=variant,
+                diagnostic_meta=diagnostic_meta,
             )
             common.write_json(staging_dir / "manifest.json", manifest)
             (staging_dir / "SHA256SUMS").write_text(
@@ -949,14 +1465,24 @@ def main(argv: list[str]) -> int:
             )
             validate_dist(staging_dir, foundation_check_path=fc_path)
             commit_versioned(
-                staging_dir, dist_dir, evidence_dir, fc_path, build_log_path
+                staging_dir,
+                dist_dir,
+                evidence_dir,
+                fc_path,
+                build_log_path,
+                log_filename=build_log_name,
             )
-            print(f"BUILD_OK product={PRODUCT} build_id={build_id}")
+            print(f"BUILD_OK product={PRODUCT} variant={variant} build_id={build_id}")
+            print(f"BUILD_VARIANT={variant}")
+            print(f"DIAGNOSTIC={diagnostic}")
+            print(f"TEST_HOOKS={','.join(manifest.get('test_hooks', []))}")
+            print(f"DIST_DIR={dist_dir}")
             print(f"BIN={dist_dir / 'route_car.bin'}")
             print(f"BIN_SHA256={artifacts_meta['route_car.bin']['sha256']}")
             print(f"MANIFEST={dist_dir / 'manifest.json'}")
             print(f"FOUNDATION_CHECK={evidence_dir / 'foundation_check.json'}")
             print(f"RESOURCE_TABLE={dist_dir / 'resource_table.json'}")
+            print(f"BUILD_LOG={build_log_path}")
             return 0
         finally:
             shutil.rmtree(staging_dir, ignore_errors=True)

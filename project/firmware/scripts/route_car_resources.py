@@ -21,6 +21,364 @@ SOURCE_HEADER_CANDIDATES = (
 )
 
 
+STATIC_BUFFER_BASELINE: list[dict[str, Any]] = [
+    {
+        "name": "rx_ring",
+        "owner": "01/03",
+        "bytes": 1024,
+        "capacity": 1024,
+        "item_size": 1,
+        "kind": "static byte ring",
+        "static_storage": True,
+        "storage": "serial/uart1_port.c s_rx_ring[1024]",
+        "symbols": ["serial/uart1_port.c:s_rx_ring"],
+        "layout": "USART1 RX ring 1024 B",
+        "create_order": 14,
+    },
+    {
+        "name": "tx_ring",
+        "owner": "01/03",
+        "bytes": 512,
+        "capacity": 512,
+        "item_size": 1,
+        "kind": "static byte ring",
+        "static_storage": True,
+        "storage": "serial/uart1_port.c s_tx_ring[512]",
+        "symbols": ["serial/uart1_port.c:s_tx_ring"],
+        "layout": "USART1 TX ring 512 B",
+    },
+    {
+        "name": "uart_port_state",
+        "owner": "01/03",
+        "bytes": 65,
+        "kind": "static state",
+        "static_storage": True,
+        "storage": "serial/uart1_port.c ring cursors/stats/init flags",
+        "symbols": [
+            "serial/uart1_port.c:s_rx_head",
+            "serial/uart1_port.c:s_rx_tail",
+            "serial/uart1_port.c:s_tx_head",
+            "serial/uart1_port.c:s_tx_tail",
+            "serial/uart1_port.c:s_tx_inflight",
+            "serial/uart1_port.c:s_tx_writer_busy",
+            "serial/uart1_port.c:s_stats",
+            "serial/uart1_port.c:s_initialized",
+        ],
+        "layout": "ring cursors/TX state/uart1_port_stats_t(40)+initialized = 65 B",
+    },
+    {
+        "name": "motion_control_state",
+        "owner": "02",
+        "bytes": 536,
+        "kind": "static state",
+        "static_storage": True,
+        "storage": "motion/motion_control.c pose/wheel/test state",
+        "symbols": [
+            "motion/motion_control.c:s_initialized",
+            "motion/motion_control.c:s_motor_ok",
+            "motion/motion_control.c:s_pose",
+            "motion/motion_control.c:s_wheel_state",
+            "motion/motion_control.c:s_wheel_rt",
+            "motion/motion_control.c:s_dt_stats",
+            "motion/motion_control.c:s_cmd_mode",
+            "motion/motion_control.c:s_cmd_speed_mm_s",
+            "motion/motion_control.c:s_cmd_heading_mdeg",
+            "motion/motion_control.c:s_cmd_turn_rate_mdeg_s",
+            "motion/motion_control.c:s_pending_valid",
+            "motion/motion_control.c:s_pending_request",
+            "motion/motion_control.c:s_stop_requested",
+            "motion/motion_control.c:s_test_active",
+            "motion/motion_control.c:s_test",
+            "motion/motion_control.c:s_dist_remainder",
+            "motion/motion_control.c:s_prev_counts_per_m",
+            "motion/motion_control.c:s_heading_remainder",
+            "motion/motion_control.c:s_prev_track",
+            "motion/motion_control.c:s_prev_turn_scale",
+            "motion/motion_control.c:s_fault_wheel_mask",
+            "motion/motion_control.c:s_last_tick",
+            "motion/motion_control.c:s_last_tick_hz",
+            "motion/motion_control.c:s_have_last_tick",
+            "motion/motion_control.c:s_tick_remainder",
+        ],
+        "layout": "motion_control.c .bss 536 B (pose 24 + wheel_state 112 + wheel_rt 128 + dt_stats 56 + test 88 + control/remainders and alignment padding)",
+    },
+    {
+        "name": "motion_calibration_state",
+        "owner": "02",
+        "bytes": 128,
+        "kind": "static state",
+        "static_storage": True,
+        "storage": "motion/calibration.c s_state/s_sections_set/s_backend",
+        "symbols": [
+            "motion/calibration.c:s_state",
+            "motion/calibration.c:s_sections_set",
+            "motion/calibration.c:s_backend",
+        ],
+        "layout": "calibration_state_t 116 B + sections_set 4 B + backend 8 B",
+    },
+    {
+        "name": "motion_calibration_diag_state",
+        "owner": "02",
+        "bytes": 4,
+        "kind": "static state",
+        "static_storage": True,
+        "storage": "motion/calibration_diag.c s_dispatcher",
+        "symbols": ["motion/calibration_diag.c:s_dispatcher"],
+        "layout": "local CALIBRATE diagnostic dispatcher pointer 4 B (motion local diag integration)",
+    },
+    {
+        "name": "motion_aux_state",
+        "owner": "02",
+        "bytes": 17,
+        "kind": "static state",
+        "static_storage": True,
+        "storage": "motion/encoder.c s_encoder_counts + motor_driver.c s_motor_ready",
+        "symbols": [
+            "motion/encoder.c:s_encoder_counts",
+            "motion/motor_driver.c:s_motor_ready",
+        ],
+        "layout": "4*int32 encoder counts 16 B + motor ready flag 1 B",
+    },
+    {
+        "name": "mission_shared_state",
+        "owner": "04",
+        "bytes": 357,
+        "kind": "static state",
+        "static_storage": True,
+        "storage": "mission/polyline_mission.c s_shared + s_initialized",
+        "symbols": [
+            "mission/polyline_mission.c:s_shared",
+            "mission/polyline_mission.c:s_initialized",
+        ],
+        "layout": "mission_shared_t shared control/status snapshot 356 B + init flag 1 B",
+    },
+    {
+        "name": "mission_worker_state",
+        "owner": "04",
+        "bytes": 1880,
+        "kind": "mission worker/segment table",
+        "static_storage": True,
+        "storage": "mission/polyline_mission.c s_worker",
+        "symbols": ["mission/polyline_mission.c:s_worker"],
+        "layout": "single top-level symbol s_worker = route_data_t route copy (400 B) + mission_segment_t segments[31] (31*44=1364 B) + 116 B worker control; nested arrays counted once here",
+    },
+    {
+        "name": "route_staging",
+        "owner": "03/04",
+        "bytes": 400,
+        "kind": "route data",
+        "static_storage": True,
+        "storage": "mission/route_store.c s_staging",
+        "symbols": ["mission/route_store.c:s_staging"],
+        "layout": "route_data_t staging: 16 B header + 32 * 12 B route_point_t = 400 B; nested points counted once",
+    },
+    {
+        "name": "route_active",
+        "owner": "03/04",
+        "bytes": 400,
+        "kind": "route data",
+        "static_storage": True,
+        "storage": "mission/route_store.c s_active",
+        "symbols": ["mission/route_store.c:s_active"],
+        "layout": "route_data_t active: 16 B header + 32 * 12 B route_point_t = 400 B; nested points counted once",
+    },
+    {
+        "name": "route_store_state",
+        "owner": "03/04",
+        "bytes": 20,
+        "kind": "static state",
+        "static_storage": True,
+        "storage": "mission/route_store.c staging bitmap/flags/ids",
+        "symbols": [
+            "mission/route_store.c:s_staging_bits",
+            "mission/route_store.c:s_has_staging",
+            "mission/route_store.c:s_has_active",
+            "mission/route_store.c:s_high_water",
+            "mission/route_store.c:s_staging_last_ms",
+        ],
+        "optional_symbols": ["mission/route_store.c:s_staging_id"],
+        "layout": "required state symbols 14 B + optional write-only s_staging_id 4 B (+2 B alignment) = 20 B budget; release -Os may eliminate s_staging_id while budget is unchanged",
+    },
+    {
+        "name": "mission_hal_state",
+        "owner": "04",
+        "bytes": 5,
+        "kind": "static state",
+        "static_storage": True,
+        "storage": "mission/mission_hal.c command outstanding tracking",
+        "symbols": [
+            "mission/mission_hal.c:s_cmd_outstanding",
+            "mission/mission_hal.c:s_cmd_tracking_ready",
+        ],
+        "layout": "uint32 outstanding 4 B + ready flag 1 B",
+    },
+    {
+        "name": "result_summary_state",
+        "owner": "04",
+        "bytes": 64,
+        "kind": "result control",
+        "static_storage": True,
+        "storage": "mission/result_store.c summary/counters",
+        "symbols": [
+            "mission/result_store.c:s_summary",
+            "mission/result_store.c:s_trace_count",
+            "mission/result_store.c:s_sample_count",
+            "mission/result_store.c:s_version",
+            "mission/result_store.c:s_replaced_run_id",
+        ],
+        "layout": "result_summary_t 48 B + trace/sample/version/replaced counters 16 B = 64 B",
+    },
+    {
+        "name": "result_trace",
+        "owner": "04",
+        "bytes": 4096,
+        "capacity": 256,
+        "item_size": 16,
+        "kind": "result trace table",
+        "static_storage": True,
+        "storage": "mission/result_store.c s_trace[256]",
+        "symbols": ["mission/result_store.c:s_trace"],
+        "layout": "trace_record_t[256] = 256 * 16 B = 4096 B",
+    },
+    {
+        "name": "result_samples",
+        "owner": "04/05",
+        "bytes": 4608,
+        "capacity": 128,
+        "item_size": 36,
+        "kind": "sample record table",
+        "static_storage": True,
+        "storage": "mission/result_store.c s_samples[128]",
+        "symbols": ["mission/result_store.c:s_samples"],
+        "layout": "sample_record_t[128] = 128 * 36 B = 4608 B",
+    },
+    {
+        "name": "protocol_cache",
+        "owner": "03",
+        "bytes": 4448,
+        "capacity": 8,
+        "item_size": 556,
+        "kind": "protocol request/response cache",
+        "static_storage": True,
+        "storage": "serial/route_service.c s_cache[8]",
+        "symbols": ["serial/route_service.c:s_cache"],
+        "layout": "route_cache_entry_t[8] = 8 * 556 B = 4448 B",
+    },
+    {
+        "name": "protocol_work_state",
+        "owner": "03",
+        "bytes": 5213,
+        "kind": "static protocol buffers/state",
+        "static_storage": True,
+        "storage": "serial/route_service.c parser/tx/deferred/pending/rx/tx/page buffers and state",
+        "symbols": [
+            "serial/route_service.c:s_parser",
+            "serial/route_service.c:s_tx",
+            "serial/route_service.c:s_cache_next",
+            "serial/route_service.c:s_pending_stops",
+            "serial/route_service.c:s_pending_persist",
+            "serial/route_service.c:s_deferred",
+            "serial/route_service.c:s_deferred_len",
+            "serial/route_service.c:s_deferred_count",
+            "serial/route_service.c:s_priority_line",
+            "serial/route_service.c:s_priority_len",
+            "serial/route_service.c:s_priority_state",
+            "serial/route_service.c:s_input_body",
+            "serial/route_service.c:s_fields",
+            "serial/route_service.c:s_payload",
+            "serial/route_service.c:s_frame",
+            "serial/route_service.c:s_session",
+            "serial/route_service.c:s_high_water",
+            "serial/route_service.c:s_telemetry_enabled",
+            "serial/route_service.c:s_have_telemetry_time",
+            "serial/route_service.c:s_last_telemetry_ms",
+            "serial/route_service.c:s_stats",
+            "serial/route_service.c:s_last_result_run_id",
+            "serial/route_service.c:s_last_result_version",
+            "serial/route_service.c:s_result_replace_pending",
+            "serial/route_service.c:s_result_replace_run_id",
+            "serial/route_service.c:s_tx_payload",
+            "serial/route_service.c:s_tx_frame",
+        ],
+        "compiler_local_bytes": 416,
+        "compiler_local_patterns": [
+            "serial/route_service.c:trace_page.*",
+            "serial/route_service.c:sample_page.*",
+        ],
+        "layout": "route_service.c .data/.bss 9661 B minus s_cache 4448 B = 5213 B; includes STOP priority slot s_priority_line[257]+len4+state1 and 24 named protocol symbols above plus compiler-local trace_page[8]*16 + sample_page[8]*36 = 416 B counted in this module total once",
+    },
+    {
+        "name": "protocol_port_tx_messages",
+        "owner": "03",
+        "bytes": 512,
+        "kind": "static tx formatting buffers",
+        "static_storage": True,
+        "storage": "serial/protocol_port.c s_tx_control_msg + s_tx_telemetry_msg",
+        "symbols": [
+            "serial/protocol_port.c:s_tx_control_msg",
+            "serial/protocol_port.c:s_tx_telemetry_msg",
+        ],
+        "layout": "2 * ROUTE_PORT_LINE_MAX(256) = 512 B",
+    },
+    {
+        "name": "sampling_state",
+        "owner": "05",
+        "bytes": 189,
+        "kind": "static state",
+        "static_storage": True,
+        "storage": "sampling service/adc/pm25 static state",
+        "symbols": [
+            "sampling/sampling_service.c:s_initialized",
+            "sampling/sampling_service.c:s_busy",
+            "sampling/sampling_service.c:s_cancel_valid",
+            "sampling/sampling_service.c:s_cancel_run_id",
+            "sampling/sampling_service.c:s_cancel_job_seq",
+            "sampling/sampling_service.c:s_diag",
+            "sampling/sensor_adc.c:s_ready",
+            "sampling/sensor_adc.c:s_timer_ready",
+            "sampling/sensor_adc.c:s_locked",
+            "sampling/sensor_adc.c:s_session_budget_ms",
+            "sampling/sensor_adc.c:s_session_start_tick",
+            "sampling/sensor_adc.c:s_session_hz",
+            "sampling/sensor_adc.c:s_cpu_hz",
+            "sampling/sensor_adc.c:s_stats",
+            "sampling/sensor_pm25.c:s_initialized",
+        ],
+        "optional_symbols": ["sampling/sensor_adc.c:s_locked_channel"],
+        "layout": "sampling_service.c 128 B + sensor_adc.c 60 B + sensor_pm25.c 1 B = 189 B (diagnostics cache included once; test-hook-only s_locked_channel is optional under release -Os with unchanged budget)",
+    },
+    {
+        "name": "platform_state",
+        "owner": "01/02",
+        "bytes": 30,
+        "kind": "static state",
+        "static_storage": True,
+        "storage": "board/flash/calibration persist/app static flags",
+        "symbols": [
+            "platform/board_init.c:s_led_mode",
+            "platform/board_init.c:s_led_on",
+            "platform/board_init.c:s_led_ticks",
+            "platform/board_init.c:s_reset_flags",
+            "platform/flash_store.c:s_io",
+            "platform/calibration_persist.c:s_generation",
+            "app/route_car_main.c:s_entry_called",
+            "app/route_car_main.c:s_startup_ok",
+        ],
+        "layout": "board_init 12 B + flash_store 12 B + calibration_persist 4 B + app flags 2 B = 30 B (symbols 28 B + 2 B alignment)",
+    },
+    {
+        "name": "platform_resources_state",
+        "owner": "01",
+        "bytes": 88,
+        "kind": "static state",
+        "static_storage": True,
+        "storage": "platform/route_car_resources.c s_state",
+        "symbols": ["platform/route_car_resources.c:s_state"],
+        "layout": "resource handles/failure mask/heap snapshot state 88 B; four thread stacks (8192 B) are counted in threads and not duplicated here",
+    },
+]
+
+
 def baseline_resource_table() -> dict[str, Any]:
     return {
         "schema_version": 1,
@@ -29,7 +387,7 @@ def baseline_resource_table() -> dict[str, Any]:
             {
                 "name": "motion",
                 "owner": "02/04",
-                "stack_bytes": 2048,
+                "stack_bytes": 4096,
                 "priority": "above_normal",
                 "period_ms": 10,
                 "static_storage": True,
@@ -38,7 +396,7 @@ def baseline_resource_table() -> dict[str, Any]:
             {
                 "name": "serial_rx_cmd",
                 "owner": "03",
-                "stack_bytes": 2048,
+                "stack_bytes": 4096,
                 "priority": "normal",
                 "static_storage": True,
                 "create_order": 2,
@@ -46,7 +404,7 @@ def baseline_resource_table() -> dict[str, Any]:
             {
                 "name": "serial_tx",
                 "owner": "03",
-                "stack_bytes": 2048,
+                "stack_bytes": 4096,
                 "priority": "normal",
                 "static_storage": True,
                 "create_order": 3,
@@ -54,7 +412,7 @@ def baseline_resource_table() -> dict[str, Any]:
             {
                 "name": "sampling",
                 "owner": "05",
-                "stack_bytes": 2048,
+                "stack_bytes": 4096,
                 "priority": "normal",
                 "static_storage": True,
                 "create_order": 4,
@@ -66,7 +424,7 @@ def baseline_resource_table() -> dict[str, Any]:
                 "owner": "03",
                 "count": 8,
                 "msg_size": 256,
-                "static_storage": True,
+                "static_storage": False,
                 "create_order": 5,
             },
             {
@@ -74,7 +432,7 @@ def baseline_resource_table() -> dict[str, Any]:
                 "owner": "03",
                 "count": 1,
                 "msg_size": 256,
-                "static_storage": True,
+                "static_storage": False,
                 "create_order": 6,
             },
             {
@@ -82,7 +440,7 @@ def baseline_resource_table() -> dict[str, Any]:
                 "owner": "03/04",
                 "count": 16,
                 "msg_size": 32,
-                "static_storage": True,
+                "static_storage": False,
                 "create_order": 7,
             },
             {
@@ -90,7 +448,7 @@ def baseline_resource_table() -> dict[str, Any]:
                 "owner": "04/05",
                 "count": 4,
                 "msg_size": 48,
-                "static_storage": True,
+                "static_storage": False,
                 "create_order": 8,
             },
             {
@@ -98,7 +456,7 @@ def baseline_resource_table() -> dict[str, Any]:
                 "owner": "04/05",
                 "count": 4,
                 "msg_size": 48,
-                "static_storage": True,
+                "static_storage": False,
                 "create_order": 9,
             },
         ],
@@ -128,15 +486,7 @@ def baseline_resource_table() -> dict[str, Any]:
                 "create_order": 13,
             },
         ],
-        "buffers": [
-            {
-                "name": "rx_ring",
-                "owner": "01/03",
-                "bytes": 1024,
-                "kind": "static byte ring",
-                "create_order": 14,
-            }
-        ],
+        "buffers": copy.deepcopy(STATIC_BUFFER_BASELINE),
         "peripherals": [
             {
                 "resource": "TMR2 CH1/CH2",
@@ -315,7 +665,54 @@ REQUIRED_QUEUES = (
     "sample_result_q",
 )
 REQUIRED_MUTEX_KEYWORDS = ("state", "result", "calibration", "adc")
-REQUIRED_BUFFERS = ("rx_ring",)
+REQUIRED_BUFFERS = (
+    "rx_ring",
+    "tx_ring",
+    "uart_port_state",
+    "motion_control_state",
+    "motion_calibration_state",
+    "motion_calibration_diag_state",
+    "motion_aux_state",
+    "mission_shared_state",
+    "mission_worker_state",
+    "route_staging",
+    "route_active",
+    "route_store_state",
+    "mission_hal_state",
+    "result_summary_state",
+    "result_trace",
+    "result_samples",
+    "protocol_cache",
+    "protocol_work_state",
+    "protocol_port_tx_messages",
+    "sampling_state",
+    "platform_state",
+    "platform_resources_state",
+)
+REQUIRED_BUFFER_SYMBOLS = (
+    "serial/uart1_port.c:s_rx_ring",
+    "serial/uart1_port.c:s_tx_ring",
+    "motion/motion_control.c:s_pose",
+    "motion/calibration.c:s_state",
+    "motion/calibration_diag.c:s_dispatcher",
+    "mission/polyline_mission.c:s_shared",
+    "mission/polyline_mission.c:s_worker",
+    "mission/route_store.c:s_staging",
+    "mission/route_store.c:s_active",
+    "mission/result_store.c:s_summary",
+    "mission/result_store.c:s_trace",
+    "mission/result_store.c:s_samples",
+    "serial/route_service.c:s_cache",
+    "serial/route_service.c:s_priority_line",
+    "serial/route_service.c:s_priority_state",
+    "serial/protocol_port.c:s_tx_control_msg",
+    "sampling/sampling_service.c:s_diag",
+    "sampling/sensor_adc.c:s_stats",
+    "platform/route_car_resources.c:s_state",
+)
+STATIC_BUFFER_SYMBOL_RE = re.compile(
+    r"^[A-Za-z0-9_./-]+\.c:[A-Za-z_][A-Za-z0-9_.]*$"
+)
 REQUIRED_PINS = (
     "PA0",
     "PA1",
@@ -461,6 +858,8 @@ def _merge_header_macros(table: dict[str, Any], macros: dict[str, int]) -> list[
                 found = find_macro("RX_RING", "SIZE")
             if found:
                 buffer["bytes"] = found[1]
+                if buffer.get("item_size") == 1:
+                    buffer["capacity"] = found[1]
                 applied.append(f"{found[0]}->buffers[{buffer.get('name')}].bytes")
 
     return applied
@@ -556,6 +955,69 @@ def validate_resource_table(table: dict[str, Any]) -> dict[str, Any]:
         len(buffer_names) == len(set(buffer_names))
         and all(name in buffer_names for name in REQUIRED_BUFFERS)
     )
+    missing_buffers = [name for name in REQUIRED_BUFFERS if name not in buffer_names]
+    details["missing_buffers"] = missing_buffers
+
+    symbol_map: dict[str, str] = {}
+    optional_symbol_map: dict[str, str] = {}
+    duplicate_symbols: dict[str, list[str]] = {}
+    invalid_symbols: list[str] = []
+    invalid_layouts: list[str] = []
+    for buffer in buffers:
+        name = str(buffer.get("name", ""))
+        symbols = buffer.get("symbols")
+        if not isinstance(symbols, list) or not symbols:
+            invalid_symbols.append(f"buffer:{name}:symbols")
+            continue
+        optional_symbols = buffer.get("optional_symbols", [])
+        if not isinstance(optional_symbols, list):
+            invalid_symbols.append(f"buffer:{name}:optional_symbols")
+            optional_symbols = []
+        for token in list(symbols) + list(optional_symbols):
+            token_s = str(token)
+            if not STATIC_BUFFER_SYMBOL_RE.match(token_s):
+                invalid_symbols.append(f"buffer:{name}:{token_s}")
+                continue
+            target = symbol_map if token in symbols else optional_symbol_map
+            if token_s in symbol_map or token_s in optional_symbol_map:
+                prior = symbol_map.get(token_s) or optional_symbol_map.get(token_s)
+                duplicate_symbols.setdefault(token_s, [str(prior)]).append(name)
+            else:
+                target[token_s] = name
+        capacity = buffer.get("capacity")
+        item_size = buffer.get("item_size")
+        if isinstance(capacity, int) and isinstance(item_size, int):
+            if capacity <= 0 or item_size <= 0 or capacity * item_size != int(buffer.get("bytes", -1)):
+                invalid_layouts.append(f"buffer:{name}:capacity*item_size")
+        compiler_local = buffer.get("compiler_local_bytes")
+        if compiler_local is not None:
+            if (
+                not isinstance(compiler_local, int)
+                or compiler_local < 0
+                or compiler_local > int(buffer.get("bytes", 0))
+            ):
+                invalid_layouts.append(f"buffer:{name}:compiler_local_bytes")
+        local_patterns = buffer.get("compiler_local_patterns")
+        if local_patterns is not None:
+            if not isinstance(local_patterns, list) or any(
+                not isinstance(pat, str) or not STATIC_BUFFER_SYMBOL_RE.match(pat.replace("*", "x"))
+                for pat in local_patterns
+            ):
+                invalid_layouts.append(f"buffer:{name}:compiler_local_patterns")
+    missing_buffer_symbols = [
+        token for token in REQUIRED_BUFFER_SYMBOLS if token not in symbol_map
+    ]
+    checks["static_buffer_symbols_present"] = not invalid_symbols
+    checks["static_buffer_symbols_unique"] = not duplicate_symbols
+    checks["static_buffer_layout_consistent"] = not invalid_layouts
+    checks["static_buffer_required_symbols_covered"] = not missing_buffer_symbols
+    details["invalid_buffer_symbols"] = invalid_symbols
+    details["duplicate_buffer_symbols"] = duplicate_symbols
+    details["invalid_buffer_layouts"] = invalid_layouts
+    details["missing_buffer_symbols"] = missing_buffer_symbols
+    details["registered_required_buffer_symbols"] = len(symbol_map)
+    details["registered_optional_buffer_symbols"] = len(optional_symbol_map)
+    details["registered_buffer_symbols"] = len(symbol_map) + len(optional_symbol_map)
 
     invalid_sizes = []
     for thread in threads:
@@ -654,6 +1116,10 @@ def validate_resource_table(table: dict[str, Any]) -> dict[str, Any]:
         "buffer_bytes": sum(
             int(b.get("bytes", 0)) for b in buffers if isinstance(b.get("bytes"), int)
         ),
+        "buffer_count": len(buffers),
+        "buffer_symbol_count": len(symbol_map) + len(optional_symbol_map),
+        "buffer_required_symbol_count": len(symbol_map),
+        "buffer_optional_symbol_count": len(optional_symbol_map),
         "mutex_count": len(mutexes),
     }
     budget["static_total_bytes"] = (
@@ -668,3 +1134,128 @@ def validate_resource_table(table: dict[str, Any]) -> dict[str, Any]:
         "details": details,
         "pass": all(bool(value) for value in checks.values()),
     }
+
+
+def verify_buffer_symbol_budgets(
+    table: dict[str, Any], symbol_sizes: dict[str, int]
+) -> dict[str, Any]:
+    """Verify registered static buffer budgets against measured symbol sizes.
+
+    symbol_sizes maps "source.c:symbol" tokens from buffer entries to actual
+    ELF/object symbol sizes. Required symbols in ``symbols`` must be present;
+    tokens in ``optional_symbols`` may be absent in release -Os builds when
+    optimized away, and are counted only when present. The listed symbol bytes
+    plus compiler_local_bytes must not exceed the unchanged bytes budget.
+    """
+    buffers = table.get("buffers", [])
+    entries = []
+    missing: list[str] = []
+    missing_optional: list[str] = []
+    errors: list[str] = []
+    symbol_total = 0
+    for buffer in buffers:
+        name = str(buffer.get("name", ""))
+        budget = int(buffer.get("bytes", 0))
+        local_bytes = int(buffer.get("compiler_local_bytes", 0) or 0)
+        listed_total = 0
+        required_missing: list[str] = []
+        optional_present: list[str] = []
+        optional_absent: list[str] = []
+        for token in buffer.get("symbols", []) or []:
+            token_s = str(token)
+            if token_s not in symbol_sizes:
+                missing.append(token_s)
+                required_missing.append(token_s)
+                continue
+            size = int(symbol_sizes[token_s])
+            if size <= 0:
+                errors.append(f"buffer:{name}:{token_s}:nonpositive_size")
+                continue
+            listed_total += size
+        for token in buffer.get("optional_symbols", []) or []:
+            token_s = str(token)
+            if token_s not in symbol_sizes:
+                missing_optional.append(token_s)
+                optional_absent.append(token_s)
+                continue
+            size = int(symbol_sizes[token_s])
+            if size <= 0:
+                errors.append(f"buffer:{name}:{token_s}:nonpositive_size")
+                continue
+            listed_total += size
+            optional_present.append(token_s)
+        symbol_total += listed_total
+        effective = listed_total + local_bytes
+        if effective > budget:
+            errors.append(
+                f"buffer:{name}:symbol_bytes({effective})>budget({budget})"
+            )
+        entries.append(
+            {
+                "name": name,
+                "bytes": budget,
+                "listed_symbol_bytes": listed_total,
+                "compiler_local_bytes": local_bytes,
+                "slack_bytes": budget - effective,
+                "required_symbols_missing": required_missing,
+                "optional_symbols_present": optional_present,
+                "optional_symbols_absent": optional_absent,
+            }
+        )
+    return {
+        "pass": not missing and not errors,
+        "missing_symbols": missing,
+        "missing_optional_symbols": missing_optional,
+        "errors": errors,
+        "entries": entries,
+        "listed_symbol_bytes_total": symbol_total,
+        "registered_buffer_bytes": sum(int(b.get("bytes", 0)) for b in buffers),
+    }
+
+
+def _main(argv: list[str] | None = None) -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Validate route_car resource table")
+    parser.add_argument(
+        "--src",
+        type=Path,
+        default=Path(__file__).resolve().parents[1] / "src",
+        help="firmware/src root containing platform/route_car_resources.json",
+    )
+    args = parser.parse_args(argv)
+    table, source_export = load_source_export(args.src)
+    validation = validate_resource_table(table)
+    summary = {
+        "pass": validation["pass"],
+        "source_export": {
+            "format": source_export.get("format"),
+            "relative_path": source_export.get("relative_path"),
+            "sha256": source_export.get("sha256"),
+        },
+        "failed_checks": [
+            name for name, ok in validation["checks"].items() if not ok
+        ],
+        "static_budget_estimate": validation["details"].get(
+            "static_budget_estimate", {}
+        ),
+        "details": {
+            key: validation["details"].get(key)
+            for key in (
+                "missing_buffers",
+                "invalid_buffer_symbols",
+                "duplicate_buffer_symbols",
+                "invalid_buffer_layouts",
+                "missing_buffer_symbols",
+                "registered_buffer_symbols",
+                "registered_required_buffer_symbols",
+                "registered_optional_buffer_symbols",
+            )
+        },
+    }
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    return 0 if validation["pass"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(_main())

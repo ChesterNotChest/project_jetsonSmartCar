@@ -1,0 +1,11 @@
+{
+  "command": [
+    "bash",
+    "tests/storage/run_tests.sh"
+  ],
+  "exit_code": 0,
+  "log": "evidence/host/integrated/storage.log",
+  "log_sha256": "4ce9f7247979e39ceda829c02de2034f66e3520984a327d80c89b9e0ee87d4bd",
+  "python_test_suites": [],
+  "c_pass_markers": 2
+}

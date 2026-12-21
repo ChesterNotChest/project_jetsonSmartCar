@@ -32,7 +32,7 @@
 - `firmware/src/sampling/sensor_adc.{c,h}`：ADC2 启动初始化、校准与共享读取接口，内部持有启动创建的互斥锁。
 - `firmware/src/sampling/sensor_mq2.{c,h}` 与 `firmware/src/sampling/sensor_pm25.{c,h}`：按课程引脚/时序执行单次采样并输出传感器字段与质量。
 - `firmware/src/sampling/sampling_service.{c,h}`：采样工作线程、任务/结果有界队列、1000 ms 预算控制、取消与迟到结果过滤；模块采用整数换算与固定格式化输出。
-- 采样线程与队列在启动阶段一次性创建并持续复用：`sample_job_q` 与 `sample_result_q` 各 4 × 48 字节（登记在 `firmware/src/platform/route_car_resources.h`）、静态工作线程栈 2048 字节、ADC 互斥锁与 TMR3 脉冲定时资源登记到 01 资源表；运行期复用启动对象与静态缓冲，零动态分配。
+- 采样线程与队列在启动阶段一次性创建并持续复用：`sample_job_q` 与 `sample_result_q` 各 4 × 48 字节（登记在 `firmware/src/platform/route_car_resources.h`）、静态工作线程栈 4096 字节、ADC 互斥锁与 TMR3 脉冲定时资源登记到 01 资源表；运行期复用启动对象与静态缓冲，零动态分配。
 - 04 向 05 投递任务 `{run_id, point_index, job_seq, timestamp_ms, x_mm, y_mm, heading_mdeg}`；05 返回 `{run_id, point_index, job_seq, gas_adc, gas_permille, gas_quality, pm_adc, pm_course_milli, pm_quality, fault_token}`。04 校验匹配的 run_id/point_index/job_seq 且在预算内后，将记录写入 `result_store` 并递增版本；取消、STOP 或 1000 ms 超时后到达的结果丢弃。
 - 05 检查记录容量由运动线程在派发采样前通过 `result_store` 判定：已有 128 条记录时不派发传感器任务，置 `records_truncated=true` 返回 `SAMPLE_CAPACITY`，由 04 按策略继续或停车。测试构建定义 `ROUTE_CAR_TEST_HOOKS` 提供预填记录数的注入入口，用于实板容量/STOP 策略验证；发布构建关闭该宏。
 
@@ -79,13 +79,13 @@ typedef struct {
 
 ### 5. 结果分页、版本与复位
 
-- 04 的运动线程是 `result_store` 唯一写入者：追加 samples 时写入记录、更新 `sample_count`、`records_truncated` 并递增 `result_version`；运行中 RESULT 由 03 返回 `BUSY`，终态分页每页复制至多 8 条且 `kind=SAMPLES`，分页期间新任务/新 COMMIT 替换结果时 03 返回 `RESULT_CHANGED`。
+- 04 的运动线程是 `result_store` 唯一写入者：追加 samples 时写入记录、更新 `sample_count`、`records_truncated` 并递增 `result_version`；运行中 RESULT 由 03 返回 `BUSY`，终态分页每页复制至多 8 条且 `kind=SAMPLES`，分页期间新任务/新 COMMIT 替换结果时 03 返回 `RESULT_CHANGED`。默认 USB 保持连接可连续查询并由窗口完成采样与结果回读；可选脱线验收中 USB 拔出期间采样继续写入 RAM 结果槽，重连后按同一 run_id 读取。摘要中的 `calibration_version` 来自 02 启动自动加载或当前 `CHECK` 后的标定状态。
 - 记录按追加顺序排列，offset 0 为最早记录；旧 run_id 清空后返回无结果。复位、成功 COMMIT 与新 run 受理清空 samples、计数与 `records_truncated` 并递增版本；记录驻留 RAM。
 - 05 向 `tests/protocol/fixtures/` 提供 samples 记录字段定义与固定测试向量（正常/超时/无效/双路质量/-1 无效值/36 字节布局），与 03 的字段表和 06 的解析共用。
 
 ### 6. 资源与 RAM 预算
 
-- 采样模块静态数据：128 条记录 4608 字节（位于 `result_store`）、4 × 48 字节采样任务与结果队列共 384 字节、ADC/传感器控制与互斥锁约 128 字节、工作线程静态栈 2048 字节，合计约 7.0 KiB；与 04 的约 5.5 KiB 合计约 12.5 KiB，全部在 96 KiB RAM 和链接堆边界内，复用启动分配对象。
+- 采样记录 128 × 36 = 4608 字节，位于 `result_store`；采样任务/结果队列各 4 × 48 字节，共 384 字节，启动时一次分配。工作线程静态栈为 4096 字节，ADC/传感器控制状态逐符号登记在资源表。最终 ELF/MAP 与 `route_car_resources.json` 联合核算 96 KiB RAM、线程栈和链接堆边界，运行期复用已有对象。
 - 启动阶段注册采样线程、4 × 48 字节采样队列、互斥锁与 TMR3 到 01 资源表；运行期任务通过轮转队列槽复用，覆盖单次上电的完整生命周期。
 
 ## Risks / Trade-offs
@@ -100,6 +100,6 @@ typedef struct {
 
 ## Migration Plan
 
-- 保留课程既有传感器固件与产物。按 01 的 `route_car` 构建入口新增 `firmware/src/sampling/` 模块并登记资源，先在主机用虚拟 ADC 时序/锁竞争/虚拟时钟运行采样单元与策略测试，再接入 04 任务消息和 03 分页接口，最后由 07 生成综合固件与实板记录。
-- 部署顺序：01 资源表与 ADC2/定时器分配 → 02/03/04 基础与任务 → 05 采样（本 change）→ 06 窗口显示 → 07 综合验收。
+- 保留课程既有传感器固件与产物。按 01 的 `route_car` 构建入口新增 `firmware/src/sampling/` 模块并登记资源，先在主机用虚拟 ADC 时序/锁竞争/虚拟时钟运行采样单元与策略测试，再接入 04 任务消息和 03 分页接口；全部软件完成主机测试、ARM 构建与 DSH 复查后由 07 集中烧录最终综合固件并执行实板记录。
+- 部署顺序：01 资源表、Flash 保留页与 ADC2/定时器分配 → 02/03/04 基础、标定持久化与任务 → 05 采样（本 change）→ 06 窗口首次向导与结果显示 → 07 单次集中烧录与综合验收。
 - 回退策略：保留上一版 `dist/firmware/route_car.*` 与 manifest；采样回归失败时恢复上一版综合产物与匹配标定 JSON；课程 task6 独立产物继续保留在 `exp_3/task6/`。

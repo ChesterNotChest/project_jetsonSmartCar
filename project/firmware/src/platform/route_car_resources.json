@@ -5,7 +5,7 @@
     {
       "name": "motion",
       "owner": "02/04",
-      "stack_bytes": 2048,
+      "stack_bytes": 4096,
       "priority": "above_normal",
       "period_ms": 10,
       "static_storage": true,
@@ -15,7 +15,7 @@
     {
       "name": "serial_rx_cmd",
       "owner": "03",
-      "stack_bytes": 2048,
+      "stack_bytes": 4096,
       "priority": "normal",
       "static_storage": true,
       "storage": "static stack_mem s_serial_rx_stack",
@@ -24,7 +24,7 @@
     {
       "name": "serial_tx",
       "owner": "03",
-      "stack_bytes": 2048,
+      "stack_bytes": 4096,
       "priority": "normal",
       "static_storage": true,
       "storage": "static stack_mem s_serial_tx_stack",
@@ -33,7 +33,7 @@
     {
       "name": "sampling",
       "owner": "05",
-      "stack_bytes": 2048,
+      "stack_bytes": 4096,
       "priority": "normal",
       "static_storage": true,
       "storage": "static stack_mem s_sampling_stack",
@@ -122,10 +122,359 @@
       "name": "rx_ring",
       "owner": "01/03",
       "bytes": 1024,
+      "capacity": 1024,
+      "item_size": 1,
       "kind": "static byte ring",
       "static_storage": true,
       "storage": "serial/uart1_port.c s_rx_ring[1024]",
+      "symbols": ["serial/uart1_port.c:s_rx_ring"],
+      "layout": "USART1 RX ring 1024 B",
       "create_order": 14
+    },
+    {
+      "name": "tx_ring",
+      "owner": "01/03",
+      "bytes": 512,
+      "capacity": 512,
+      "item_size": 1,
+      "kind": "static byte ring",
+      "static_storage": true,
+      "storage": "serial/uart1_port.c s_tx_ring[512]",
+      "symbols": ["serial/uart1_port.c:s_tx_ring"],
+      "layout": "USART1 TX ring 512 B"
+    },
+    {
+      "name": "uart_port_state",
+      "owner": "01/03",
+      "bytes": 65,
+      "kind": "static state",
+      "static_storage": true,
+      "storage": "serial/uart1_port.c ring cursors/stats/init flags",
+      "symbols": [
+        "serial/uart1_port.c:s_rx_head",
+        "serial/uart1_port.c:s_rx_tail",
+        "serial/uart1_port.c:s_tx_head",
+        "serial/uart1_port.c:s_tx_tail",
+        "serial/uart1_port.c:s_tx_inflight",
+        "serial/uart1_port.c:s_tx_writer_busy",
+        "serial/uart1_port.c:s_stats",
+        "serial/uart1_port.c:s_initialized"
+      ],
+      "layout": "ring cursors/TX state/uart1_port_stats_t(40)+initialized = 65 B"
+    },
+    {
+      "name": "motion_control_state",
+      "owner": "02",
+      "bytes": 536,
+      "kind": "static state",
+      "static_storage": true,
+      "storage": "motion/motion_control.c pose/wheel/test state",
+      "symbols": [
+        "motion/motion_control.c:s_initialized",
+        "motion/motion_control.c:s_motor_ok",
+        "motion/motion_control.c:s_pose",
+        "motion/motion_control.c:s_wheel_state",
+        "motion/motion_control.c:s_wheel_rt",
+        "motion/motion_control.c:s_dt_stats",
+        "motion/motion_control.c:s_cmd_mode",
+        "motion/motion_control.c:s_cmd_speed_mm_s",
+        "motion/motion_control.c:s_cmd_heading_mdeg",
+        "motion/motion_control.c:s_cmd_turn_rate_mdeg_s",
+        "motion/motion_control.c:s_pending_valid",
+        "motion/motion_control.c:s_pending_request",
+        "motion/motion_control.c:s_stop_requested",
+        "motion/motion_control.c:s_test_active",
+        "motion/motion_control.c:s_test",
+        "motion/motion_control.c:s_dist_remainder",
+        "motion/motion_control.c:s_prev_counts_per_m",
+        "motion/motion_control.c:s_heading_remainder",
+        "motion/motion_control.c:s_prev_track",
+        "motion/motion_control.c:s_prev_turn_scale",
+        "motion/motion_control.c:s_fault_wheel_mask",
+        "motion/motion_control.c:s_last_tick",
+        "motion/motion_control.c:s_last_tick_hz",
+        "motion/motion_control.c:s_have_last_tick",
+        "motion/motion_control.c:s_tick_remainder"
+      ],
+      "layout": "motion_control.c .bss 536 B (pose 24 + wheel_state 112 + wheel_rt 128 + dt_stats 56 + test 88 + control/remainders and alignment padding)"
+    },
+    {
+      "name": "motion_calibration_state",
+      "owner": "02",
+      "bytes": 128,
+      "kind": "static state",
+      "static_storage": true,
+      "storage": "motion/calibration.c s_state/s_sections_set/s_backend",
+      "symbols": [
+        "motion/calibration.c:s_state",
+        "motion/calibration.c:s_sections_set",
+        "motion/calibration.c:s_backend"
+      ],
+      "layout": "calibration_state_t 116 B + sections_set 4 B + backend 8 B"
+    },
+    {
+      "name": "motion_calibration_diag_state",
+      "owner": "02",
+      "bytes": 4,
+      "kind": "static state",
+      "static_storage": true,
+      "storage": "motion/calibration_diag.c s_dispatcher",
+      "symbols": ["motion/calibration_diag.c:s_dispatcher"],
+      "layout": "local CALIBRATE diagnostic dispatcher pointer 4 B (motion local diag integration)"
+    },
+    {
+      "name": "motion_aux_state",
+      "owner": "02",
+      "bytes": 17,
+      "kind": "static state",
+      "static_storage": true,
+      "storage": "motion/encoder.c s_encoder_counts + motor_driver.c s_motor_ready",
+      "symbols": [
+        "motion/encoder.c:s_encoder_counts",
+        "motion/motor_driver.c:s_motor_ready"
+      ],
+      "layout": "4*int32 encoder counts 16 B + motor ready flag 1 B"
+    },
+    {
+      "name": "mission_shared_state",
+      "owner": "04",
+      "bytes": 357,
+      "kind": "static state",
+      "static_storage": true,
+      "storage": "mission/polyline_mission.c s_shared + s_initialized",
+      "symbols": [
+        "mission/polyline_mission.c:s_shared",
+        "mission/polyline_mission.c:s_initialized"
+      ],
+      "layout": "mission_shared_t shared control/status snapshot 356 B + init flag 1 B"
+    },
+    {
+      "name": "mission_worker_state",
+      "owner": "04",
+      "bytes": 1880,
+      "kind": "mission worker/segment table",
+      "static_storage": true,
+      "storage": "mission/polyline_mission.c s_worker",
+      "symbols": ["mission/polyline_mission.c:s_worker"],
+      "layout": "single top-level symbol s_worker = route_data_t route copy (400 B) + mission_segment_t segments[31] (31*44=1364 B) + 116 B worker control; nested arrays counted once here"
+    },
+    {
+      "name": "route_staging",
+      "owner": "03/04",
+      "bytes": 400,
+      "kind": "route data",
+      "static_storage": true,
+      "storage": "mission/route_store.c s_staging",
+      "symbols": ["mission/route_store.c:s_staging"],
+      "layout": "route_data_t staging: 16 B header + 32 * 12 B route_point_t = 400 B; nested points counted once"
+    },
+    {
+      "name": "route_active",
+      "owner": "03/04",
+      "bytes": 400,
+      "kind": "route data",
+      "static_storage": true,
+      "storage": "mission/route_store.c s_active",
+      "symbols": ["mission/route_store.c:s_active"],
+      "layout": "route_data_t active: 16 B header + 32 * 12 B route_point_t = 400 B; nested points counted once"
+    },
+    {
+      "name": "route_store_state",
+      "owner": "03/04",
+      "bytes": 20,
+      "kind": "static state",
+      "static_storage": true,
+      "storage": "mission/route_store.c staging bitmap/flags/ids",
+      "symbols": [
+        "mission/route_store.c:s_staging_bits",
+        "mission/route_store.c:s_has_staging",
+        "mission/route_store.c:s_has_active",
+        "mission/route_store.c:s_high_water",
+        "mission/route_store.c:s_staging_last_ms"
+      ],
+      "optional_symbols": [
+        "mission/route_store.c:s_staging_id"
+      ],
+      "layout": "required state symbols 14 B + optional write-only s_staging_id 4 B (+2 B alignment) = 20 B budget; release -Os may eliminate s_staging_id while budget is unchanged"
+    },
+    {
+      "name": "mission_hal_state",
+      "owner": "04",
+      "bytes": 5,
+      "kind": "static state",
+      "static_storage": true,
+      "storage": "mission/mission_hal.c command outstanding tracking",
+      "symbols": [
+        "mission/mission_hal.c:s_cmd_outstanding",
+        "mission/mission_hal.c:s_cmd_tracking_ready"
+      ],
+      "layout": "uint32 outstanding 4 B + ready flag 1 B"
+    },
+    {
+      "name": "result_summary_state",
+      "owner": "04",
+      "bytes": 64,
+      "kind": "result control",
+      "static_storage": true,
+      "storage": "mission/result_store.c summary/counters",
+      "symbols": [
+        "mission/result_store.c:s_summary",
+        "mission/result_store.c:s_trace_count",
+        "mission/result_store.c:s_sample_count",
+        "mission/result_store.c:s_version",
+        "mission/result_store.c:s_replaced_run_id"
+      ],
+      "layout": "result_summary_t 48 B + trace/sample/version/replaced counters 16 B = 64 B"
+    },
+    {
+      "name": "result_trace",
+      "owner": "04",
+      "bytes": 4096,
+      "capacity": 256,
+      "item_size": 16,
+      "kind": "result trace table",
+      "static_storage": true,
+      "storage": "mission/result_store.c s_trace[256]",
+      "symbols": ["mission/result_store.c:s_trace"],
+      "layout": "trace_record_t[256] = 256 * 16 B = 4096 B"
+    },
+    {
+      "name": "result_samples",
+      "owner": "04/05",
+      "bytes": 4608,
+      "capacity": 128,
+      "item_size": 36,
+      "kind": "sample record table",
+      "static_storage": true,
+      "storage": "mission/result_store.c s_samples[128]",
+      "symbols": ["mission/result_store.c:s_samples"],
+      "layout": "sample_record_t[128] = 128 * 36 B = 4608 B"
+    },
+    {
+      "name": "protocol_cache",
+      "owner": "03",
+      "bytes": 4448,
+      "capacity": 8,
+      "item_size": 556,
+      "kind": "protocol request/response cache",
+      "static_storage": true,
+      "storage": "serial/route_service.c s_cache[8]",
+      "symbols": ["serial/route_service.c:s_cache"],
+      "layout": "route_cache_entry_t[8] = 8 * 556 B = 4448 B"
+    },
+    {
+      "name": "protocol_work_state",
+      "owner": "03",
+      "bytes": 5213,
+      "kind": "static protocol buffers/state",
+      "static_storage": true,
+      "storage": "serial/route_service.c parser/tx/deferred/pending/rx/tx/page buffers and state",
+      "symbols": [
+        "serial/route_service.c:s_parser",
+        "serial/route_service.c:s_tx",
+        "serial/route_service.c:s_cache_next",
+        "serial/route_service.c:s_pending_stops",
+        "serial/route_service.c:s_pending_persist",
+        "serial/route_service.c:s_deferred",
+        "serial/route_service.c:s_deferred_len",
+        "serial/route_service.c:s_deferred_count",
+        "serial/route_service.c:s_priority_line",
+        "serial/route_service.c:s_priority_len",
+        "serial/route_service.c:s_priority_state",
+        "serial/route_service.c:s_input_body",
+        "serial/route_service.c:s_fields",
+        "serial/route_service.c:s_payload",
+        "serial/route_service.c:s_frame",
+        "serial/route_service.c:s_session",
+        "serial/route_service.c:s_high_water",
+        "serial/route_service.c:s_telemetry_enabled",
+        "serial/route_service.c:s_have_telemetry_time",
+        "serial/route_service.c:s_last_telemetry_ms",
+        "serial/route_service.c:s_stats",
+        "serial/route_service.c:s_last_result_run_id",
+        "serial/route_service.c:s_last_result_version",
+        "serial/route_service.c:s_result_replace_pending",
+        "serial/route_service.c:s_result_replace_run_id",
+        "serial/route_service.c:s_tx_payload",
+        "serial/route_service.c:s_tx_frame"
+      ],
+      "compiler_local_bytes": 416,
+      "compiler_local_patterns": [
+        "serial/route_service.c:trace_page.*",
+        "serial/route_service.c:sample_page.*"
+      ],
+      "layout": "route_service.c .data/.bss 9661 B minus s_cache 4448 B = 5213 B; includes STOP priority slot s_priority_line[257]+len4+state1 and 24 named protocol symbols above plus compiler-local trace_page[8]*16 + sample_page[8]*36 = 416 B counted in this module total once"
+    },
+    {
+      "name": "protocol_port_tx_messages",
+      "owner": "03",
+      "bytes": 512,
+      "kind": "static tx formatting buffers",
+      "static_storage": true,
+      "storage": "serial/protocol_port.c s_tx_control_msg + s_tx_telemetry_msg",
+      "symbols": [
+        "serial/protocol_port.c:s_tx_control_msg",
+        "serial/protocol_port.c:s_tx_telemetry_msg"
+      ],
+      "layout": "2 * ROUTE_PORT_LINE_MAX(256) = 512 B"
+    },
+    {
+      "name": "sampling_state",
+      "owner": "05",
+      "bytes": 189,
+      "kind": "static state",
+      "static_storage": true,
+      "storage": "sampling service/adc/pm25 static state",
+      "symbols": [
+        "sampling/sampling_service.c:s_initialized",
+        "sampling/sampling_service.c:s_busy",
+        "sampling/sampling_service.c:s_cancel_valid",
+        "sampling/sampling_service.c:s_cancel_run_id",
+        "sampling/sampling_service.c:s_cancel_job_seq",
+        "sampling/sampling_service.c:s_diag",
+        "sampling/sensor_adc.c:s_ready",
+        "sampling/sensor_adc.c:s_timer_ready",
+        "sampling/sensor_adc.c:s_locked",
+        "sampling/sensor_adc.c:s_session_budget_ms",
+        "sampling/sensor_adc.c:s_session_start_tick",
+        "sampling/sensor_adc.c:s_session_hz",
+        "sampling/sensor_adc.c:s_cpu_hz",
+        "sampling/sensor_adc.c:s_stats",
+        "sampling/sensor_pm25.c:s_initialized"
+      ],
+      "optional_symbols": [
+        "sampling/sensor_adc.c:s_locked_channel"
+      ],
+      "layout": "sampling_service.c 128 B + sensor_adc.c 60 B + sensor_pm25.c 1 B = 189 B (diagnostics cache included once; test-hook-only s_locked_channel is optional under release -Os with unchanged budget)"
+    },
+    {
+      "name": "platform_state",
+      "owner": "01/02",
+      "bytes": 30,
+      "kind": "static state",
+      "static_storage": true,
+      "storage": "board/flash/calibration persist/app static flags",
+      "symbols": [
+        "platform/board_init.c:s_led_mode",
+        "platform/board_init.c:s_led_on",
+        "platform/board_init.c:s_led_ticks",
+        "platform/board_init.c:s_reset_flags",
+        "platform/flash_store.c:s_io",
+        "platform/calibration_persist.c:s_generation",
+        "app/route_car_main.c:s_entry_called",
+        "app/route_car_main.c:s_startup_ok"
+      ],
+      "layout": "board_init 12 B + flash_store 12 B + calibration_persist 4 B + app flags 2 B = 30 B (symbols 28 B + 2 B alignment)"
+    },
+    {
+      "name": "platform_resources_state",
+      "owner": "01",
+      "bytes": 88,
+      "kind": "static state",
+      "static_storage": true,
+      "storage": "platform/route_car_resources.c s_state",
+      "symbols": ["platform/route_car_resources.c:s_state"],
+      "layout": "resource handles/failure mask/heap snapshot state 88 B; four thread stacks (8192 B) are counted in threads and not duplicated here"
     }
   ],
   "peripherals": [
@@ -137,6 +486,7 @@
       "irq": null,
       "vector": null,
       "init_owner": "motor",
+      "priority": "",
       "status": "reserved_for_02"
     },
     {
@@ -147,6 +497,7 @@
       "irq": null,
       "vector": null,
       "init_owner": "motor",
+      "priority": "",
       "status": "reserved_for_02"
     },
     {
@@ -157,6 +508,7 @@
       "irq": null,
       "vector": null,
       "init_owner": "motor",
+      "priority": "",
       "status": "reserved_for_02"
     },
     {
@@ -167,47 +519,56 @@
       "irq": null,
       "vector": null,
       "init_owner": "motor",
+      "priority": "",
       "status": "reserved_for_02"
     },
     {
       "resource": "EXINT2 encoder M1",
       "pins": ["PA2", "PA3"],
       "owner": "02",
-      "purpose": "M1 encoder EXINT2 strong vector",
+      "purpose": "M1 encoder strong Flash vector, NVIC priority 1",
       "irq": "EXINT2",
       "vector": "EXINT2_IRQHandler",
       "init_owner": "encoder",
-      "status": "reserved_for_02"
+      "priority": "1",
+      "status": "static_strong_vector_hw_unverified",
+      "hardware_verified": false
     },
     {
       "resource": "EXINT0 encoder M2",
       "pins": ["PB0", "PB1"],
       "owner": "02",
-      "purpose": "M2 encoder EXINT0 strong vector",
+      "purpose": "M2 encoder strong Flash vector, NVIC priority 1",
       "irq": "EXINT0",
       "vector": "EXINT0_IRQHandler",
       "init_owner": "encoder",
-      "status": "reserved_for_02"
+      "priority": "1",
+      "status": "static_strong_vector_hw_unverified",
+      "hardware_verified": false
     },
     {
       "resource": "EXINT15_10 encoder M3",
       "pins": ["PB13", "PB12"],
       "owner": "02",
-      "purpose": "M3 encoder EXINT15_10 strong vector",
+      "purpose": "M3 encoder strong Flash vector, shared lines 10-15, NVIC priority 1",
       "irq": "EXINT15_10",
       "vector": "EXINT15_10_IRQHandler",
       "init_owner": "encoder",
-      "status": "reserved_for_02"
+      "priority": "1",
+      "status": "static_strong_vector_hw_unverified",
+      "hardware_verified": false
     },
     {
       "resource": "EXINT9_5 encoder M4",
       "pins": ["PB9", "PB8"],
       "owner": "02",
-      "purpose": "M4 encoder EXINT9_5 strong vector",
+      "purpose": "M4 encoder strong Flash vector, shared lines 5-9, NVIC priority 1",
       "irq": "EXINT9_5",
       "vector": "EXINT9_5_IRQHandler",
       "init_owner": "encoder",
-      "status": "reserved_for_02"
+      "priority": "1",
+      "status": "static_strong_vector_hw_unverified",
+      "hardware_verified": false
     },
     {
       "resource": "USART1",
@@ -217,6 +578,7 @@
       "irq": "USART1",
       "vector": "USART1_IRQHandler",
       "init_owner": "uart1_port",
+      "priority": "2",
       "status": "implemented_01"
     },
     {
@@ -227,6 +589,7 @@
       "irq": null,
       "vector": null,
       "init_owner": "sensor_adc",
+      "priority": "",
       "status": "reserved_for_05"
     },
     {
@@ -237,6 +600,7 @@
       "irq": null,
       "vector": null,
       "init_owner": "sensor_adc",
+      "priority": "",
       "status": "reserved_for_05"
     },
     {
@@ -247,6 +611,7 @@
       "irq": null,
       "vector": null,
       "init_owner": "sensor_adc",
+      "priority": "",
       "status": "reserved_for_05"
     },
     {
@@ -257,16 +622,18 @@
       "irq": null,
       "vector": null,
       "init_owner": "board_init",
+      "priority": "",
       "status": "implemented_01"
     },
     {
       "resource": "TMR3",
       "pins": [],
       "owner": "05",
-      "purpose": "PM2.5 pulse timing, internal 1 MHz, no pin mux",
+      "purpose": "PM2.5 pulse timing, internal 1 MHz, no pin mux, priority below encoder",
       "irq": null,
       "vector": null,
       "init_owner": "sensor_adc",
+      "priority": "",
       "status": "reserved_for_05"
     },
     {
@@ -277,6 +644,7 @@
       "irq": "SysTick",
       "vector": "OsTickHandler",
       "init_owner": "kernel",
+      "priority": "kernel",
       "status": "kernel"
     }
   ],

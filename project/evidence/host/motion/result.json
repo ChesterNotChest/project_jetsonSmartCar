@@ -1,0 +1,11 @@
+{
+  "command": [
+    "/usr/bin/python3",
+    "tests/motion/run_tests.py"
+  ],
+  "exit_code": 0,
+  "log": "evidence/host/integrated/motion.log",
+  "log_sha256": "d56c604c70daf2ea37c7981c4fa07591643d4c2a5a57f63aae9bf0635e911b18",
+  "python_test_suites": [],
+  "c_pass_markers": 12
+}

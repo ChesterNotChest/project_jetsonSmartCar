@@ -2,7 +2,7 @@
 
 ## Purpose
 
-定义四轮麦克纳姆底盘的运动控制与标定契约，覆盖电机 OEN 初始化修复、轮位映射与独立符号、10 ms 实际 dt 闭环与编码器里程计、麦轮前进与转向等效几何、原始 PWM 起动与无计数故障保护，以及每次上电上传的 RAM 标定协议。
+定义四轮麦克纳姆底盘的运动控制与标定契约，覆盖电机 OEN 初始化修复、轮位映射与独立符号、10 ms 实际 dt 闭环与编码器里程计、麦轮前进与转向等效几何、原始 PWM 起动与无计数故障保护、`CALIBRATE` 标定动作、双页 Flash 持久化与启动自动加载。
 
 ## ADDED Requirements
 
@@ -102,12 +102,12 @@
 
 #### Scenario: 1 米直线标定
 
-- **WHEN** 使用上传后的标定参数在实板执行 1 米直行并尺量，参数迭代使用 `STRAIGHT_DISTANCE` 闭环动作或本地诊断入口
-- **THEN** 连续五次记录 `abs(纵向距离-1000) ≤ 100 mm` 且横向误差 `≤ 100 mm`，记录固件 hash、标定版本与地面条件，最终验收由 04 任务路线复测
+- **WHEN** 使用当前已加载的标定参数在实板执行 1 米直行并尺量，参数迭代使用 `STRAIGHT_DISTANCE` 闭环动作或窗口向导
+- **THEN** 连续五次记录 `abs(纵向距离-1000) ≤ 100 mm` 且横向误差 `≤ 100 mm`，记录固件 hash、标定版本、Flash generation 与地面条件，最终验收由 04 任务路线复测
 
 #### Scenario: 90° 转向标定
 
-- **WHEN** 使用上传后的标定参数执行原地 90° 转向并用角标量测，参数迭代使用 `TURN_ANGLE` 闭环动作或本地诊断入口
+- **WHEN** 使用当前已加载的标定参数执行原地 90° 转向并用角标量测，参数迭代使用 `TURN_ANGLE` 闭环动作或窗口向导
 - **THEN** 连续五次记录 `abs(实测角-90) ≤ 10°`，左右转向均记录方向、耗时与编码器估计角度，最终验收由 04 任务路线复测
 
 #### Scenario: 标定结果保存
@@ -153,48 +153,78 @@
 - **WHEN** 标定运动达到 `duration_ms`、收到 `CALIBRATE STOP` 或超过 2000 ms 上限
 - **THEN** 四轮立即停车，`GET TEST` 返回 `COMPLETED` 或 `ABORTED` 状态、当前编码器计数与距离或角度估计，任务路线不受影响
 
-### Requirement: RAM 标定上传、字段范围与校准状态
+### Requirement: 标定动作、双页 Flash 持久化与启动自动加载
 
-标定参数 SHALL 驻留 RAM 并由 `CALIBRATE` 动作上传、查询和校验，复位后清空为未校准状态；`SET_*` 动作 SHALL 校验字段类型、范围与映射唯一性并清除验证掩码与 `calibrated`；`calibrated` SHALL 在参数完整、范围有效且 `CHECK` 通过后为 1，`verified_mask` 记录四轮台架非零计数验证证据；初次标定要求四轮实测完成并保存验收 JSON，后续每次上电上传已验收文件并 `CHECK` 即可恢复 `calibrated=1`，无需重复架空测试。
+标定参数 SHALL 由 `CALIBRATE` 动作设置、查询和校验，并可通过同一 verb 的 `SAVE`、`LOAD`、`DEFAULTS`、`DIAG` 进行持久化与诊断；只有显式 `SAVE` 写入 Flash，仅待机停车可写，写失败保留旧页；启动 SHALL 自动加载最新有效页，已保存配置开机可用；`SET_*` 动作 SHALL 校验字段类型、范围与映射唯一性并清除验证掩码与 `calibrated`；`calibrated` SHALL 在参数完整、范围有效且 `CHECK` 通过后为 1，`verified_mask` 记录四轮台架非零计数验证证据并随 `SAVE` 保存；初次标定要求向导完成四轮、距离与角测量并显式保存，后续上电自动加载即可使用，无需重复架空测试或每次上传 JSON。
 
 #### Scenario: 各动作完整定义
 
-- **WHEN** 依次发送 `RESET`、`SET_VERSION`、`SET_MAP`、`SET_SIGNS`、`SET_WHEEL`、`SET_TURN`、`SET_LIMITS`、`GET`（含 `STATUS/MAP/SIGNS/WHEEL/TURN/LIMITS/TEST` 分节）、`CHECK`、`RAW`、`WHEEL`、`STRAIGHT`、`TURN`、`STRAIGHT_DISTANCE`、`TURN_ANGLE`、`STOP`、`CLEAR_FAULT`
-- **THEN** 每个动作按 design 字段表返回成功响应或固定错误码，非法范围、重复映射或缺失参数返回 `RANGE`、`INCOMPLETE`、`BAD_ACTION` 或 `BAD_FRAME` 并保持原标定不变，运动测试请求返回 `ACCEPTED` 并通过 `GET TEST` 读取结果
+- **WHEN** 依次发送 `RESET`、`SET_VERSION`、`SET_MAP`、`SET_SIGNS`、`SET_WHEEL`、`SET_TURN`、`SET_LIMITS`、`GET`（含 `STATUS/MAP/SIGNS/WHEEL/TURN/LIMITS/TEST` 分节）、`CHECK`、`RAW`、`WHEEL`、`STRAIGHT`、`TURN`、`STRAIGHT_DISTANCE`、`TURN_ANGLE`、`STOP`、`CLEAR_FAULT`、`SAVE`、`LOAD`、`DEFAULTS`、`DIAG`
+- **THEN** 每个动作按 design 字段表与 `docs/contracts.md` 扩展节返回成功响应或固定错误码，非法范围、重复映射或缺失参数返回 `RANGE`、`INCOMPLETE`、`BAD_ACTION` 或 `BAD_FRAME` 并保持原标定不变，运动测试请求返回 `ACCEPTED` 并通过 `GET TEST` 读取结果
 
 #### Scenario: 四轮验证与 CHECK
 
 - **WHEN** 初次标定参数完整后通过 `RAW` 或 `WHEEL` 逐轮完成非零计数响应，或通过 `STRAIGHT`/`TURN` 使四轮均产生计数并发送 `CHECK`
 - **THEN** `verified_mask=0x0F`、`complete=1`、`calibrated=1`；任一 `SET_*` 再次修改参数后 `verified_mask` 清零且 `calibrated=0`，需要重新 `CHECK`
 
-#### Scenario: 每次上电上传已验收文件
+#### Scenario: 显式 SAVE 与待机停车约束
 
-- **WHEN** MCU 复位后发送已验收标定 JSON 的 `RESET`、各 `SET_*`、`GET` 读回与 `CHECK`
-- **THEN** `SET_*` 后 `verified_mask=0` 作为本次上电的台架诊断值，`CHECK` 依据完整有效参数返回 `complete=1`、`calibrated=1`，`GET STATUS` 报告 `calibrated=1` 并保留 `verified_mask` 作为诊断证据
+- **WHEN** 任务处于 `idle` 或 `ready`、四轮目标为 0 且输出停车、轮速处于停稳阈值内、无活动测试、参数完整有效且 `CHECK` 返回 `calibrated=1` 时发送 `CALIBRATE SAVE`
+- **THEN** 记录写入非当前页并最后编程 commit，响应 `SAVE|generation|calibrated`（`calibrated=1`），`DIAG` 显示对应 slot 有效、generation、schema=1、length=126 与 8 位大写十六进制 CRC；内容未变化时返回原 generation 且不擦写
 
-#### Scenario: 活动任务拒绝标定运动
+#### Scenario: 非待机或未校准拒绝保存
 
-- **WHEN** 任务处于 `countdown_pending_ack`、`countdown` 或 `running` 时收到 `RAW`、`WHEEL`、`STRAIGHT`、`TURN`、`STRAIGHT_DISTANCE` 或 `TURN_ANGLE`
-- **THEN** 返回 `BUSY` 并保持当前任务与输出不变
+- **WHEN** 任务处于 `countdown`/`running`、存在活动标定测试、四轮未停车或运动未停稳、参数未完成、未通过 `CHECK` 或存在故障锁存时发送 `CALIBRATE SAVE`
+- **THEN** 未停车/测试/运动未停稳返回 `BUSY`，未校准/参数不完整返回 `INCOMPLETE`，故障锁存返回 `FAULT`，不擦写任何 Flash 页且旧保存记录与 RAM 状态保持不变
+
+#### Scenario: 写入失败保留旧页
+
+- **WHEN** 新页擦除、编程或写入后回读校验失败
+- **THEN** `SAVE` 返回 `FLASH_IO`，旧有效页保持可加载，`DIAG` 仍报告旧 generation/slot 与有效标志，RAM 标定参数不变，后续 `LOAD` 或复位自动加载仍恢复旧记录
+
+#### Scenario: 启动自动加载已保存配置
+
+- **WHEN** 成功 `SAVE` 后 MCU 复位或重新上电
+- **THEN** 启动自动加载最新有效页，`STATUS` 立即报告 `calibrated=1`、`DIAG` 显示保存的 schema/len/generation/slot/CRC 与参数版本，`GET` 各节读回与保存值一致且参数错误重测后可执行；自动加载不写 Flash
+
+#### Scenario: LOAD 与 DEFAULTS 语义
+
+- **WHEN** 修改 RAM 参数后发送 `CALIBRATE LOAD`，或发送 `CALIBRATE DEFAULTS`
+- **THEN** `LOAD` 从最新有效页恢复保存快照并返回 `LOAD|generation|calibrated`（无有效页返回 `NO_SAVED` 且 RAM 不变，校验/读取失败返回 `FLASH_IO`）；`DEFAULTS` 返回 `DEFAULTS|0`，RAM 回到内置未完成默认值且不写 Flash，Flash 保存记录保持可被 `LOAD` 恢复
+
+#### Scenario: 既有 JSON 导入路径
+
+- **WHEN** MCU 复位后以可选方式发送已验收标定 JSON 的 `RESET`、各 `SET_*`、`GET` 读回与 `CHECK`
+- **THEN** `SET_*` 后 `verified_mask=0`，`CHECK` 依据完整有效参数返回 `complete=1`、`calibrated=1`，可再显式 `SAVE` 持久化并返回 `SAVE|generation|calibrated`；该路径作为备份/恢复使用，不是每次上电必需步骤
+
+#### Scenario: 活动任务拒绝标定运动与持久化修改
+
+- **WHEN** 任务处于 `countdown_pending_ack`、`countdown` 或 `running` 时收到 `RAW`、`WHEEL`、`STRAIGHT`、`TURN`、`STRAIGHT_DISTANCE`、`TURN_ANGLE`、`SAVE`、`LOAD` 或 `DEFAULTS`
+- **THEN** 返回 `BUSY` 并保持当前任务、标定与输出不变；`CALIBRATE GET/DIAG/STOP` 仍可受理
 
 #### Scenario: 标定测试期间拒绝路线执行
 
 - **WHEN** 标定测试处于 `RUNNING` 时收到 `BEGIN`、`POINT`、`COMMIT` 或 `EXECUTE`
 - **THEN** 返回 `BUSY`，标定测试继续到 `duration_ms` 或收到 `CALIBRATE STOP`，四轮输出保持由运动线程独占控制
 
-#### Scenario: 上电与复位状态
+#### Scenario: 无保存记录的上电状态
 
-- **WHEN** MCU 上电或复位
-- **THEN** `calibrated=0`、参数为空默认值、`verified_mask=0`；每次上电由窗口上传标定并通过 `GET` 读回核对，未标定时 EXECUTE 返回 `NOT_CALIBRATED`
+- **WHEN** 首次烧录后或无有效 Flash 记录时 MCU 上电或复位
+- **THEN** `calibrated=0`、参数为内置默认值、`verified_mask=0`、`DIAG` 显示无有效页（`length=0`、`generation=0`、`slot=-1`、`crc32=00000000`），窗口进入首次标定向导，未标定时 EXECUTE 返回 `NOT_CALIBRATED`
 
-#### Scenario: 标定故障清除
+#### Scenario: 标定故障清除与旧页恢复
 
 - **WHEN** 标定运动触发 `WHEEL_NO_COUNT` 后收到 `CALIBRATE CLEAR_FAULT` 或 `RESET`
-- **THEN** `fault` 回到 `NONE`，`verified_mask` 与 `calibrated` 保持 0；参数仍完整时重新 `CHECK` 可恢复 `calibrated=1`，修改参数后需重新读回并 `CHECK`
+- **THEN** `fault` 回到 `NONE`，`verified_mask` 与 `calibrated` 保持 0；参数仍完整时重新 `CHECK` 可恢复 `calibrated=1`，修改参数后需重新读回并 `CHECK`；Flash 中旧保存记录保持可经 `LOAD` 恢复
+
+#### Scenario: 历史 USB 回归与默认连接
+
+- **WHEN** 在集中烧录后的实板上保持 USB 连接完成首次向导与 `SAVE`，随后复位、重新打开串口并改变 DTR/RTS 电平
+- **THEN** 默认 USB 连接下完整流程可用；复位后 Flash 自动加载使 `calibrated=1` 且无需重新上传标定，脱线电池运行作为可选验收单独记录，窗口按稳定会话识别复位并重新上传路线
 
 ### Requirement: 标定 JSON 文件与测量记录
 
-标定 JSON SHALL 记录 `format_version`、`calibration_version`、四轮映射、独立符号、每轮 `counts_per_m`/`pwm_start`/`pwm_deadzone`/`speed_deadzone_mm_s`、转向等效参数、`max_speed_mm_s`/`pwm_max`、日期、地面、负载与固件 SHA-256；主机 SHALL 校验文件并生成完整 `CALIBRATE` 上传序列与读回比对。
+标定 JSON SHALL 记录 `format_version`、`calibration_version`、四轮映射、独立符号、每轮 `counts_per_m`/`pwm_start`/`pwm_deadzone`/`speed_deadzone_mm_s`、转向等效参数、`max_speed_mm_s`/`pwm_max`、日期、地面、负载与固件 SHA-256；主机 SHALL 校验文件并生成完整 `CALIBRATE` 上传序列、读回比对与可选 `SAVE` 序列；CAL1 v1 持久化载荷与 Flash 记录 schema 按 `docs/contracts.md` 扩展节校验。
 
 #### Scenario: 标定 JSON 校验
 
@@ -203,8 +233,8 @@
 
 #### Scenario: 上传与读回核对
 
-- **WHEN** 将标定 JSON 动作序列发送到 MCU 并逐项 `GET` 读回
-- **THEN** 读回值与 JSON 一致，`CHECK` 返回 `calibrated=1` 后 `STATUS` 报告 `calibrated=1`
+- **WHEN** 将标定 JSON 动作序列发送到 MCU 并逐项 `GET` 读回，按需显式 `SAVE` 并复位
+- **THEN** 读回值与 JSON 一致，`CHECK` 返回 `calibrated=1`，`SAVE` 返回 `SAVE|generation|calibrated`，复位自动加载使 `STATUS` 直接报告 `calibrated=1` 且 `DIAG` 的 schema/len/generation/slot/CRC 与保存确认一致
 
 #### Scenario: 标定记录可追溯
 

@@ -28,6 +28,8 @@ static void complete_one_tx(void)
 static int test_init_config(void)
 {
     stub_reset_all();
+    /* Bootloader left errors and pending input before application startup. */
+    stub_uart_set_error_flags(USART_PERR_FLAG | USART_FERR_FLAG | USART_ROERR_FLAG, 0xA5);
     uart1_port_init(115200U);
 
     CHECK(uart1_port_is_initialized());
@@ -61,6 +63,10 @@ static int test_init_config(void)
     CHECK(stub_uart_nvic_subpriority() == 0U);
     CHECK(UART1_PORT_ENCODER_IRQ_PRIORITY < UART1_PORT_IRQ_PRIORITY);
     CHECK(uart1_rx_available() == 0U);
+    USART1_IRQHandler();
+    uart1_port_stats_t clean;
+    uart1_port_get_stats(&clean);
+    CHECK(clean.rx_accepted == 0U && clean.rx_overrun == 0U && clean.rx_framing_error == 0U);
 
     /* Repeated init resets rings/counters while preserving configuration. */
     deliver_rx_clean(0x33U);

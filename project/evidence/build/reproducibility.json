@@ -1,0 +1,30 @@
+{
+  "timestamp_utc": "2026-12-21T21:24:29.001639+00:00",
+  "input_equal": true,
+  "tool_versions_equal": true,
+  "input_tree_sha256": "2c88c4845b7d134fec12fff41b8f9716edbdf22c906e8fb9fd9cec9f54411ee9",
+  "clean_output_directory": "/home/chest/ohos-route-car/out/slhsp104/route_car",
+  "artifacts": {
+    "route_car.bin": {
+      "before": "55a7a165154146028e45bc284888fba55f5834970b3cc30ab5c896a196fb2bad",
+      "after": "55a7a165154146028e45bc284888fba55f5834970b3cc30ab5c896a196fb2bad",
+      "equal": true
+    },
+    "route_car.elf": {
+      "before": "65d86b0161c558752c9783d669a451b3ddfc805e83f0b2438f9a9de96672396f",
+      "after": "65d86b0161c558752c9783d669a451b3ddfc805e83f0b2438f9a9de96672396f",
+      "equal": true
+    },
+    "route_car.hex": {
+      "before": "faea4a4d95b97529c1471ce8b8888cbbd474af541fb554b2528501f065ad0263",
+      "after": "faea4a4d95b97529c1471ce8b8888cbbd474af541fb554b2528501f065ad0263",
+      "equal": true
+    },
+    "route_car.map": {
+      "before": "e373f5c3980bfc9b8fe0076841e768747929c2ba9febcf6c8d6fdb4400250a6c",
+      "after": "e373f5c3980bfc9b8fe0076841e768747929c2ba9febcf6c8d6fdb4400250a6c",
+      "equal": true
+    }
+  },
+  "pass": true
+}

@@ -9,6 +9,7 @@ cd "$PROJECT_ROOT"
 echo "=== route_car tests/build ==="
 "$PYTHON" tests/build/test_product_sources.py -v
 "$PYTHON" tests/build/test_verify_and_manifest.py -v
+"$PYTHON" tests/build/test_diagnostic_build.py -v
 if [ "$(uname -s)" = "Linux" ]; then
   "$PYTHON" tests/build/test_prepare_workspace.py -v
 else

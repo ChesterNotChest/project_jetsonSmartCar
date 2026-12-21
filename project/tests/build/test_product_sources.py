@@ -138,7 +138,7 @@ class ProductSourcesTest(unittest.TestCase):
         patches = sorted(p.name for p in PATCH_DIR.glob("*.patch"))
         self.assertEqual(
             patches,
-            ["0001-heap-from-linker.patch", "0002-usart1-bidirectional.patch"],
+            ["0001-heap-from-linker.patch", "0002-usart1-bidirectional.patch", "0003-calibration-flash-reservation.patch"],
         )
         heap = (PATCH_DIR / "0001-heap-from-linker.patch").read_text(
             encoding="utf-8", errors="replace"

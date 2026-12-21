@@ -5,9 +5,31 @@
 static_library("route_car_app") {
   sources = [
     "app/route_car_main.c",
+    "mission/mission_hal.c",
+    "mission/mission_types.c",
+    "mission/polyline_mission.c",
+    "mission/result_store.c",
+    "mission/route_store.c",
+    "motion/calibration.c",
+    "motion/calibration_diag.c",
+    "motion/encoder.c",
+    "motion/motion_control.c",
+    "motion/motor_driver.c",
+    "motion/route_car_motion_hooks.c",
+    "motion/wheel_map.c",
     "platform/board_init.c",
     "platform/route_car_hooks.c",
     "platform/route_car_resources.c",
+    "platform/flash_store.c",
+    "platform/flash_store_at32.c",
+    "platform/calibration_persist.c",
+    "sampling/sampling_service.c",
+    "sampling/sensor_adc.c",
+    "sampling/sensor_mq2.c",
+    "sampling/sensor_pm25.c",
+    "serial/protocol_codec.c",
+    "serial/protocol_port.c",
+    "serial/route_service.c",
     "serial/uart1_port.c",
   ]
 
@@ -16,6 +38,9 @@ static_library("route_car_app") {
     "app",
     "platform",
     "serial",
+    "motion",
+    "mission",
+    "sampling",
     "//commonlibrary/utils_lite/include",
     "//kernel/liteos_m/kal/cmsis",
     "//kernel/liteos_m/kernel/include",
@@ -28,6 +53,9 @@ static_library("route_car_app") {
     "//third_party/cmsis/CMSIS/Core/Include",
     "//third_party/cmsis/CMSIS/RTOS2/Include",
   ]
+
+  # The toolchain appends -O0 after cflags; cflags_c is emitted last.
+  cflags_c = [ "-Os" ]
 
   cflags = [
     "-Wall",

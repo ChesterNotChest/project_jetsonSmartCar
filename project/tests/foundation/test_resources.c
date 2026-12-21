@@ -5,8 +5,11 @@
 #include <unistd.h>
 
 #include "board_init.h"
+#include "mission/result_store.h"
+#include "mission/route_store.h"
 #include "route_car_hooks.h"
 #include "route_car_resources.h"
+#include "sampling/sampling.h"
 #include "stubs.h"
 
 #define CHECK(cond)                                                           \
@@ -18,6 +21,9 @@
     } while (0)
 
 static int g_fail_index;
+static uint32_t g_motion_steps;
+static uint32_t g_step_tick_advance;
+static uint32_t g_abort_after_step;
 
 /* Strong init hooks record module startup order in stub events. */
 int route_car_motion_init(void)
@@ -36,6 +42,26 @@ int route_car_sampling_init(void)
 {
     stub_record_event(STUB_EVENT_MODULE_INIT_SAMPLING, 0U, 0U, 0U, 0U);
     return 0;
+}
+
+void route_car_motion_step(void)
+{
+    g_motion_steps++;
+    if (g_step_tick_advance != 0U) {
+        uint32_t advance = g_step_tick_advance;
+        g_step_tick_advance = 0U;
+        stub_os_set_tick(stub_os_tick() + advance);
+    }
+    if (g_abort_after_step != 0U && g_motion_steps == g_abort_after_step) {
+        route_car_resources_abort();
+    }
+}
+
+static void reset_motion_state(void)
+{
+    g_motion_steps = 0U;
+    g_step_tick_advance = 0U;
+    g_abort_after_step = 0U;
 }
 
 static int run_child(const char *name, int (*fn)(void))
@@ -65,6 +91,149 @@ static int run_child(const char *name, int (*fn)(void))
         return 1;
     }
     printf("PASS resources.%s\n", name);
+    return 0;
+}
+
+static bool buffer_symbols_unique(const route_car_static_buffer_desc_t *table,
+                                  size_t count)
+{
+    struct token_span {
+        const char *start;
+        size_t len;
+    };
+    struct token_span seen[160];
+    size_t seen_count = 0U;
+    size_t i;
+
+    for (i = 0U; i < count; i++) {
+        const char *lists[2] = {table[i].symbols, table[i].optional_symbols};
+        uint32_t list_index;
+        for (list_index = 0U; list_index < 2U; list_index++) {
+            const char *p = lists[list_index];
+            if (p == NULL) {
+                continue;
+            }
+            if (*p == '\0') {
+                return false;
+            }
+            while (*p != '\0') {
+                const char *start = p;
+                size_t len;
+                size_t j;
+                while (*p != '\0' && *p != ';') {
+                    p++;
+                }
+                len = (size_t)(p - start);
+                if (len == 0U || seen_count >= 160U) {
+                    return false;
+                }
+                for (j = 0U; j < seen_count; j++) {
+                    if (seen[j].len == len &&
+                        memcmp(seen[j].start, start, len) == 0) {
+                        return false;
+                    }
+                }
+                seen[seen_count].start = start;
+                seen[seen_count].len = len;
+                seen_count++;
+                if (*p == ';') {
+                    p++;
+                    if (*p == '\0') {
+                        return false;
+                    }
+                }
+            }
+        }
+        if (table[i].symbols == NULL || table[i].symbols[0] == '\0') {
+            return false;
+        }
+    }
+    return true;
+}
+
+static int test_static_buffer_table(void)
+{
+    static const struct {
+        const char *name;
+        const char *owner;
+        uint32_t bytes;
+    } expected[ROUTE_CAR_STATIC_BUF_COUNT] = {
+        {"rx_ring", "01/03", 1024U},
+        {"tx_ring", "01/03", 512U},
+        {"uart_port_state", "01/03", 65U},
+        {"motion_control_state", "02", 536U},
+        {"motion_calibration_state", "02", 128U},
+        {"motion_calibration_diag_state", "02", 4U},
+        {"motion_aux_state", "02", 17U},
+        {"mission_shared_state", "04", 357U},
+        {"mission_worker_state", "04", 1880U},
+        {"route_staging", "03/04", 400U},
+        {"route_active", "03/04", 400U},
+        {"route_store_state", "03/04", 20U},
+        {"mission_hal_state", "04", 5U},
+        {"result_summary_state", "04", 64U},
+        {"result_trace", "04", 4096U},
+        {"result_samples", "04/05", 4608U},
+        {"protocol_cache", "03", 4448U},
+        {"protocol_work_state", "03", 5213U},
+        {"protocol_port_tx_messages", "03", 512U},
+        {"sampling_state", "05", 189U},
+        {"platform_state", "01/02", 30U},
+        {"platform_resources_state", "01", 88U},
+    };
+    const route_car_static_buffer_desc_t *table;
+    size_t count = 0U;
+    size_t i;
+    uint32_t sum = 0U;
+
+    table = route_car_static_buffer_table(&count);
+    CHECK(table != NULL);
+    CHECK(count == ROUTE_CAR_STATIC_BUF_COUNT);
+    CHECK(count == sizeof(expected) / sizeof(expected[0]));
+    for (i = 0U; i < count; i++) {
+        CHECK(table[i].id == (route_car_static_buffer_id_t)i);
+        CHECK(strcmp(table[i].name, expected[i].name) == 0);
+        CHECK(strcmp(table[i].owner, expected[i].owner) == 0);
+        CHECK(table[i].bytes == expected[i].bytes);
+        CHECK(table[i].symbols != NULL && table[i].symbols[0] != '\0');
+        sum += table[i].bytes;
+    }
+    CHECK(sum == ROUTE_CAR_STATIC_BUFFER_BYTES);
+    CHECK(sum == 24596U);
+    CHECK(route_car_static_buffer_total_bytes() == sum);
+    /* Nested route/segment/page arrays must be counted only in their
+     * containing top-level symbol, never repeated as a second buffer entry. */
+    CHECK(buffer_symbols_unique(table, count));
+    CHECK(strstr(table[ROUTE_CAR_STATIC_BUF_MISSION_WORKER_STATE].symbols,
+                 "s_worker") != NULL);
+    CHECK(strcmp(table[ROUTE_CAR_STATIC_BUF_RESULT_TRACE].symbols,
+                 "mission/result_store.c:s_trace") == 0);
+    CHECK(strcmp(table[ROUTE_CAR_STATIC_BUF_RESULT_SAMPLES].symbols,
+                 "mission/result_store.c:s_samples") == 0);
+    CHECK(strcmp(table[ROUTE_CAR_STATIC_BUF_PROTOCOL_CACHE].symbols,
+                 "serial/route_service.c:s_cache") == 0);
+    CHECK(strstr(table[ROUTE_CAR_STATIC_BUF_PROTOCOL_WORK_STATE].symbols,
+                 "serial/route_service.c:s_priority_line") != NULL);
+    CHECK(strstr(table[ROUTE_CAR_STATIC_BUF_PROTOCOL_WORK_STATE].symbols,
+                 "serial/route_service.c:s_priority_state") != NULL);
+    CHECK(strcmp(table[ROUTE_CAR_STATIC_BUF_MOTION_CALIBRATION_DIAG_STATE].symbols,
+                 "motion/calibration_diag.c:s_dispatcher") == 0);
+    CHECK(strcmp(table[ROUTE_CAR_STATIC_BUF_TX_RING].symbols,
+                 "serial/uart1_port.c:s_tx_ring") == 0);
+    /* Release -Os may optimize out these two symbols; they remain optional
+     * entries with unchanged buffer budgets (20 B and 189 B). */
+    CHECK(table[ROUTE_CAR_STATIC_BUF_ROUTE_STORE_STATE].bytes == 20U);
+    CHECK(table[ROUTE_CAR_STATIC_BUF_ROUTE_STORE_STATE].optional_symbols != NULL);
+    CHECK(strcmp(table[ROUTE_CAR_STATIC_BUF_ROUTE_STORE_STATE].optional_symbols,
+                 "mission/route_store.c:s_staging_id") == 0);
+    CHECK(strstr(table[ROUTE_CAR_STATIC_BUF_ROUTE_STORE_STATE].symbols,
+                 "s_staging_id") == NULL);
+    CHECK(table[ROUTE_CAR_STATIC_BUF_SAMPLING_STATE].bytes == 189U);
+    CHECK(table[ROUTE_CAR_STATIC_BUF_SAMPLING_STATE].optional_symbols != NULL);
+    CHECK(strcmp(table[ROUTE_CAR_STATIC_BUF_SAMPLING_STATE].optional_symbols,
+                 "sampling/sensor_adc.c:s_locked_channel") == 0);
+    CHECK(strstr(table[ROUTE_CAR_STATIC_BUF_SAMPLING_STATE].symbols,
+                 "s_locked_channel") == NULL);
     return 0;
 }
 
@@ -104,7 +273,7 @@ static int test_table_and_budget(void)
     for (i = 0U; i < 4U; i++) {
         CHECK(table[i].type == ROUTE_CAR_RESTYPE_THREAD);
         CHECK(table[i].stack_bytes == ROUTE_CAR_THREAD_STACK_BYTES);
-        CHECK(table[i].stack_bytes == 2048U);
+        CHECK(table[i].stack_bytes == 4096U);
         CHECK(table[i].priority ==
               (i == 0U ? (int32_t)osPriorityAboveNormal : (int32_t)osPriorityNormal));
     }
@@ -116,8 +285,19 @@ static int test_table_and_budget(void)
     CHECK(table[13].type == ROUTE_CAR_RESTYPE_STATIC_RING);
     CHECK(table[13].capacity == 1024U);
 
-    CHECK(ROUTE_CAR_FIXED_TABLE_BYTES == 12416U);
-    CHECK(ROUTE_CAR_FIXED_BUFFER_BYTES == 12928U);
+    CHECK(ROUTE_CAR_THREAD_STACK_TOTAL_BYTES == 16384U);
+    CHECK(ROUTE_CAR_QUEUE_PAYLOAD_TOTAL_BYTES == 3200U);
+    CHECK(ROUTE_CAR_STATIC_BUFFER_BYTES == 24596U);
+    CHECK(ROUTE_CAR_FIXED_TABLE_BYTES == 44180U);
+    CHECK(ROUTE_CAR_FIXED_BUFFER_BYTES == 44180U);
+    CHECK(test_static_buffer_table() == 0);
+    /* Size contracts consumed by the resource table / samples tests. */
+    CHECK(sizeof(trace_record_t) == 16U);
+    CHECK(sizeof(sample_record_t) == 36U);
+    CHECK(sizeof(route_point_t) == 12U);
+    CHECK(sizeof(route_data_t) == 400U);
+    CHECK(sizeof(sampling_job_t) == 48U);
+    CHECK(sizeof(sampling_result_t) == 48U);
     CHECK(route_car_static_ram_budget(0U) == ROUTE_CAR_FIXED_BUFFER_BYTES);
     CHECK(route_car_static_ram_budget(10U) == ROUTE_CAR_FIXED_BUFFER_BYTES + 10U);
     CHECK(route_car_budget_check(0U));
@@ -132,17 +312,28 @@ static int test_table_and_budget(void)
     CHECK(hw != NULL && hw_count == 15U);
     for (i = 0U; i < hw_count; i++) {
         CHECK(hw[i].resource != NULL && hw[i].owner != NULL && hw[i].purpose != NULL);
+        CHECK(hw[i].priority != NULL && hw[i].status != NULL);
         if (strcmp(hw[i].resource, "USART1") == 0) {
             CHECK(strstr(hw[i].pins, "PA9") != NULL);
             CHECK(strstr(hw[i].pins, "PA10") != NULL);
             CHECK(strcmp(hw[i].owner, "01/03") == 0);
             CHECK(strcmp(hw[i].vector, "USART1_IRQHandler") == 0);
+            CHECK(strcmp(hw[i].priority, "2") == 0);
+            CHECK(strcmp(hw[i].status, "implemented_01") == 0);
             saw_usart1 = true;
         }
         if (strstr(hw[i].resource, "SysTick") != NULL) {
             CHECK(strcmp(hw[i].vector, "OsTickHandler") == 0);
             CHECK(strcmp(hw[i].owner, "kernel") == 0);
+            CHECK(strcmp(hw[i].priority, "kernel") == 0);
             saw_systick = true;
+        }
+        if (strstr(hw[i].vector, "EXINT") != NULL) {
+            CHECK(strcmp(hw[i].init_owner, "encoder") == 0);
+            CHECK(strcmp(hw[i].owner, "02") == 0);
+            CHECK(strcmp(hw[i].priority, "1") == 0);
+            CHECK(strcmp(hw[i].status, "static_strong_vector_hw_unverified") == 0);
+            CHECK(strstr(hw[i].purpose, "strong Flash vector") != NULL);
         }
         for (j = i + 1U; j < hw_count; j++) {
             if (hw[i].vector[0] != '\0' && hw[j].vector[0] != '\0') {
@@ -189,7 +380,7 @@ static int child_success(void)
         CHECK(entry != NULL);
         CHECK((uintptr_t)arg == (uintptr_t)i);
         CHECK(attr.stack_mem != NULL);
-        CHECK(attr.stack_size == 2048U);
+        CHECK(attr.stack_size == 4096U);
         CHECK(((uintptr_t)attr.stack_mem & 7U) == 0U);
         CHECK(attr.cb_mem == NULL && attr.cb_size == 0U);
         stacks[i] = (uint8_t *)attr.stack_mem;
@@ -387,6 +578,111 @@ static int child_abort(void)
     return 0;
 }
 
+static int child_gate_waits_for_start(void)
+{
+    osThreadAttr_t attr;
+    osThreadFunc_t entry;
+    void *arg;
+    jmp_buf env;
+
+    stub_reset_all();
+    board_init();
+    stub_os_set_tick(100U);
+    reset_motion_state();
+    CHECK(route_car_resources_init() == 0);
+    CHECK(!route_car_resources_started());
+    CHECK(stub_os_thread(0U, &attr, &entry, &arg));
+
+    /* Gate closed, no failure: thread waits on osDelay and never steps. */
+    if (setjmp(env) == 0) {
+        stub_os_arm_delay_jump(&env, 3U);
+        entry(arg);
+    }
+    CHECK(stub_os_delay_calls() == 3U);
+    CHECK(stub_os_delay_until_calls() == 0U);
+    CHECK(g_motion_steps == 0U);
+    CHECK(!route_car_resources_started());
+    CHECK(stub_all_motor_pins_low());
+
+    route_car_resources_start();
+    CHECK(route_car_resources_started());
+    stub_os_reset_time_counters();
+    if (setjmp(env) == 0) {
+        stub_os_arm_delay_until_jump(&env, 2U);
+        entry(arg);
+    }
+    CHECK(stub_os_delay_calls() == 0U);
+    CHECK(stub_os_delay_until_calls() == 2U);
+    CHECK(g_motion_steps == 2U);
+    return 0;
+}
+
+static int child_motion_resync_after_overrun(void)
+{
+    osThreadAttr_t attr;
+    osThreadFunc_t entry;
+    void *arg;
+    jmp_buf env;
+
+    stub_reset_all();
+    board_init();
+    stub_os_set_tick(100U);
+    reset_motion_state();
+    CHECK(route_car_resources_init() == 0);
+    route_car_resources_start();
+    CHECK(stub_os_thread(0U, &attr, &entry, &arg));
+
+    stub_os_reset_time_counters();
+    g_step_tick_advance = 35U;
+    if (setjmp(env) == 0) {
+        stub_os_arm_delay_until_jump(&env, 4U);
+        entry(arg);
+    }
+    CHECK(stub_os_delay_calls() == 0U);
+    CHECK(stub_os_delay_until_calls() == 4U);
+    CHECK(g_motion_steps == 4U);
+    /* First deadline was 110 at tick 100; a 35-tick overrun must resync to
+     * now+period (145), not run deadlines 110/120/130/140 back-to-back. */
+    CHECK(stub_os_delay_until_target(0U) == 145U);
+    CHECK(stub_os_delay_until_target(1U) == 155U);
+    CHECK(stub_os_delay_until_target(2U) == 165U);
+    CHECK(stub_os_delay_until_target(3U) == 175U);
+    return 0;
+}
+
+static int child_runtime_abort_parks(void)
+{
+    osThreadAttr_t attr;
+    osThreadFunc_t entry;
+    void *arg;
+    jmp_buf env;
+
+    stub_reset_all();
+    board_init();
+    stub_os_set_tick(100U);
+    reset_motion_state();
+    CHECK(route_car_resources_init() == 0);
+    route_car_resources_start();
+    CHECK(stub_os_thread(0U, &attr, &entry, &arg));
+    gpio_bits_set(GPIOA, GPIO_PINS_0);
+    CHECK(!stub_all_motor_pins_low());
+
+    g_abort_after_step = 1U;
+    stub_os_reset_time_counters();
+    if (setjmp(env) == 0) {
+        stub_os_arm_delay_until_jump(&env, 3U);
+        entry(arg);
+    }
+    CHECK(g_motion_steps == 1U);
+    CHECK(route_car_resources_failed());
+    CHECK(!route_car_resources_started());
+    CHECK(stub_all_motor_pins_low());
+    CHECK(board_led_mode() == BOARD_LED_MODE_FAULT);
+    CHECK(board_led_is_on());
+    CHECK(stub_os_delay_until_calls() == 3U);
+    return 0;
+}
+
 int main(void)
 {
     uint32_t k;
@@ -401,6 +697,9 @@ int main(void)
 
     rc |= run_child("success_create_order_handles_heap", child_success);
     rc |= run_child("abort_fails_safe", child_abort);
+    rc |= run_child("gate_waits_for_start", child_gate_waits_for_start);
+    rc |= run_child("motion_overrun_resync", child_motion_resync_after_overrun);
+    rc |= run_child("runtime_abort_parks", child_runtime_abort_parks);
     for (k = 1U; k <= 13U; k++) {
         char name[64];
         g_fail_index = (int)k;

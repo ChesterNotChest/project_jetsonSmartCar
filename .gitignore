@@ -13,6 +13,14 @@
 .obsidian/
 .obisidian/
 __pycache__/
+/project/.venv/
+/project/tests/integration/build_pipe_mcu
+/project/tests/*/build/
+/project/tests/editor/.integration/
+/project/tests/stack/_probe/
+/project/tests/stack/_probe_build.sh
+*.o
+*.su
 *.py[cod]
 .serial-share-local/
 /connection.json

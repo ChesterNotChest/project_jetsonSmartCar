@@ -1,0 +1,15 @@
+{
+  "command": [
+    "bash",
+    "tests/integration/run_tests.sh",
+    "--all"
+  ],
+  "exit_code": 0,
+  "log": "evidence/host/integrated/interop.log",
+  "log_sha256": "03c2a33bce979b6bff0de5115f8f046ceefecf284912b7a42403d4e545cc7b68",
+  "python_test_suites": [
+    9,
+    6
+  ],
+  "c_pass_markers": 0
+}

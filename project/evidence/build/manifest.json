@@ -27,11 +27,26 @@
       "declared": "OpenHarmony 4.1.7.5 (API 11, Release)",
       "liteos_m_git_describe": "OpenHarmony-v4.1.3-Release"
     },
-    "project_git_revision": "d30c80a12f890fd1248eff4cce20a565635cf505",
-    "input_tree_sha256": "14766c18d35d8c2269cedeb112128e3deceaa6ebf0cb5e51be320f99774caf6f"
+    "project_git_revision": "07890979377a2cd0d3f5f123de186fcb4cad874b",
+    "input_tree_sha256": "2c88c4845b7d134fec12fff41b8f9716edbdf22c906e8fb9fd9cec9f54411ee9"
   },
-  "build_id": "20261215T071213Z-3fb45581",
-  "generated_at": "2026-12-15T15:12:13+08:00",
+  "build_id": "20261221T212427Z-55a7a165",
+  "build_variant": "release",
+  "diagnostic": false,
+  "flash_limit_bytes": 258048,
+  "calibration_region": {
+    "start": "0x0803f000",
+    "end": "0x08040000",
+    "start_address": 134475776,
+    "end_address": 134479872,
+    "page_bytes": 2048,
+    "slots": 2,
+    "page_starts": [
+      "0x0803f000",
+      "0x0803f800"
+    ]
+  },
+  "generated_at": "2026-12-22T05:24:27+08:00",
   "build": {
     "cwd": "/home/chest/ohos-route-car",
     "command": [
@@ -42,13 +57,22 @@
       "--product-name",
       "route_car",
       "--ccache",
-      "--no-prebuilt-sdk"
+      "--no-prebuilt-sdk",
+      "--gn-args",
+      "ohos_build_time=1797319123000 ohos_build_datetime=2026-12-15T07:18:43Z"
     ],
-    "command_line": "/home/chest/miniconda3/envs/jetson/bin/python3.10 /home/chest/ohos-route-car/build.py --python-dir /home/chest/miniconda3/envs/jetson/bin --product-name route_car --ccache --no-prebuilt-sdk",
+    "command_line": "/home/chest/miniconda3/envs/jetson/bin/python3.10 /home/chest/ohos-route-car/build.py --python-dir /home/chest/miniconda3/envs/jetson/bin --product-name route_car --ccache --no-prebuilt-sdk --gn-args 'ohos_build_time=1797319123000 ohos_build_datetime=2026-12-15T07:18:43Z'",
     "exit_code": 0,
     "ccache_disable": "1",
+    "source_date_epoch": 1797319123,
+    "application_archive_policy": "recreate_before_build",
+    "variant": "release",
+    "diagnostic": false,
+    "diagnostic_macro": null,
+    "diagnostic_cflags_injected": false,
+    "diagnostic_gn_restore": null,
     "log_file": "evidence/build/build_route_car.log",
-    "log_sha256": "944de20b147e2205f4d283957a1eea5810e5d625619ba416dd826861dee7da4b",
+    "log_sha256": "f83f685bdf3812c2042829f161636e98a29592f6f1125241f1f6c0cd5dfc17e4",
     "flags": [
       "--ccache",
       "--no-prebuilt-sdk",
@@ -145,7 +169,7 @@
     }
   },
   "input": {
-    "input_tree_sha256": "14766c18d35d8c2269cedeb112128e3deceaa6ebf0cb5e51be320f99774caf6f",
+    "input_tree_sha256": "2c88c4845b7d134fec12fff41b8f9716edbdf22c906e8fb9fd9cec9f54411ee9",
     "base_source": {
       "root": "/home/chest/ohos",
       "mode": "metadata",
@@ -158,24 +182,24 @@
       "root": "/mnt/e/project_jetsonSmartCar/project/firmware/product/route_car",
       "mode": "content",
       "file_count": 10,
-      "total_bytes": 12327,
-      "sha256": "b5bb5e0d0ca29a1a915fab149bd6dc3b661f9304997ab8c5ad521cab5014e04f"
+      "total_bytes": 12458,
+      "sha256": "64f86bbc9f0bd87c0acc870f9732039ff83edc26b47f3d0b5706cc5c78f369f0"
     },
     "src_overlay": {
       "root": "/mnt/e/project_jetsonSmartCar/project/firmware/src",
       "mode": "content",
-      "file_count": 14,
-      "total_bytes": 64212,
-      "sha256": "d6201062d6a86e8a8ab681e978a10306a119b94184cb51676cafa8b66520717f"
+      "file_count": 61,
+      "total_bytes": 515685,
+      "sha256": "f3f7d577f07d77189167935a124412cc2365f6e0b42c7b43e28e5fd3a8fdf152"
     },
     "installed_route_car": {
       "root": "/home/chest/ohos-route-car/vendor/hihope/route_car",
       "mode": "content",
-      "file_count": 24,
-      "total_bytes": 76539,
-      "sha256": "d84a5dc48ce8a906c95c687bf249cf739895c867836b48c51751755e5edcfeeb"
+      "file_count": 71,
+      "total_bytes": 528143,
+      "sha256": "f482b50ba3d781fc95e6787ad5c66879e0c8be8ab3b69b9a31b141fba224c51e"
     },
-    "prepare_report_sha256": "444c9441f1825aafaa5d49d4da4061b7622f667fcfad0b91321e3eead673a01d",
+    "prepare_report_sha256": "ebcb61adfb9d3f799cd88a9dc347622304c2b41f13e9933cd9c9e8e383a8e0a3",
     "patches": [
       {
         "order": 1,
@@ -188,6 +212,12 @@
         "file": "0002-usart1-bidirectional.patch",
         "sha256": "5b0d7c0894c9ed24d09875a54b7d8b255512d9922345e120a1bf569442d8238d",
         "size": 12300
+      },
+      {
+        "order": 3,
+        "file": "0003-calibration-flash-reservation.patch",
+        "sha256": "89c159ccb567d5e1c4d8fcbf4791cbb376e5bcca318817f44c9af76989c50c54",
+        "size": 999
       }
     ],
     "source_preserved": {
@@ -213,15 +243,62 @@
         "BUILD.gn",
         "app/route_car_main.c",
         "app/route_car_main.h",
+        "mission/README.md",
+        "mission/mission_hal.c",
+        "mission/mission_hal.h",
+        "mission/mission_lock.h",
+        "mission/mission_types.c",
+        "mission/mission_types.h",
+        "mission/polyline_mission.c",
+        "mission/polyline_mission.h",
+        "mission/result_store.c",
+        "mission/result_store.h",
+        "mission/route_store.c",
+        "mission/route_store.h",
+        "motion/README.md",
+        "motion/calibration.c",
+        "motion/calibration.h",
+        "motion/calibration_diag.c",
+        "motion/calibration_diag.h",
+        "motion/encoder.c",
+        "motion/encoder.h",
+        "motion/motion_control.c",
+        "motion/motion_control.h",
+        "motion/motor_driver.c",
+        "motion/motor_driver.h",
+        "motion/route_car_motion_hooks.c",
+        "motion/wheel_map.c",
+        "motion/wheel_map.h",
         "platform/README.md",
         "platform/board_init.c",
         "platform/board_init.h",
+        "platform/calibration_persist.c",
+        "platform/calibration_persist.h",
+        "platform/flash_store.c",
+        "platform/flash_store.h",
+        "platform/flash_store_at32.c",
         "platform/route_car_hooks.c",
         "platform/route_car_hooks.h",
         "platform/route_car_resources.c",
         "platform/route_car_resources.h",
         "platform/route_car_resources.json",
+        "sampling/README.md",
+        "sampling/sampling.h",
+        "sampling/sampling_service.c",
+        "sampling/sampling_service.h",
+        "sampling/sensor_adc.c",
+        "sampling/sensor_adc.h",
+        "sampling/sensor_mq2.c",
+        "sampling/sensor_mq2.h",
+        "sampling/sensor_pm25.c",
+        "sampling/sensor_pm25.h",
         "serial/README.md",
+        "serial/protocol_codec.c",
+        "serial/protocol_codec.h",
+        "serial/protocol_port.c",
+        "serial/protocol_port.h",
+        "serial/route_service.c",
+        "serial/route_service.h",
         "serial/uart1_port.c",
         "serial/uart1_port.h"
       ],
@@ -237,8 +314,8 @@
       "installed_files": [
         {
           "path": "vendor/hihope/route_car/BUILD.gn",
-          "size": 714,
-          "sha256": "1ec05c5b318453bd295eaef2fd0e71eea796e359cb1ec4455a2b11bb076334ae"
+          "size": 845,
+          "sha256": "14add55778342b90f3948cef601985b091ace3818bfdc7541ad3d4d554c8869f"
         },
         {
           "path": "vendor/hihope/route_car/config.json",
@@ -257,8 +334,8 @@
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/BUILD.gn",
-          "size": 1161,
-          "sha256": "aeb36833ba919ffe081573a9f655f2da68dbfa2c8e2dbebc324b381ccdb7589e"
+          "size": 1980,
+          "sha256": "5dfc22a0e330997387d2c84c76b6798b57c7c660419148d12de407102c8d0189"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/app/route_car_main.c",
@@ -271,9 +348,139 @@
           "sha256": "c222a36c59902460fddee0f8cc4705fd3da8ddbb28a3212e1c234092c5819670"
         },
         {
+          "path": "vendor/hihope/route_car/demo/route_car/mission/README.md",
+          "size": 9125,
+          "sha256": "e3934071cbb40279ad232fbe5e0cf247de9505432109003d3316a69b703caff7"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/mission/mission_hal.c",
+          "size": 8964,
+          "sha256": "e1398283c8bb066e432172178607a3c110145538c11a58a30f0b48abade5f03f"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/mission/mission_hal.h",
+          "size": 3478,
+          "sha256": "765723d6a64fd60fb979a613ccc02d5aece8023fddcea1b6d0183b4fd325acf3"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/mission/mission_lock.h",
+          "size": 765,
+          "sha256": "0fb77a9c13470bca2d349b81324fc4e2ada3947a74ac7a79ee4f5ee624112f12"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/mission/mission_types.c",
+          "size": 1678,
+          "sha256": "7454375817cad9dec263f0a208a33f31ae7b6c0b654bdc442efa25f2cec75a32"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/mission/mission_types.h",
+          "size": 2124,
+          "sha256": "d7c95e72f68ed4b34ae89ea6b14713313c21d14c9c7d9d52d9674e95b2dcaeba"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/mission/polyline_mission.c",
+          "size": 51726,
+          "sha256": "028e2eec729f7df6b5526592468835e4f0ed6bf9c0c2b39bb479b214ecdbc331"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/mission/polyline_mission.h",
+          "size": 3498,
+          "sha256": "c0aa4ed8564f10b6974d600ab41044fd79bc7dea638feb716ce51a48dd75f981"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/mission/result_store.c",
+          "size": 11305,
+          "sha256": "7cf1b3c2cef598534ed30c924150347da3123c11cae9736fc5af69719045c6ed"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/mission/result_store.h",
+          "size": 4737,
+          "sha256": "bb9a7477ed050ca421ad3d979b53628b954aab641ec97c0dd72f6461e226f5d8"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/mission/route_store.c",
+          "size": 10476,
+          "sha256": "96ab7cfa68deba642ecade7b7e81d3b3189cbd60ba85cba8fd5d512d5fba3f7c"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/mission/route_store.h",
+          "size": 2755,
+          "sha256": "32fea9d2e68f50c600db9cb816c65f0761e444ffe84a3d69fc07f1463a573b21"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/motion/README.md",
+          "size": 19486,
+          "sha256": "9c68fe9499945e259f2e70363c13b662b154be11372eac4393ffd5e743740351"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/motion/calibration.c",
+          "size": 50709,
+          "sha256": "b2b38ea43a2597a2a6222ced7b0f0ee2952968424432367e2098201e5ca7229c"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/motion/calibration.h",
+          "size": 8099,
+          "sha256": "99b42e8451819c8cc0b3a0e1aa6ea58f824266bc9aa373d013074aca336d8e67"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/motion/calibration_diag.c",
+          "size": 13456,
+          "sha256": "13b849463df6a1dedcd6c30d99f63b7adcd5f48b9f8137d3cd4b705b11bf89fb"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/motion/calibration_diag.h",
+          "size": 2158,
+          "sha256": "109a87db12e4d9a15eedb306c0dfd12fc5f9467dcb14b7bdbbcf778c5964965f"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/motion/encoder.c",
+          "size": 4687,
+          "sha256": "8621da93532e52ef640eace637f29b2847429f23e32746442cf807eba07d892e"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/motion/encoder.h",
+          "size": 1512,
+          "sha256": "c5f24623ec2672163f7803e476324a3f361dd917c304b61955cf0745800ecb02"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/motion/motion_control.c",
+          "size": 45276,
+          "sha256": "dcae2749f9345da54a02d66839f45d5d68fc2aff3ec415f4e21885f2533e85cc"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/motion/motion_control.h",
+          "size": 4158,
+          "sha256": "cf62eec9ee441064b0f0caeb6d8129d4dd3b920d0e711342b8cdd0f46fce99c7"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/motion/motor_driver.c",
+          "size": 6292,
+          "sha256": "51685f23694f7bc6c79fc07fd4990935c202beafe7c10ea2a9adb46a7daa4838"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/motion/motor_driver.h",
+          "size": 1566,
+          "sha256": "708585adf91e2c381102f02a575288d374280d728db9590fc3dfd6385076144c"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/motion/route_car_motion_hooks.c",
+          "size": 611,
+          "sha256": "b40270ef75dfa0e5bc89810f78d5c5a67b1ce1613eb206bad0871b8b7bb2b24f"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/motion/wheel_map.c",
+          "size": 2900,
+          "sha256": "8b518f72ce8942b987ba3ab9482df439d337de9462a71825ceacafcf5da22dc0"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/motion/wheel_map.h",
+          "size": 1472,
+          "sha256": "15ae12657e231a9655265478406577de6c36fb20ff4241427b4d50cd965c48fc"
+        },
+        {
           "path": "vendor/hihope/route_car/demo/route_car/platform/README.md",
-          "size": 7578,
-          "sha256": "4749b9c8f53fb07302a57d90334f3012079896c7fca8e189e59e875140354609"
+          "size": 7783,
+          "sha256": "00720f85d055fdb6511490fff7138691011a88af57df03b43d36ef682e266acc"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/platform/board_init.c",
@@ -282,33 +489,108 @@
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/platform/board_init.h",
-          "size": 2201,
-          "sha256": "4b7899a60471fe15529f0e46cfa8057c488af65274d777fa695d3aa053bdc691"
+          "size": 2284,
+          "sha256": "fa20248835e702f1890920cce30e1fa2312be64f48955574d7ee21a23f2e310b"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/platform/calibration_persist.c",
+          "size": 3911,
+          "sha256": "5eed9d0e43066afca643bcd6b960fd85a18eb2894b93013af2bfb026783c2b3d"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/platform/calibration_persist.h",
+          "size": 540,
+          "sha256": "6456ef0985ee269537f87b0b8a60caf8aabea756c6b548954334ba8a04d387d6"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/platform/flash_store.c",
+          "size": 6321,
+          "sha256": "0db873cf9e6dac545c292bd63b483275d4802af2dc64d33effec0039c8bd2039"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/platform/flash_store.h",
+          "size": 1260,
+          "sha256": "5f7c2a565c9f0fb7a20f225760a71f11bf7c9f7126327e7b24b3dbf0e98fe78f"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/platform/flash_store_at32.c",
+          "size": 1604,
+          "sha256": "bc19380a212435a75ef4dacce12dc427c247375b9b944d95927392f34c959bd0"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/platform/route_car_hooks.c",
-          "size": 1188,
-          "sha256": "fa4a713eacf4658a46049b4e525af1fd5c3b9bc4bf15ae9c8f34480db4104343"
+          "size": 1342,
+          "sha256": "0ac9ce57c35e5f375dc22fd347ed3f35a70cf728f1fb918226e7cdd7fbdb9057"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/platform/route_car_hooks.h",
-          "size": 775,
-          "sha256": "d661da4271f8dfbbed02ed115b812933e6d67ea7ba4ebe2e1f419811a42cf4a9"
+          "size": 816,
+          "sha256": "8918ac3cf43be21731405aa24ab02114156cc72ab8cd22a627009490396387b1"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/platform/route_car_resources.c",
-          "size": 14000,
-          "sha256": "db738afe162d7d5794a04f53feef9b4c5a3fcfcab612e3a4433458d21ba66570"
+          "size": 23600,
+          "sha256": "94598661b51a64bbdba14ccfdf884c40f9ff766fbc7a56e1643ff6cc989802fd"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/platform/route_car_resources.h",
-          "size": 4732,
-          "sha256": "9ec28c985d817c3e86715692cdf0219d350032bba3704f74b5df2060823b504e"
+          "size": 7837,
+          "sha256": "5e62be9ec30be2f9fb67b064f3ae75c6d6d23e37d2af22c1fbc4e78bc62145af"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/platform/route_car_resources.json",
-          "size": 7356,
-          "sha256": "d771b676ca1374b0ca7f923692a8190d37fa5c342edd9618eddfc0c23a02820e"
+          "size": 21499,
+          "sha256": "fd12d9365bed7b233da554efc05df5b38b34998db049e7aa144764b01294de6a"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/sampling/README.md",
+          "size": 11132,
+          "sha256": "814098fa4069ffcb7354d90a7973fae7101f803c4ae940cf3f2aeb47e63ee211"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/sampling/sampling.h",
+          "size": 7637,
+          "sha256": "fd922ca1bd6a568e3bd19b0a9ed9dbac22e65a1acce570b9b4a495058d1e591e"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/sampling/sampling_service.c",
+          "size": 12282,
+          "sha256": "83ce63813dd044760e4baaf1eb233e2301b7ec2aacaa184e5c379e054c14564d"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/sampling/sampling_service.h",
+          "size": 865,
+          "sha256": "7071d8f87c329b48a3314610a8542db0a0c90ad7fe7e41cb8555367f93a56e7b"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/sampling/sensor_adc.c",
+          "size": 13678,
+          "sha256": "982614dba28378628e8c2bf9628ecf55230495fddbb02adacc7fd11641391966"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/sampling/sensor_adc.h",
+          "size": 2817,
+          "sha256": "ff927d45b1452ea0fc7219b793768476366e9c63d73dbf0f78aa7e61dd458597"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/sampling/sensor_mq2.c",
+          "size": 732,
+          "sha256": "733f69c565821c8e16b6e725d1ebcb7865df0641da9d0a05dfd6ede6e5ae98cc"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/sampling/sensor_mq2.h",
+          "size": 619,
+          "sha256": "c44692576d0a1cb20cb53a84c37fabc4847396f631d20e8ffaef1dd307fa89b7"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/sampling/sensor_pm25.c",
+          "size": 3850,
+          "sha256": "38f21843e728b68cd2954610e2a993e1c1bd78ccb55aeac2ee84a88b98d3cf9e"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/sampling/sensor_pm25.h",
+          "size": 1076,
+          "sha256": "7c0ffd43bedfe3c9247f022428c3789045afed8f70fd25ed0aa19ea06a0f506b"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/serial/README.md",
@@ -316,9 +598,39 @@
           "sha256": "caad0b11d3690b9eace7a9eef1c1ea24cd51127bf2583ca766f831ea78428261"
         },
         {
+          "path": "vendor/hihope/route_car/demo/route_car/serial/protocol_codec.c",
+          "size": 6498,
+          "sha256": "ad77828f30a567019d888fc5ad958a1f59ee982a1ca79356c43afb276fff309a"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/serial/protocol_codec.h",
+          "size": 2196,
+          "sha256": "5b635c854caf4d0c2674a1d415d61d94ff22c01ba1b4b2eb864137dd3a6b919d"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/serial/protocol_port.c",
+          "size": 6611,
+          "sha256": "92bf57cd44a4390c183b5b7ce773d085d437b0167f16aa3c60e8e5277674bd37"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/serial/protocol_port.h",
+          "size": 2131,
+          "sha256": "bcb7c9a31822088368e58f027a650491276b0a3f9f5ff7fcea0fcff3ccbd5d1d"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/serial/route_service.c",
+          "size": 61889,
+          "sha256": "ab1721418a58767bd37f753d800cc3c299b44d7112063579bbd6e897dafcc1a5"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/serial/route_service.h",
+          "size": 2469,
+          "sha256": "b52f1f67f94c7e80b4293b2275480b3f45811e9f962264634faeecf5a4a706cb"
+        },
+        {
           "path": "vendor/hihope/route_car/demo/route_car/serial/uart1_port.c",
-          "size": 9750,
-          "sha256": "8807c39d6b9fde0040ddcc06c6e8a7d91e5f7415b9b7819b9820d4ee1ffc331e"
+          "size": 9942,
+          "sha256": "65cfc6ed170213d27bfbf992b6a5056c2bdfe3bc462bda2bd0487b9011b30fc5"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/serial/uart1_port.h",
@@ -444,60 +756,106 @@
           "changed": true
         }
       ]
+    },
+    {
+      "order": 3,
+      "file": "0003-calibration-flash-reservation.patch",
+      "sha256": "89c159ccb567d5e1c4d8fcbf4791cbb376e5bcca318817f44c9af76989c50c54",
+      "applied_lf_sha256": "89c159ccb567d5e1c4d8fcbf4791cbb376e5bcca318817f44c9af76989c50c54",
+      "size": 999,
+      "targets": [
+        {
+          "path": "device/soc/artery/at32f4xx/liteos_m/startup/AT32F403AxC_FLASH.ld",
+          "before_sha256": "5cc64b5d0b25e7333fac7ba0dcb27486670951fffd13ff4aab702229f215edb0",
+          "normalized_sha256": "5cc64b5d0b25e7333fac7ba0dcb27486670951fffd13ff4aab702229f215edb0",
+          "after_sha256": "ba0e9842396d07fc0dc7ed13adeb29969019e116c64021e031512b282d6cd583",
+          "changed": true
+        },
+        {
+          "path": "device/soc/artery/at32f4xx/liteos_m/system/dprintf.c",
+          "before_sha256": "1fb952f007f893b1ae901f0747039174754fd70190b74c828a311d222b2258d7",
+          "normalized_sha256": "1fb952f007f893b1ae901f0747039174754fd70190b74c828a311d222b2258d7",
+          "after_sha256": "7820f75a4627518646983eb8e0c657a4df8739cdcd0bd76695a0f727a77b9915",
+          "changed": true
+        }
+      ]
     }
   ],
   "artifacts": {
     "route_car.bin": {
       "file": "route_car.bin",
-      "size": 156692,
-      "sha256": "3fb455814b5c083d971cba67649af0b649c52ea703ab404eec5434969e296bd3",
+      "size": 214996,
+      "sha256": "55a7a165154146028e45bc284888fba55f5834970b3cc30ab5c896a196fb2bad",
       "source": "/home/chest/ohos-route-car/out/slhsp104/route_car/bin/route_car.bin"
     },
     "route_car.elf": {
       "file": "route_car.elf",
-      "size": 1465224,
-      "sha256": "2e50cc7a5d8579ee4c88e235d20475987aed6a17483533a8221e57a111974b30",
+      "size": 2006832,
+      "sha256": "65d86b0161c558752c9783d669a451b3ddfc805e83f0b2438f9a9de96672396f",
       "source": "/home/chest/ohos-route-car/out/slhsp104/route_car/unstripped/bin/route_car"
     },
     "route_car.hex": {
       "file": "route_car.hex",
-      "size": 440819,
-      "sha256": "54ee75ae46560c00b871a9805a65c7199efa879f0bb3e4c140664e6d4e8be9ab",
+      "size": 604816,
+      "sha256": "faea4a4d95b97529c1471ce8b8888cbbd474af541fb554b2528501f065ad0263",
       "source": "/home/chest/ohos-route-car/out/slhsp104/route_car/bin/route_car.hex"
     },
     "route_car.map": {
       "file": "route_car.map",
-      "size": 1013418,
-      "sha256": "b89e528bfcfe6f6f75421c709cc00fb1168a1773ea9017524ca807a9faa7f985",
+      "size": 1153199,
+      "sha256": "e373f5c3980bfc9b8fe0076841e768747929c2ba9febcf6c8d6fdb4400250a6c",
       "source": "/home/chest/ohos-route-car/out/slhsp104/route_car/bin/route_car.map"
     }
   },
   "memory": {
     "flash": {
       "base": "0x08000000",
-      "limit_bytes": 1024000,
-      "bin_bytes": 156692,
-      "flash_end_symbol": 134373376,
-      "flash_used_bytes": 155648,
-      "fits": true
+      "limit_bytes": 258048,
+      "limit": "0x0803f000",
+      "flash_end_symbol": 134434816,
+      "bin_bytes": 214996,
+      "flash_used_bytes": 217088,
+      "calibration_region": {
+        "start": "0x0803f000",
+        "end": "0x08040000",
+        "start_address": 134475776,
+        "end_address": 134479872,
+        "page_bytes": 2048,
+        "slots": 2,
+        "page_starts": [
+          "0x0803f000",
+          "0x0803f800"
+        ]
+      },
+      "fits": true,
+      "layout_checks": {
+        "calibration_symbols_present": true,
+        "calibration_symbols_match_reserved_region": true,
+        "flash_end_symbol_present": true,
+        "flash_end_symbol_within_limit": true,
+        "bin_within_252k_limit": true,
+        "no_elf_load_segment_overlaps_calibration": true,
+        "no_elf_section_or_map_lma_overlaps_calibration": true,
+        "no_load_segment_or_section_exceeds_flash_limit": true
+      }
     },
     "ram": {
       "base": "0x20000000",
       "top": "0x20018000",
       "size_bytes": 98304,
       "data_bytes": 1424,
-      "bss_bytes": 13832,
-      "static_bytes": 15256,
-      "heap_bytes": 73832,
+      "bss_bytes": 44928,
+      "static_bytes": 46352,
+      "heap_bytes": 42736,
       "stack_region_bytes": 7168,
       "accounted_bytes": 98304,
       "remaining_bytes": 0
     },
     "heap": {
-      "start": "0x20003f98",
+      "start": "0x2000b910",
       "end": "0x20016000",
-      "size_bytes": 73832,
-      "length_symbol": 73832,
+      "size_bytes": 42736,
+      "length_symbol": 42736,
       "size_from_linker_symbols": true
     },
     "stack": {
@@ -515,42 +873,42 @@
         },
         ".text": {
           "address": 134218128,
-          "size": 120996
+          "size": 171508
         },
         ".vfp11_veneer": {
-          "address": 134339124,
+          "address": 134389636,
           "size": 0
         },
         ".v4_bx": {
-          "address": 134339124,
+          "address": 134389636,
           "size": 0
         },
         ".iplt": {
-          "address": 134339124,
+          "address": 134389636,
           "size": 0
         },
         ".rodata": {
-          "address": 134339160,
-          "size": 33820
+          "address": 134389672,
+          "size": 41612
         },
         ".ARM": {
-          "address": 134372980,
+          "address": 134431284,
           "size": 8
         },
         ".rel.dyn": {
-          "address": 134372988,
+          "address": 134431292,
           "size": 0
         },
         ".preinit_array": {
-          "address": 134372988,
+          "address": 134431292,
           "size": 0
         },
         ".init_array": {
-          "address": 134372988,
+          "address": 134431292,
           "size": 4
         },
         ".fini_array": {
-          "address": 134372992,
+          "address": 134431296,
           "size": 4
         },
         ".data": {
@@ -563,7 +921,7 @@
         },
         ".bss": {
           "address": 536872336,
-          "size": 13832
+          "size": 44928
         }
       },
       "ram": {
@@ -577,26 +935,124 @@
         },
         ".bss": {
           "address": 536872336,
-          "size": 13832
+          "size": 44928
         }
       }
+    },
+    "resource_table_map_size": {
+      "declared": {
+        "thread_stacks_bytes": 16384,
+        "queue_storage_bytes": 3200,
+        "buffer_bytes": 24596,
+        "buffer_count": 22,
+        "buffer_symbol_count": 116,
+        "buffer_required_symbol_count": 114,
+        "buffer_optional_symbol_count": 2,
+        "mutex_count": 4,
+        "static_total_bytes": 44180
+      },
+      "map": {
+        "flash_base": "0x08000000",
+        "flash_limit": "0x0803f000",
+        "flash_limit_bytes": 258048,
+        "flash_bin_bytes": 214996,
+        "flash_used_bytes": 217088,
+        "flash_end_symbol": 134434816,
+        "ram_base": "0x20000000",
+        "ram_size_bytes": 98304,
+        "ram_static_bytes": 46352,
+        "ram_accounted_bytes": 98304,
+        "flash_sections": {
+          ".isr_vector": {
+            "address": 134217728,
+            "size": 388
+          },
+          ".text": {
+            "address": 134218128,
+            "size": 171508
+          },
+          ".vfp11_veneer": {
+            "address": 134389636,
+            "size": 0
+          },
+          ".v4_bx": {
+            "address": 134389636,
+            "size": 0
+          },
+          ".iplt": {
+            "address": 134389636,
+            "size": 0
+          },
+          ".rodata": {
+            "address": 134389672,
+            "size": 41612
+          },
+          ".ARM": {
+            "address": 134431284,
+            "size": 8
+          },
+          ".rel.dyn": {
+            "address": 134431292,
+            "size": 0
+          },
+          ".preinit_array": {
+            "address": 134431292,
+            "size": 0
+          },
+          ".init_array": {
+            "address": 134431292,
+            "size": 4
+          },
+          ".fini_array": {
+            "address": 134431296,
+            "size": 4
+          },
+          ".data": {
+            "address": 536870912,
+            "size": 1424
+          },
+          ".igot.plt": {
+            "address": 536872336,
+            "size": 0
+          },
+          ".bss": {
+            "address": 536872336,
+            "size": 44928
+          }
+        },
+        "ram_sections": {
+          ".data": {
+            "address": 536870912,
+            "size": 1424
+          },
+          ".igot.plt": {
+            "address": 536872336,
+            "size": 0
+          },
+          ".bss": {
+            "address": 536872336,
+            "size": 44928
+          }
+        }
+      },
+      "map_size_bytes": 46352
     }
   },
   "resource_table": {
     "file": "resource_table.json",
-    "sha256": "3ec497be61ffcb32e916fc8e0f3d8b03f9e3cd6a2c18815edd0f77ca1c0ea2df",
+    "sha256": "a401947a04a575eccfc4c062bf8781d9d4995bcda89757aeb68e6a0d5dff1cfd",
     "source_export": {
       "format": "json",
       "path": "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/platform/route_car_resources.json",
       "relative_path": "platform/route_car_resources.json",
-      "sha256": "d771b676ca1374b0ca7f923692a8190d37fa5c342edd9618eddfc0c23a02820e",
+      "sha256": "fd12d9365bed7b233da554efc05df5b38b34998db049e7aa144764b01294de6a",
       "export_complete": true
     },
     "threads": [
       {
         "name": "motion",
         "owner": "02/04",
-        "stack_bytes": 2048,
+        "stack_bytes": 4096,
         "priority": "above_normal",
         "period_ms": 10,
         "static_storage": true,
@@ -606,7 +1062,7 @@
       {
         "name": "serial_rx_cmd",
         "owner": "03",
-        "stack_bytes": 2048,
+        "stack_bytes": 4096,
         "priority": "normal",
         "static_storage": true,
         "storage": "static stack_mem s_serial_rx_stack",
@@ -615,7 +1071,7 @@
       {
         "name": "serial_tx",
         "owner": "03",
-        "stack_bytes": 2048,
+        "stack_bytes": 4096,
         "priority": "normal",
         "static_storage": true,
         "storage": "static stack_mem s_serial_tx_stack",
@@ -624,7 +1080,7 @@
       {
         "name": "sampling",
         "owner": "05",
-        "stack_bytes": 2048,
+        "stack_bytes": 4096,
         "priority": "normal",
         "static_storage": true,
         "storage": "static stack_mem s_sampling_stack",
@@ -713,10 +1169,379 @@
         "name": "rx_ring",
         "owner": "01/03",
         "bytes": 1024,
+        "capacity": 1024,
+        "item_size": 1,
         "kind": "static byte ring",
         "static_storage": true,
         "storage": "serial/uart1_port.c s_rx_ring[1024]",
+        "symbols": [
+          "serial/uart1_port.c:s_rx_ring"
+        ],
+        "layout": "USART1 RX ring 1024 B",
         "create_order": 14
+      },
+      {
+        "name": "tx_ring",
+        "owner": "01/03",
+        "bytes": 512,
+        "capacity": 512,
+        "item_size": 1,
+        "kind": "static byte ring",
+        "static_storage": true,
+        "storage": "serial/uart1_port.c s_tx_ring[512]",
+        "symbols": [
+          "serial/uart1_port.c:s_tx_ring"
+        ],
+        "layout": "USART1 TX ring 512 B"
+      },
+      {
+        "name": "uart_port_state",
+        "owner": "01/03",
+        "bytes": 65,
+        "kind": "static state",
+        "static_storage": true,
+        "storage": "serial/uart1_port.c ring cursors/stats/init flags",
+        "symbols": [
+          "serial/uart1_port.c:s_rx_head",
+          "serial/uart1_port.c:s_rx_tail",
+          "serial/uart1_port.c:s_tx_head",
+          "serial/uart1_port.c:s_tx_tail",
+          "serial/uart1_port.c:s_tx_inflight",
+          "serial/uart1_port.c:s_tx_writer_busy",
+          "serial/uart1_port.c:s_stats",
+          "serial/uart1_port.c:s_initialized"
+        ],
+        "layout": "ring cursors/TX state/uart1_port_stats_t(40)+initialized = 65 B"
+      },
+      {
+        "name": "motion_control_state",
+        "owner": "02",
+        "bytes": 536,
+        "kind": "static state",
+        "static_storage": true,
+        "storage": "motion/motion_control.c pose/wheel/test state",
+        "symbols": [
+          "motion/motion_control.c:s_initialized",
+          "motion/motion_control.c:s_motor_ok",
+          "motion/motion_control.c:s_pose",
+          "motion/motion_control.c:s_wheel_state",
+          "motion/motion_control.c:s_wheel_rt",
+          "motion/motion_control.c:s_dt_stats",
+          "motion/motion_control.c:s_cmd_mode",
+          "motion/motion_control.c:s_cmd_speed_mm_s",
+          "motion/motion_control.c:s_cmd_heading_mdeg",
+          "motion/motion_control.c:s_cmd_turn_rate_mdeg_s",
+          "motion/motion_control.c:s_pending_valid",
+          "motion/motion_control.c:s_pending_request",
+          "motion/motion_control.c:s_stop_requested",
+          "motion/motion_control.c:s_test_active",
+          "motion/motion_control.c:s_test",
+          "motion/motion_control.c:s_dist_remainder",
+          "motion/motion_control.c:s_prev_counts_per_m",
+          "motion/motion_control.c:s_heading_remainder",
+          "motion/motion_control.c:s_prev_track",
+          "motion/motion_control.c:s_prev_turn_scale",
+          "motion/motion_control.c:s_fault_wheel_mask",
+          "motion/motion_control.c:s_last_tick",
+          "motion/motion_control.c:s_last_tick_hz",
+          "motion/motion_control.c:s_have_last_tick",
+          "motion/motion_control.c:s_tick_remainder"
+        ],
+        "layout": "motion_control.c .bss 536 B (pose 24 + wheel_state 112 + wheel_rt 128 + dt_stats 56 + test 88 + control/remainders and alignment padding)"
+      },
+      {
+        "name": "motion_calibration_state",
+        "owner": "02",
+        "bytes": 128,
+        "kind": "static state",
+        "static_storage": true,
+        "storage": "motion/calibration.c s_state/s_sections_set/s_backend",
+        "symbols": [
+          "motion/calibration.c:s_state",
+          "motion/calibration.c:s_sections_set",
+          "motion/calibration.c:s_backend"
+        ],
+        "layout": "calibration_state_t 116 B + sections_set 4 B + backend 8 B"
+      },
+      {
+        "name": "motion_calibration_diag_state",
+        "owner": "02",
+        "bytes": 4,
+        "kind": "static state",
+        "static_storage": true,
+        "storage": "motion/calibration_diag.c s_dispatcher",
+        "symbols": [
+          "motion/calibration_diag.c:s_dispatcher"
+        ],
+        "layout": "local CALIBRATE diagnostic dispatcher pointer 4 B (motion local diag integration)"
+      },
+      {
+        "name": "motion_aux_state",
+        "owner": "02",
+        "bytes": 17,
+        "kind": "static state",
+        "static_storage": true,
+        "storage": "motion/encoder.c s_encoder_counts + motor_driver.c s_motor_ready",
+        "symbols": [
+          "motion/encoder.c:s_encoder_counts",
+          "motion/motor_driver.c:s_motor_ready"
+        ],
+        "layout": "4*int32 encoder counts 16 B + motor ready flag 1 B"
+      },
+      {
+        "name": "mission_shared_state",
+        "owner": "04",
+        "bytes": 357,
+        "kind": "static state",
+        "static_storage": true,
+        "storage": "mission/polyline_mission.c s_shared + s_initialized",
+        "symbols": [
+          "mission/polyline_mission.c:s_shared",
+          "mission/polyline_mission.c:s_initialized"
+        ],
+        "layout": "mission_shared_t shared control/status snapshot 356 B + init flag 1 B"
+      },
+      {
+        "name": "mission_worker_state",
+        "owner": "04",
+        "bytes": 1880,
+        "kind": "mission worker/segment table",
+        "static_storage": true,
+        "storage": "mission/polyline_mission.c s_worker",
+        "symbols": [
+          "mission/polyline_mission.c:s_worker"
+        ],
+        "layout": "single top-level symbol s_worker = route_data_t route copy (400 B) + mission_segment_t segments[31] (31*44=1364 B) + 116 B worker control; nested arrays counted once here"
+      },
+      {
+        "name": "route_staging",
+        "owner": "03/04",
+        "bytes": 400,
+        "kind": "route data",
+        "static_storage": true,
+        "storage": "mission/route_store.c s_staging",
+        "symbols": [
+          "mission/route_store.c:s_staging"
+        ],
+        "layout": "route_data_t staging: 16 B header + 32 * 12 B route_point_t = 400 B; nested points counted once"
+      },
+      {
+        "name": "route_active",
+        "owner": "03/04",
+        "bytes": 400,
+        "kind": "route data",
+        "static_storage": true,
+        "storage": "mission/route_store.c s_active",
+        "symbols": [
+          "mission/route_store.c:s_active"
+        ],
+        "layout": "route_data_t active: 16 B header + 32 * 12 B route_point_t = 400 B; nested points counted once"
+      },
+      {
+        "name": "route_store_state",
+        "owner": "03/04",
+        "bytes": 20,
+        "kind": "static state",
+        "static_storage": true,
+        "storage": "mission/route_store.c staging bitmap/flags/ids",
+        "symbols": [
+          "mission/route_store.c:s_staging_bits",
+          "mission/route_store.c:s_has_staging",
+          "mission/route_store.c:s_has_active",
+          "mission/route_store.c:s_high_water",
+          "mission/route_store.c:s_staging_last_ms"
+        ],
+        "optional_symbols": [
+          "mission/route_store.c:s_staging_id"
+        ],
+        "layout": "required state symbols 14 B + optional write-only s_staging_id 4 B (+2 B alignment) = 20 B budget; release -Os may eliminate s_staging_id while budget is unchanged"
+      },
+      {
+        "name": "mission_hal_state",
+        "owner": "04",
+        "bytes": 5,
+        "kind": "static state",
+        "static_storage": true,
+        "storage": "mission/mission_hal.c command outstanding tracking",
+        "symbols": [
+          "mission/mission_hal.c:s_cmd_outstanding",
+          "mission/mission_hal.c:s_cmd_tracking_ready"
+        ],
+        "layout": "uint32 outstanding 4 B + ready flag 1 B"
+      },
+      {
+        "name": "result_summary_state",
+        "owner": "04",
+        "bytes": 64,
+        "kind": "result control",
+        "static_storage": true,
+        "storage": "mission/result_store.c summary/counters",
+        "symbols": [
+          "mission/result_store.c:s_summary",
+          "mission/result_store.c:s_trace_count",
+          "mission/result_store.c:s_sample_count",
+          "mission/result_store.c:s_version",
+          "mission/result_store.c:s_replaced_run_id"
+        ],
+        "layout": "result_summary_t 48 B + trace/sample/version/replaced counters 16 B = 64 B"
+      },
+      {
+        "name": "result_trace",
+        "owner": "04",
+        "bytes": 4096,
+        "capacity": 256,
+        "item_size": 16,
+        "kind": "result trace table",
+        "static_storage": true,
+        "storage": "mission/result_store.c s_trace[256]",
+        "symbols": [
+          "mission/result_store.c:s_trace"
+        ],
+        "layout": "trace_record_t[256] = 256 * 16 B = 4096 B"
+      },
+      {
+        "name": "result_samples",
+        "owner": "04/05",
+        "bytes": 4608,
+        "capacity": 128,
+        "item_size": 36,
+        "kind": "sample record table",
+        "static_storage": true,
+        "storage": "mission/result_store.c s_samples[128]",
+        "symbols": [
+          "mission/result_store.c:s_samples"
+        ],
+        "layout": "sample_record_t[128] = 128 * 36 B = 4608 B"
+      },
+      {
+        "name": "protocol_cache",
+        "owner": "03",
+        "bytes": 4448,
+        "capacity": 8,
+        "item_size": 556,
+        "kind": "protocol request/response cache",
+        "static_storage": true,
+        "storage": "serial/route_service.c s_cache[8]",
+        "symbols": [
+          "serial/route_service.c:s_cache"
+        ],
+        "layout": "route_cache_entry_t[8] = 8 * 556 B = 4448 B"
+      },
+      {
+        "name": "protocol_work_state",
+        "owner": "03",
+        "bytes": 5213,
+        "kind": "static protocol buffers/state",
+        "static_storage": true,
+        "storage": "serial/route_service.c parser/tx/deferred/pending/rx/tx/page buffers and state",
+        "symbols": [
+          "serial/route_service.c:s_parser",
+          "serial/route_service.c:s_tx",
+          "serial/route_service.c:s_cache_next",
+          "serial/route_service.c:s_pending_stops",
+          "serial/route_service.c:s_pending_persist",
+          "serial/route_service.c:s_deferred",
+          "serial/route_service.c:s_deferred_len",
+          "serial/route_service.c:s_deferred_count",
+          "serial/route_service.c:s_priority_line",
+          "serial/route_service.c:s_priority_len",
+          "serial/route_service.c:s_priority_state",
+          "serial/route_service.c:s_input_body",
+          "serial/route_service.c:s_fields",
+          "serial/route_service.c:s_payload",
+          "serial/route_service.c:s_frame",
+          "serial/route_service.c:s_session",
+          "serial/route_service.c:s_high_water",
+          "serial/route_service.c:s_telemetry_enabled",
+          "serial/route_service.c:s_have_telemetry_time",
+          "serial/route_service.c:s_last_telemetry_ms",
+          "serial/route_service.c:s_stats",
+          "serial/route_service.c:s_last_result_run_id",
+          "serial/route_service.c:s_last_result_version",
+          "serial/route_service.c:s_result_replace_pending",
+          "serial/route_service.c:s_result_replace_run_id",
+          "serial/route_service.c:s_tx_payload",
+          "serial/route_service.c:s_tx_frame"
+        ],
+        "compiler_local_bytes": 416,
+        "compiler_local_patterns": [
+          "serial/route_service.c:trace_page.*",
+          "serial/route_service.c:sample_page.*"
+        ],
+        "layout": "route_service.c .data/.bss 9661 B minus s_cache 4448 B = 5213 B; includes STOP priority slot s_priority_line[257]+len4+state1 and 24 named protocol symbols above plus compiler-local trace_page[8]*16 + sample_page[8]*36 = 416 B counted in this module total once"
+      },
+      {
+        "name": "protocol_port_tx_messages",
+        "owner": "03",
+        "bytes": 512,
+        "kind": "static tx formatting buffers",
+        "static_storage": true,
+        "storage": "serial/protocol_port.c s_tx_control_msg + s_tx_telemetry_msg",
+        "symbols": [
+          "serial/protocol_port.c:s_tx_control_msg",
+          "serial/protocol_port.c:s_tx_telemetry_msg"
+        ],
+        "layout": "2 * ROUTE_PORT_LINE_MAX(256) = 512 B"
+      },
+      {
+        "name": "sampling_state",
+        "owner": "05",
+        "bytes": 189,
+        "kind": "static state",
+        "static_storage": true,
+        "storage": "sampling service/adc/pm25 static state",
+        "symbols": [
+          "sampling/sampling_service.c:s_initialized",
+          "sampling/sampling_service.c:s_busy",
+          "sampling/sampling_service.c:s_cancel_valid",
+          "sampling/sampling_service.c:s_cancel_run_id",
+          "sampling/sampling_service.c:s_cancel_job_seq",
+          "sampling/sampling_service.c:s_diag",
+          "sampling/sensor_adc.c:s_ready",
+          "sampling/sensor_adc.c:s_timer_ready",
+          "sampling/sensor_adc.c:s_locked",
+          "sampling/sensor_adc.c:s_session_budget_ms",
+          "sampling/sensor_adc.c:s_session_start_tick",
+          "sampling/sensor_adc.c:s_session_hz",
+          "sampling/sensor_adc.c:s_cpu_hz",
+          "sampling/sensor_adc.c:s_stats",
+          "sampling/sensor_pm25.c:s_initialized"
+        ],
+        "optional_symbols": [
+          "sampling/sensor_adc.c:s_locked_channel"
+        ],
+        "layout": "sampling_service.c 128 B + sensor_adc.c 60 B + sensor_pm25.c 1 B = 189 B (diagnostics cache included once; test-hook-only s_locked_channel is optional under release -Os with unchanged budget)"
+      },
+      {
+        "name": "platform_state",
+        "owner": "01/02",
+        "bytes": 30,
+        "kind": "static state",
+        "static_storage": true,
+        "storage": "board/flash/calibration persist/app static flags",
+        "symbols": [
+          "platform/board_init.c:s_led_mode",
+          "platform/board_init.c:s_led_on",
+          "platform/board_init.c:s_led_ticks",
+          "platform/board_init.c:s_reset_flags",
+          "platform/flash_store.c:s_io",
+          "platform/calibration_persist.c:s_generation",
+          "app/route_car_main.c:s_entry_called",
+          "app/route_car_main.c:s_startup_ok"
+        ],
+        "layout": "board_init 12 B + flash_store 12 B + calibration_persist 4 B + app flags 2 B = 30 B (symbols 28 B + 2 B alignment)"
+      },
+      {
+        "name": "platform_resources_state",
+        "owner": "01",
+        "bytes": 88,
+        "kind": "static state",
+        "static_storage": true,
+        "storage": "platform/route_car_resources.c s_state",
+        "symbols": [
+          "platform/route_car_resources.c:s_state"
+        ],
+        "layout": "resource handles/failure mask/heap snapshot state 88 B; four thread stacks (8192 B) are counted in threads and not duplicated here"
       }
     ],
     "peripherals": [
@@ -731,6 +1556,7 @@
         "irq": null,
         "vector": null,
         "init_owner": "motor",
+        "priority": "",
         "status": "reserved_for_02"
       },
       {
@@ -744,6 +1570,7 @@
         "irq": null,
         "vector": null,
         "init_owner": "motor",
+        "priority": "",
         "status": "reserved_for_02"
       },
       {
@@ -757,6 +1584,7 @@
         "irq": null,
         "vector": null,
         "init_owner": "motor",
+        "priority": "",
         "status": "reserved_for_02"
       },
       {
@@ -770,6 +1598,7 @@
         "irq": null,
         "vector": null,
         "init_owner": "motor",
+        "priority": "",
         "status": "reserved_for_02"
       },
       {
@@ -779,11 +1608,13 @@
           "PA3"
         ],
         "owner": "02",
-        "purpose": "M1 encoder EXINT2 strong vector",
+        "purpose": "M1 encoder strong Flash vector, NVIC priority 1",
         "irq": "EXINT2",
         "vector": "EXINT2_IRQHandler",
         "init_owner": "encoder",
-        "status": "reserved_for_02"
+        "priority": "1",
+        "status": "static_strong_vector_hw_unverified",
+        "hardware_verified": false
       },
       {
         "resource": "EXINT0 encoder M2",
@@ -792,11 +1623,13 @@
           "PB1"
         ],
         "owner": "02",
-        "purpose": "M2 encoder EXINT0 strong vector",
+        "purpose": "M2 encoder strong Flash vector, NVIC priority 1",
         "irq": "EXINT0",
         "vector": "EXINT0_IRQHandler",
         "init_owner": "encoder",
-        "status": "reserved_for_02"
+        "priority": "1",
+        "status": "static_strong_vector_hw_unverified",
+        "hardware_verified": false
       },
       {
         "resource": "EXINT15_10 encoder M3",
@@ -805,11 +1638,13 @@
           "PB12"
         ],
         "owner": "02",
-        "purpose": "M3 encoder EXINT15_10 strong vector",
+        "purpose": "M3 encoder strong Flash vector, shared lines 10-15, NVIC priority 1",
         "irq": "EXINT15_10",
         "vector": "EXINT15_10_IRQHandler",
         "init_owner": "encoder",
-        "status": "reserved_for_02"
+        "priority": "1",
+        "status": "static_strong_vector_hw_unverified",
+        "hardware_verified": false
       },
       {
         "resource": "EXINT9_5 encoder M4",
@@ -818,11 +1653,13 @@
           "PB8"
         ],
         "owner": "02",
-        "purpose": "M4 encoder EXINT9_5 strong vector",
+        "purpose": "M4 encoder strong Flash vector, shared lines 5-9, NVIC priority 1",
         "irq": "EXINT9_5",
         "vector": "EXINT9_5_IRQHandler",
         "init_owner": "encoder",
-        "status": "reserved_for_02"
+        "priority": "1",
+        "status": "static_strong_vector_hw_unverified",
+        "hardware_verified": false
       },
       {
         "resource": "USART1",
@@ -835,6 +1672,7 @@
         "irq": "USART1",
         "vector": "USART1_IRQHandler",
         "init_owner": "uart1_port",
+        "priority": "2",
         "status": "implemented_01"
       },
       {
@@ -847,6 +1685,7 @@
         "irq": null,
         "vector": null,
         "init_owner": "sensor_adc",
+        "priority": "",
         "status": "reserved_for_05"
       },
       {
@@ -859,6 +1698,7 @@
         "irq": null,
         "vector": null,
         "init_owner": "sensor_adc",
+        "priority": "",
         "status": "reserved_for_05"
       },
       {
@@ -871,6 +1711,7 @@
         "irq": null,
         "vector": null,
         "init_owner": "sensor_adc",
+        "priority": "",
         "status": "reserved_for_05"
       },
       {
@@ -883,16 +1724,18 @@
         "irq": null,
         "vector": null,
         "init_owner": "board_init",
+        "priority": "",
         "status": "implemented_01"
       },
       {
         "resource": "TMR3",
         "pins": [],
         "owner": "05",
-        "purpose": "PM2.5 pulse timing, internal 1 MHz, no pin mux",
+        "purpose": "PM2.5 pulse timing, internal 1 MHz, no pin mux, priority below encoder",
         "irq": null,
         "vector": null,
         "init_owner": "sensor_adc",
+        "priority": "",
         "status": "reserved_for_05"
       },
       {
@@ -903,6 +1746,7 @@
         "irq": "SysTick",
         "vector": "OsTickHandler",
         "init_owner": "kernel",
+        "priority": "kernel",
         "status": "kernel"
       }
     ],
@@ -911,7 +1755,7 @@
         {
           "name": "motion",
           "owner": "02/04",
-          "stack_bytes": 2048,
+          "stack_bytes": 4096,
           "priority": "above_normal",
           "period_ms": 10,
           "static_storage": true,
@@ -921,7 +1765,7 @@
         {
           "name": "serial_rx_cmd",
           "owner": "03",
-          "stack_bytes": 2048,
+          "stack_bytes": 4096,
           "priority": "normal",
           "static_storage": true,
           "storage": "static stack_mem s_serial_rx_stack",
@@ -930,7 +1774,7 @@
         {
           "name": "serial_tx",
           "owner": "03",
-          "stack_bytes": 2048,
+          "stack_bytes": 4096,
           "priority": "normal",
           "static_storage": true,
           "storage": "static stack_mem s_serial_tx_stack",
@@ -939,7 +1783,7 @@
         {
           "name": "sampling",
           "owner": "05",
-          "stack_bytes": 2048,
+          "stack_bytes": 4096,
           "priority": "normal",
           "static_storage": true,
           "storage": "static stack_mem s_sampling_stack",
@@ -1028,10 +1872,379 @@
           "name": "rx_ring",
           "owner": "01/03",
           "bytes": 1024,
+          "capacity": 1024,
+          "item_size": 1,
           "kind": "static byte ring",
           "static_storage": true,
           "storage": "serial/uart1_port.c s_rx_ring[1024]",
+          "symbols": [
+            "serial/uart1_port.c:s_rx_ring"
+          ],
+          "layout": "USART1 RX ring 1024 B",
           "create_order": 14
+        },
+        {
+          "name": "tx_ring",
+          "owner": "01/03",
+          "bytes": 512,
+          "capacity": 512,
+          "item_size": 1,
+          "kind": "static byte ring",
+          "static_storage": true,
+          "storage": "serial/uart1_port.c s_tx_ring[512]",
+          "symbols": [
+            "serial/uart1_port.c:s_tx_ring"
+          ],
+          "layout": "USART1 TX ring 512 B"
+        },
+        {
+          "name": "uart_port_state",
+          "owner": "01/03",
+          "bytes": 65,
+          "kind": "static state",
+          "static_storage": true,
+          "storage": "serial/uart1_port.c ring cursors/stats/init flags",
+          "symbols": [
+            "serial/uart1_port.c:s_rx_head",
+            "serial/uart1_port.c:s_rx_tail",
+            "serial/uart1_port.c:s_tx_head",
+            "serial/uart1_port.c:s_tx_tail",
+            "serial/uart1_port.c:s_tx_inflight",
+            "serial/uart1_port.c:s_tx_writer_busy",
+            "serial/uart1_port.c:s_stats",
+            "serial/uart1_port.c:s_initialized"
+          ],
+          "layout": "ring cursors/TX state/uart1_port_stats_t(40)+initialized = 65 B"
+        },
+        {
+          "name": "motion_control_state",
+          "owner": "02",
+          "bytes": 536,
+          "kind": "static state",
+          "static_storage": true,
+          "storage": "motion/motion_control.c pose/wheel/test state",
+          "symbols": [
+            "motion/motion_control.c:s_initialized",
+            "motion/motion_control.c:s_motor_ok",
+            "motion/motion_control.c:s_pose",
+            "motion/motion_control.c:s_wheel_state",
+            "motion/motion_control.c:s_wheel_rt",
+            "motion/motion_control.c:s_dt_stats",
+            "motion/motion_control.c:s_cmd_mode",
+            "motion/motion_control.c:s_cmd_speed_mm_s",
+            "motion/motion_control.c:s_cmd_heading_mdeg",
+            "motion/motion_control.c:s_cmd_turn_rate_mdeg_s",
+            "motion/motion_control.c:s_pending_valid",
+            "motion/motion_control.c:s_pending_request",
+            "motion/motion_control.c:s_stop_requested",
+            "motion/motion_control.c:s_test_active",
+            "motion/motion_control.c:s_test",
+            "motion/motion_control.c:s_dist_remainder",
+            "motion/motion_control.c:s_prev_counts_per_m",
+            "motion/motion_control.c:s_heading_remainder",
+            "motion/motion_control.c:s_prev_track",
+            "motion/motion_control.c:s_prev_turn_scale",
+            "motion/motion_control.c:s_fault_wheel_mask",
+            "motion/motion_control.c:s_last_tick",
+            "motion/motion_control.c:s_last_tick_hz",
+            "motion/motion_control.c:s_have_last_tick",
+            "motion/motion_control.c:s_tick_remainder"
+          ],
+          "layout": "motion_control.c .bss 536 B (pose 24 + wheel_state 112 + wheel_rt 128 + dt_stats 56 + test 88 + control/remainders and alignment padding)"
+        },
+        {
+          "name": "motion_calibration_state",
+          "owner": "02",
+          "bytes": 128,
+          "kind": "static state",
+          "static_storage": true,
+          "storage": "motion/calibration.c s_state/s_sections_set/s_backend",
+          "symbols": [
+            "motion/calibration.c:s_state",
+            "motion/calibration.c:s_sections_set",
+            "motion/calibration.c:s_backend"
+          ],
+          "layout": "calibration_state_t 116 B + sections_set 4 B + backend 8 B"
+        },
+        {
+          "name": "motion_calibration_diag_state",
+          "owner": "02",
+          "bytes": 4,
+          "kind": "static state",
+          "static_storage": true,
+          "storage": "motion/calibration_diag.c s_dispatcher",
+          "symbols": [
+            "motion/calibration_diag.c:s_dispatcher"
+          ],
+          "layout": "local CALIBRATE diagnostic dispatcher pointer 4 B (motion local diag integration)"
+        },
+        {
+          "name": "motion_aux_state",
+          "owner": "02",
+          "bytes": 17,
+          "kind": "static state",
+          "static_storage": true,
+          "storage": "motion/encoder.c s_encoder_counts + motor_driver.c s_motor_ready",
+          "symbols": [
+            "motion/encoder.c:s_encoder_counts",
+            "motion/motor_driver.c:s_motor_ready"
+          ],
+          "layout": "4*int32 encoder counts 16 B + motor ready flag 1 B"
+        },
+        {
+          "name": "mission_shared_state",
+          "owner": "04",
+          "bytes": 357,
+          "kind": "static state",
+          "static_storage": true,
+          "storage": "mission/polyline_mission.c s_shared + s_initialized",
+          "symbols": [
+            "mission/polyline_mission.c:s_shared",
+            "mission/polyline_mission.c:s_initialized"
+          ],
+          "layout": "mission_shared_t shared control/status snapshot 356 B + init flag 1 B"
+        },
+        {
+          "name": "mission_worker_state",
+          "owner": "04",
+          "bytes": 1880,
+          "kind": "mission worker/segment table",
+          "static_storage": true,
+          "storage": "mission/polyline_mission.c s_worker",
+          "symbols": [
+            "mission/polyline_mission.c:s_worker"
+          ],
+          "layout": "single top-level symbol s_worker = route_data_t route copy (400 B) + mission_segment_t segments[31] (31*44=1364 B) + 116 B worker control; nested arrays counted once here"
+        },
+        {
+          "name": "route_staging",
+          "owner": "03/04",
+          "bytes": 400,
+          "kind": "route data",
+          "static_storage": true,
+          "storage": "mission/route_store.c s_staging",
+          "symbols": [
+            "mission/route_store.c:s_staging"
+          ],
+          "layout": "route_data_t staging: 16 B header + 32 * 12 B route_point_t = 400 B; nested points counted once"
+        },
+        {
+          "name": "route_active",
+          "owner": "03/04",
+          "bytes": 400,
+          "kind": "route data",
+          "static_storage": true,
+          "storage": "mission/route_store.c s_active",
+          "symbols": [
+            "mission/route_store.c:s_active"
+          ],
+          "layout": "route_data_t active: 16 B header + 32 * 12 B route_point_t = 400 B; nested points counted once"
+        },
+        {
+          "name": "route_store_state",
+          "owner": "03/04",
+          "bytes": 20,
+          "kind": "static state",
+          "static_storage": true,
+          "storage": "mission/route_store.c staging bitmap/flags/ids",
+          "symbols": [
+            "mission/route_store.c:s_staging_bits",
+            "mission/route_store.c:s_has_staging",
+            "mission/route_store.c:s_has_active",
+            "mission/route_store.c:s_high_water",
+            "mission/route_store.c:s_staging_last_ms"
+          ],
+          "optional_symbols": [
+            "mission/route_store.c:s_staging_id"
+          ],
+          "layout": "required state symbols 14 B + optional write-only s_staging_id 4 B (+2 B alignment) = 20 B budget; release -Os may eliminate s_staging_id while budget is unchanged"
+        },
+        {
+          "name": "mission_hal_state",
+          "owner": "04",
+          "bytes": 5,
+          "kind": "static state",
+          "static_storage": true,
+          "storage": "mission/mission_hal.c command outstanding tracking",
+          "symbols": [
+            "mission/mission_hal.c:s_cmd_outstanding",
+            "mission/mission_hal.c:s_cmd_tracking_ready"
+          ],
+          "layout": "uint32 outstanding 4 B + ready flag 1 B"
+        },
+        {
+          "name": "result_summary_state",
+          "owner": "04",
+          "bytes": 64,
+          "kind": "result control",
+          "static_storage": true,
+          "storage": "mission/result_store.c summary/counters",
+          "symbols": [
+            "mission/result_store.c:s_summary",
+            "mission/result_store.c:s_trace_count",
+            "mission/result_store.c:s_sample_count",
+            "mission/result_store.c:s_version",
+            "mission/result_store.c:s_replaced_run_id"
+          ],
+          "layout": "result_summary_t 48 B + trace/sample/version/replaced counters 16 B = 64 B"
+        },
+        {
+          "name": "result_trace",
+          "owner": "04",
+          "bytes": 4096,
+          "capacity": 256,
+          "item_size": 16,
+          "kind": "result trace table",
+          "static_storage": true,
+          "storage": "mission/result_store.c s_trace[256]",
+          "symbols": [
+            "mission/result_store.c:s_trace"
+          ],
+          "layout": "trace_record_t[256] = 256 * 16 B = 4096 B"
+        },
+        {
+          "name": "result_samples",
+          "owner": "04/05",
+          "bytes": 4608,
+          "capacity": 128,
+          "item_size": 36,
+          "kind": "sample record table",
+          "static_storage": true,
+          "storage": "mission/result_store.c s_samples[128]",
+          "symbols": [
+            "mission/result_store.c:s_samples"
+          ],
+          "layout": "sample_record_t[128] = 128 * 36 B = 4608 B"
+        },
+        {
+          "name": "protocol_cache",
+          "owner": "03",
+          "bytes": 4448,
+          "capacity": 8,
+          "item_size": 556,
+          "kind": "protocol request/response cache",
+          "static_storage": true,
+          "storage": "serial/route_service.c s_cache[8]",
+          "symbols": [
+            "serial/route_service.c:s_cache"
+          ],
+          "layout": "route_cache_entry_t[8] = 8 * 556 B = 4448 B"
+        },
+        {
+          "name": "protocol_work_state",
+          "owner": "03",
+          "bytes": 5213,
+          "kind": "static protocol buffers/state",
+          "static_storage": true,
+          "storage": "serial/route_service.c parser/tx/deferred/pending/rx/tx/page buffers and state",
+          "symbols": [
+            "serial/route_service.c:s_parser",
+            "serial/route_service.c:s_tx",
+            "serial/route_service.c:s_cache_next",
+            "serial/route_service.c:s_pending_stops",
+            "serial/route_service.c:s_pending_persist",
+            "serial/route_service.c:s_deferred",
+            "serial/route_service.c:s_deferred_len",
+            "serial/route_service.c:s_deferred_count",
+            "serial/route_service.c:s_priority_line",
+            "serial/route_service.c:s_priority_len",
+            "serial/route_service.c:s_priority_state",
+            "serial/route_service.c:s_input_body",
+            "serial/route_service.c:s_fields",
+            "serial/route_service.c:s_payload",
+            "serial/route_service.c:s_frame",
+            "serial/route_service.c:s_session",
+            "serial/route_service.c:s_high_water",
+            "serial/route_service.c:s_telemetry_enabled",
+            "serial/route_service.c:s_have_telemetry_time",
+            "serial/route_service.c:s_last_telemetry_ms",
+            "serial/route_service.c:s_stats",
+            "serial/route_service.c:s_last_result_run_id",
+            "serial/route_service.c:s_last_result_version",
+            "serial/route_service.c:s_result_replace_pending",
+            "serial/route_service.c:s_result_replace_run_id",
+            "serial/route_service.c:s_tx_payload",
+            "serial/route_service.c:s_tx_frame"
+          ],
+          "compiler_local_bytes": 416,
+          "compiler_local_patterns": [
+            "serial/route_service.c:trace_page.*",
+            "serial/route_service.c:sample_page.*"
+          ],
+          "layout": "route_service.c .data/.bss 9661 B minus s_cache 4448 B = 5213 B; includes STOP priority slot s_priority_line[257]+len4+state1 and 24 named protocol symbols above plus compiler-local trace_page[8]*16 + sample_page[8]*36 = 416 B counted in this module total once"
+        },
+        {
+          "name": "protocol_port_tx_messages",
+          "owner": "03",
+          "bytes": 512,
+          "kind": "static tx formatting buffers",
+          "static_storage": true,
+          "storage": "serial/protocol_port.c s_tx_control_msg + s_tx_telemetry_msg",
+          "symbols": [
+            "serial/protocol_port.c:s_tx_control_msg",
+            "serial/protocol_port.c:s_tx_telemetry_msg"
+          ],
+          "layout": "2 * ROUTE_PORT_LINE_MAX(256) = 512 B"
+        },
+        {
+          "name": "sampling_state",
+          "owner": "05",
+          "bytes": 189,
+          "kind": "static state",
+          "static_storage": true,
+          "storage": "sampling service/adc/pm25 static state",
+          "symbols": [
+            "sampling/sampling_service.c:s_initialized",
+            "sampling/sampling_service.c:s_busy",
+            "sampling/sampling_service.c:s_cancel_valid",
+            "sampling/sampling_service.c:s_cancel_run_id",
+            "sampling/sampling_service.c:s_cancel_job_seq",
+            "sampling/sampling_service.c:s_diag",
+            "sampling/sensor_adc.c:s_ready",
+            "sampling/sensor_adc.c:s_timer_ready",
+            "sampling/sensor_adc.c:s_locked",
+            "sampling/sensor_adc.c:s_session_budget_ms",
+            "sampling/sensor_adc.c:s_session_start_tick",
+            "sampling/sensor_adc.c:s_session_hz",
+            "sampling/sensor_adc.c:s_cpu_hz",
+            "sampling/sensor_adc.c:s_stats",
+            "sampling/sensor_pm25.c:s_initialized"
+          ],
+          "optional_symbols": [
+            "sampling/sensor_adc.c:s_locked_channel"
+          ],
+          "layout": "sampling_service.c 128 B + sensor_adc.c 60 B + sensor_pm25.c 1 B = 189 B (diagnostics cache included once; test-hook-only s_locked_channel is optional under release -Os with unchanged budget)"
+        },
+        {
+          "name": "platform_state",
+          "owner": "01/02",
+          "bytes": 30,
+          "kind": "static state",
+          "static_storage": true,
+          "storage": "board/flash/calibration persist/app static flags",
+          "symbols": [
+            "platform/board_init.c:s_led_mode",
+            "platform/board_init.c:s_led_on",
+            "platform/board_init.c:s_led_ticks",
+            "platform/board_init.c:s_reset_flags",
+            "platform/flash_store.c:s_io",
+            "platform/calibration_persist.c:s_generation",
+            "app/route_car_main.c:s_entry_called",
+            "app/route_car_main.c:s_startup_ok"
+          ],
+          "layout": "board_init 12 B + flash_store 12 B + calibration_persist 4 B + app flags 2 B = 30 B (symbols 28 B + 2 B alignment)"
+        },
+        {
+          "name": "platform_resources_state",
+          "owner": "01",
+          "bytes": 88,
+          "kind": "static state",
+          "static_storage": true,
+          "storage": "platform/route_car_resources.c s_state",
+          "symbols": [
+            "platform/route_car_resources.c:s_state"
+          ],
+          "layout": "resource handles/failure mask/heap snapshot state 88 B; four thread stacks (8192 B) are counted in threads and not duplicated here"
         }
       ],
       "peripherals": [
@@ -1046,6 +2259,7 @@
           "irq": null,
           "vector": null,
           "init_owner": "motor",
+          "priority": "",
           "status": "reserved_for_02"
         },
         {
@@ -1059,6 +2273,7 @@
           "irq": null,
           "vector": null,
           "init_owner": "motor",
+          "priority": "",
           "status": "reserved_for_02"
         },
         {
@@ -1072,6 +2287,7 @@
           "irq": null,
           "vector": null,
           "init_owner": "motor",
+          "priority": "",
           "status": "reserved_for_02"
         },
         {
@@ -1085,6 +2301,7 @@
           "irq": null,
           "vector": null,
           "init_owner": "motor",
+          "priority": "",
           "status": "reserved_for_02"
         },
         {
@@ -1094,11 +2311,13 @@
             "PA3"
           ],
           "owner": "02",
-          "purpose": "M1 encoder EXINT2 strong vector",
+          "purpose": "M1 encoder strong Flash vector, NVIC priority 1",
           "irq": "EXINT2",
           "vector": "EXINT2_IRQHandler",
           "init_owner": "encoder",
-          "status": "reserved_for_02"
+          "priority": "1",
+          "status": "static_strong_vector_hw_unverified",
+          "hardware_verified": false
         },
         {
           "resource": "EXINT0 encoder M2",
@@ -1107,11 +2326,13 @@
             "PB1"
           ],
           "owner": "02",
-          "purpose": "M2 encoder EXINT0 strong vector",
+          "purpose": "M2 encoder strong Flash vector, NVIC priority 1",
           "irq": "EXINT0",
           "vector": "EXINT0_IRQHandler",
           "init_owner": "encoder",
-          "status": "reserved_for_02"
+          "priority": "1",
+          "status": "static_strong_vector_hw_unverified",
+          "hardware_verified": false
         },
         {
           "resource": "EXINT15_10 encoder M3",
@@ -1120,11 +2341,13 @@
             "PB12"
           ],
           "owner": "02",
-          "purpose": "M3 encoder EXINT15_10 strong vector",
+          "purpose": "M3 encoder strong Flash vector, shared lines 10-15, NVIC priority 1",
           "irq": "EXINT15_10",
           "vector": "EXINT15_10_IRQHandler",
           "init_owner": "encoder",
-          "status": "reserved_for_02"
+          "priority": "1",
+          "status": "static_strong_vector_hw_unverified",
+          "hardware_verified": false
         },
         {
           "resource": "EXINT9_5 encoder M4",
@@ -1133,11 +2356,13 @@
             "PB8"
           ],
           "owner": "02",
-          "purpose": "M4 encoder EXINT9_5 strong vector",
+          "purpose": "M4 encoder strong Flash vector, shared lines 5-9, NVIC priority 1",
           "irq": "EXINT9_5",
           "vector": "EXINT9_5_IRQHandler",
           "init_owner": "encoder",
-          "status": "reserved_for_02"
+          "priority": "1",
+          "status": "static_strong_vector_hw_unverified",
+          "hardware_verified": false
         },
         {
           "resource": "USART1",
@@ -1150,6 +2375,7 @@
           "irq": "USART1",
           "vector": "USART1_IRQHandler",
           "init_owner": "uart1_port",
+          "priority": "2",
           "status": "implemented_01"
         },
         {
@@ -1162,6 +2388,7 @@
           "irq": null,
           "vector": null,
           "init_owner": "sensor_adc",
+          "priority": "",
           "status": "reserved_for_05"
         },
         {
@@ -1174,6 +2401,7 @@
           "irq": null,
           "vector": null,
           "init_owner": "sensor_adc",
+          "priority": "",
           "status": "reserved_for_05"
         },
         {
@@ -1186,6 +2414,7 @@
           "irq": null,
           "vector": null,
           "init_owner": "sensor_adc",
+          "priority": "",
           "status": "reserved_for_05"
         },
         {
@@ -1198,16 +2427,18 @@
           "irq": null,
           "vector": null,
           "init_owner": "board_init",
+          "priority": "",
           "status": "implemented_01"
         },
         {
           "resource": "TMR3",
           "pins": [],
           "owner": "05",
-          "purpose": "PM2.5 pulse timing, internal 1 MHz, no pin mux",
+          "purpose": "PM2.5 pulse timing, internal 1 MHz, no pin mux, priority below encoder",
           "irq": null,
           "vector": null,
           "init_owner": "sensor_adc",
+          "priority": "",
           "status": "reserved_for_05"
         },
         {
@@ -1218,6 +2449,7 @@
           "irq": "SysTick",
           "vector": "OsTickHandler",
           "init_owner": "kernel",
+          "priority": "kernel",
           "status": "kernel"
         }
       ],
@@ -1239,26 +2471,448 @@
         "threads": 4,
         "queues": 5,
         "mutexes": 4,
-        "buffers": 1,
+        "buffers": 22,
         "peripherals": 15
       },
       "static_budget_estimate": {
-        "thread_stacks_bytes": 8192,
+        "thread_stacks_bytes": 16384,
         "queue_storage_bytes": 3200,
-        "buffer_bytes": 1024,
+        "buffer_bytes": 24596,
+        "buffer_count": 22,
+        "buffer_symbol_count": 116,
+        "buffer_required_symbol_count": 114,
+        "buffer_optional_symbol_count": 2,
         "mutex_count": 4,
-        "static_total_bytes": 12416
+        "static_total_bytes": 44180
+      },
+      "map_size": {
+        "declared": {
+          "thread_stacks_bytes": 16384,
+          "queue_storage_bytes": 3200,
+          "buffer_bytes": 24596,
+          "buffer_count": 22,
+          "buffer_symbol_count": 116,
+          "buffer_required_symbol_count": 114,
+          "buffer_optional_symbol_count": 2,
+          "mutex_count": 4,
+          "static_total_bytes": 44180
+        },
+        "map": {
+          "flash_base": "0x08000000",
+          "flash_limit": "0x0803f000",
+          "flash_limit_bytes": 258048,
+          "flash_bin_bytes": 214996,
+          "flash_used_bytes": 217088,
+          "flash_end_symbol": 134434816,
+          "ram_base": "0x20000000",
+          "ram_size_bytes": 98304,
+          "ram_static_bytes": 46352,
+          "ram_accounted_bytes": 98304,
+          "flash_sections": {
+            ".isr_vector": {
+              "address": 134217728,
+              "size": 388
+            },
+            ".text": {
+              "address": 134218128,
+              "size": 171508
+            },
+            ".vfp11_veneer": {
+              "address": 134389636,
+              "size": 0
+            },
+            ".v4_bx": {
+              "address": 134389636,
+              "size": 0
+            },
+            ".iplt": {
+              "address": 134389636,
+              "size": 0
+            },
+            ".rodata": {
+              "address": 134389672,
+              "size": 41612
+            },
+            ".ARM": {
+              "address": 134431284,
+              "size": 8
+            },
+            ".rel.dyn": {
+              "address": 134431292,
+              "size": 0
+            },
+            ".preinit_array": {
+              "address": 134431292,
+              "size": 0
+            },
+            ".init_array": {
+              "address": 134431292,
+              "size": 4
+            },
+            ".fini_array": {
+              "address": 134431296,
+              "size": 4
+            },
+            ".data": {
+              "address": 536870912,
+              "size": 1424
+            },
+            ".igot.plt": {
+              "address": 536872336,
+              "size": 0
+            },
+            ".bss": {
+              "address": 536872336,
+              "size": 44928
+            }
+          },
+          "ram_sections": {
+            ".data": {
+              "address": 536870912,
+              "size": 1424
+            },
+            ".igot.plt": {
+              "address": 536872336,
+              "size": 0
+            },
+            ".bss": {
+              "address": 536872336,
+              "size": 44928
+            }
+          }
+        },
+        "map_size_bytes": 46352
+      },
+      "buffer_symbol_budgets": {
+        "pass": true,
+        "checks": {
+          "buffer_symbols_resolved_from_real_binary": true,
+          "buffer_symbol_budget_declaration_pass": true,
+          "buffer_symbol_budget_map_consistent": true,
+          "buffer_symbols_in_ram": true,
+          "buffer_symbols_no_duplicate_counting": true
+        },
+        "symbol_source": "elf_file_local_symbols",
+        "elf_file_scopes": 93,
+        "resolved_symbol_count": 114,
+        "resolved_required_symbol_count": 114,
+        "resolved_optional_symbol_count": 0,
+        "missing_symbols": [],
+        "missing_required_symbols": [],
+        "missing_optional_symbols": [
+          "mission/route_store.c:s_staging_id",
+          "sampling/sensor_adc.c:s_locked_channel"
+        ],
+        "optional_symbols_present": [],
+        "optional_symbols_absent": [
+          "mission/route_store.c:s_staging_id",
+          "sampling/sensor_adc.c:s_locked_channel"
+        ],
+        "ambiguous_symbols": {},
+        "duplicate_declared_symbols": {},
+        "duplicate_resolved_symbols": {},
+        "duplicate_elf_symbols": {},
+        "cross_tu_same_name_symbols": {
+          "s_high_water": [
+            "route_service.c",
+            "route_store.c"
+          ],
+          "s_initialized": [
+            "motion_control.c",
+            "polyline_mission.c",
+            "sampling_service.c",
+            "sensor_pm25.c",
+            "uart1_port.c"
+          ],
+          "s_state": [
+            "calibration.c",
+            "route_car_resources.c"
+          ],
+          "s_stats": [
+            "route_service.c",
+            "sensor_adc.c",
+            "uart1_port.c"
+          ]
+        },
+        "over_budget_errors": [],
+        "listed_symbol_bytes_total": 24127,
+        "compiler_local_bytes_total": 416,
+        "effective_buffer_bytes_total": 24543,
+        "registered_buffer_bytes": 24596,
+        "map_static_ram_bytes": 46352
       }
+    },
+    "map_size": {
+      "declared": {
+        "thread_stacks_bytes": 16384,
+        "queue_storage_bytes": 3200,
+        "buffer_bytes": 24596,
+        "buffer_count": 22,
+        "buffer_symbol_count": 116,
+        "buffer_required_symbol_count": 114,
+        "buffer_optional_symbol_count": 2,
+        "mutex_count": 4,
+        "static_total_bytes": 44180
+      },
+      "map": {
+        "flash_base": "0x08000000",
+        "flash_limit": "0x0803f000",
+        "flash_limit_bytes": 258048,
+        "flash_bin_bytes": 214996,
+        "flash_used_bytes": 217088,
+        "flash_end_symbol": 134434816,
+        "ram_base": "0x20000000",
+        "ram_size_bytes": 98304,
+        "ram_static_bytes": 46352,
+        "ram_accounted_bytes": 98304,
+        "flash_sections": {
+          ".isr_vector": {
+            "address": 134217728,
+            "size": 388
+          },
+          ".text": {
+            "address": 134218128,
+            "size": 171508
+          },
+          ".vfp11_veneer": {
+            "address": 134389636,
+            "size": 0
+          },
+          ".v4_bx": {
+            "address": 134389636,
+            "size": 0
+          },
+          ".iplt": {
+            "address": 134389636,
+            "size": 0
+          },
+          ".rodata": {
+            "address": 134389672,
+            "size": 41612
+          },
+          ".ARM": {
+            "address": 134431284,
+            "size": 8
+          },
+          ".rel.dyn": {
+            "address": 134431292,
+            "size": 0
+          },
+          ".preinit_array": {
+            "address": 134431292,
+            "size": 0
+          },
+          ".init_array": {
+            "address": 134431292,
+            "size": 4
+          },
+          ".fini_array": {
+            "address": 134431296,
+            "size": 4
+          },
+          ".data": {
+            "address": 536870912,
+            "size": 1424
+          },
+          ".igot.plt": {
+            "address": 536872336,
+            "size": 0
+          },
+          ".bss": {
+            "address": 536872336,
+            "size": 44928
+          }
+        },
+        "ram_sections": {
+          ".data": {
+            "address": 536870912,
+            "size": 1424
+          },
+          ".igot.plt": {
+            "address": 536872336,
+            "size": 0
+          },
+          ".bss": {
+            "address": 536872336,
+            "size": 44928
+          }
+        }
+      },
+      "map_size_bytes": 46352
+    },
+    "buffer_symbol_budgets": {
+      "pass": true,
+      "checks": {
+        "buffer_symbols_resolved_from_real_binary": true,
+        "buffer_symbol_budget_declaration_pass": true,
+        "buffer_symbol_budget_map_consistent": true,
+        "buffer_symbols_in_ram": true,
+        "buffer_symbols_no_duplicate_counting": true
+      },
+      "symbol_source": "elf_file_local_symbols",
+      "elf_file_scopes": 93,
+      "resolved_symbol_count": 114,
+      "resolved_required_symbol_count": 114,
+      "resolved_optional_symbol_count": 0,
+      "missing_symbols": [],
+      "missing_required_symbols": [],
+      "missing_optional_symbols": [
+        "mission/route_store.c:s_staging_id",
+        "sampling/sensor_adc.c:s_locked_channel"
+      ],
+      "optional_symbols_present": [],
+      "optional_symbols_absent": [
+        "mission/route_store.c:s_staging_id",
+        "sampling/sensor_adc.c:s_locked_channel"
+      ],
+      "ambiguous_symbols": {},
+      "duplicate_declared_symbols": {},
+      "duplicate_resolved_symbols": {},
+      "duplicate_elf_symbols": {},
+      "cross_tu_same_name_symbols": {
+        "s_high_water": [
+          "route_service.c",
+          "route_store.c"
+        ],
+        "s_initialized": [
+          "motion_control.c",
+          "polyline_mission.c",
+          "sampling_service.c",
+          "sensor_pm25.c",
+          "uart1_port.c"
+        ],
+        "s_state": [
+          "calibration.c",
+          "route_car_resources.c"
+        ],
+        "s_stats": [
+          "route_service.c",
+          "sensor_adc.c",
+          "uart1_port.c"
+        ]
+      },
+      "over_budget_errors": [],
+      "listed_symbol_bytes_total": 24127,
+      "compiler_local_bytes_total": 416,
+      "effective_buffer_bytes_total": 24543,
+      "registered_buffer_bytes": 24596,
+      "map_static_ram_bytes": 46352
     }
   },
   "foundation_check": {
     "file": "evidence/build/foundation_check.json",
-    "sha256": "b615cb3f7e86f2b140a4c721bdc2492338c4c3d28bfcca0e2b3855e8827a00be",
+    "sha256": "736e4ffd553490cf42a57a350e52afd495d5908c90b21880f4045503fef3b518",
     "pass": true,
-    "checks_total": 27,
-    "failed_checks": []
+    "checks_total": 39,
+    "failed_checks": [],
+    "variant": "release",
+    "diagnostic": false
   },
   "test_hooks": [],
+  "test_hooks_detail": {
+    "diagnostic": false,
+    "required_symbols": [],
+    "foundation_symbols": [],
+    "foundation_strings": []
+  },
+  "resource_table_map_size": {
+    "declared": {
+      "thread_stacks_bytes": 16384,
+      "queue_storage_bytes": 3200,
+      "buffer_bytes": 24596,
+      "buffer_count": 22,
+      "buffer_symbol_count": 116,
+      "buffer_required_symbol_count": 114,
+      "buffer_optional_symbol_count": 2,
+      "mutex_count": 4,
+      "static_total_bytes": 44180
+    },
+    "map": {
+      "flash_base": "0x08000000",
+      "flash_limit": "0x0803f000",
+      "flash_limit_bytes": 258048,
+      "flash_bin_bytes": 214996,
+      "flash_used_bytes": 217088,
+      "flash_end_symbol": 134434816,
+      "ram_base": "0x20000000",
+      "ram_size_bytes": 98304,
+      "ram_static_bytes": 46352,
+      "ram_accounted_bytes": 98304,
+      "flash_sections": {
+        ".isr_vector": {
+          "address": 134217728,
+          "size": 388
+        },
+        ".text": {
+          "address": 134218128,
+          "size": 171508
+        },
+        ".vfp11_veneer": {
+          "address": 134389636,
+          "size": 0
+        },
+        ".v4_bx": {
+          "address": 134389636,
+          "size": 0
+        },
+        ".iplt": {
+          "address": 134389636,
+          "size": 0
+        },
+        ".rodata": {
+          "address": 134389672,
+          "size": 41612
+        },
+        ".ARM": {
+          "address": 134431284,
+          "size": 8
+        },
+        ".rel.dyn": {
+          "address": 134431292,
+          "size": 0
+        },
+        ".preinit_array": {
+          "address": 134431292,
+          "size": 0
+        },
+        ".init_array": {
+          "address": 134431292,
+          "size": 4
+        },
+        ".fini_array": {
+          "address": 134431296,
+          "size": 4
+        },
+        ".data": {
+          "address": 536870912,
+          "size": 1424
+        },
+        ".igot.plt": {
+          "address": 536872336,
+          "size": 0
+        },
+        ".bss": {
+          "address": 536872336,
+          "size": 44928
+        }
+      },
+      "ram_sections": {
+        ".data": {
+          "address": 536870912,
+          "size": 1424
+        },
+        ".igot.plt": {
+          "address": 536872336,
+          "size": 0
+        },
+        ".bss": {
+          "address": 536872336,
+          "size": 44928
+        }
+      }
+    },
+    "map_size_bytes": 46352
+  },
   "build_info": {
     "generator": "firmware/scripts/route_car_build.py",
     "verify_script": "firmware/scripts/verify_foundation.py",
@@ -1266,9 +2920,12 @@
       "format": "json",
       "path": "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/platform/route_car_resources.json",
       "relative_path": "platform/route_car_resources.json",
-      "sha256": "d771b676ca1374b0ca7f923692a8190d37fa5c342edd9618eddfc0c23a02820e",
+      "sha256": "fd12d9365bed7b233da554efc05df5b38b34998db049e7aa144764b01294de6a",
       "export_complete": true
-    }
+    },
+    "build_variant": "release",
+    "diagnostic": false,
+    "macro": null
   },
   "test_records": {
     "host": [
@@ -1280,11 +2937,25 @@
     ],
     "evidence_index": "evidence/index.json"
   },
-  "previous_version": null,
+  "previous_version": {
+    "version": "20261221T212410Z-55a7a165",
+    "archive_dir": "versions/20261221T212410Z-55a7a165",
+    "manifest_sha256": "e2310ac707e99b8bf4a1d243658d4ac496140b4848896be9a79ce23ca1d00ee5",
+    "bin_sha256": "55a7a165154146028e45bc284888fba55f5834970b3cc30ab5c896a196fb2bad",
+    "existing_files": [
+      "route_car.bin",
+      "route_car.elf",
+      "route_car.hex",
+      "route_car.map",
+      "manifest.json",
+      "SHA256SUMS",
+      "resource_table.json"
+    ]
+  },
   "rollback": {
     "versions_dir": "versions",
-    "previous_archive": null,
-    "command": null
+    "previous_archive": "versions/20261221T212410Z-55a7a165",
+    "command": "bash firmware/scripts/build_route_car.sh --rollback 20261221T212410Z-55a7a165"
   },
   "sha256sums": {
     "file": "SHA256SUMS",

@@ -1,0 +1,11 @@
+{
+  "command": [
+    "bash",
+    "tests/routes/run_tests.sh"
+  ],
+  "exit_code": 0,
+  "log": "evidence/host/integrated/routes.log",
+  "log_sha256": "310e492b3989f86838798846e83bb99dfe133112422e2bb6891250965e26bebc",
+  "python_test_suites": [],
+  "c_pass_markers": 3
+}

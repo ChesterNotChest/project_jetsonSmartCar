@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-12-21T21:24:29.774425+00:00",
+  "software_status": "passed",
+  "builds": [
+    {
+      "variant": "release",
+      "manifest": "dist/firmware/manifest.json",
+      "manifest_sha256": "f2e5e3fafda17aa564174f477f3920a4f43810e14af02455af765b78f59310e4",
+      "bin_sha256": "55a7a165154146028e45bc284888fba55f5834970b3cc30ab5c896a196fb2bad",
+      "build_id": "20261221T212427Z-55a7a165"
+    },
+    {
+      "variant": "diagnostic",
+      "manifest": "dist/diagnostic/manifest.json",
+      "manifest_sha256": "4704c7b6a5131687b6cc1628033ce66a21d3120f78a898433e6e969d52f63864",
+      "bin_sha256": "40b8c224e830a630a2f54c082b5c24733b5e3cfb1c9678c6109fc1ee098a9077",
+      "build_id": "20261221T212400Z-40b8c224"
+    }
+  ],
+  "host_gates": [
+    {
+      "name": "foundation",
+      "command": [
+        "bash",
+        "tests/foundation/run_tests.sh"
+      ],
+      "exit_code": 0,
+      "log": "evidence/host/integrated/foundation.log",
+      "log_sha256": "a641c12b5190841dbd9ac86afd3f50d0053cab0f0cbf7e58e94b44084925684a",
+      "python_test_suites": [],
+      "c_pass_markers": 46
+    },
+    {
+      "name": "motion",
+      "command": [
+        "/usr/bin/python3",
+        "tests/motion/run_tests.py"
+      ],
+      "exit_code": 0,
+      "log": "evidence/host/integrated/motion.log",
+      "log_sha256": "d56c604c70daf2ea37c7981c4fa07591643d4c2a5a57f63aae9bf0635e911b18",
+      "python_test_suites": [],
+      "c_pass_markers": 12
+    },
+    {
+      "name": "storage",
+      "command": [
+        "bash",
+        "tests/storage/run_tests.sh"
+      ],
+      "exit_code": 0,
+      "log": "evidence/host/integrated/storage.log",
+      "log_sha256": "4ce9f7247979e39ceda829c02de2034f66e3520984a327d80c89b9e0ee87d4bd",
+      "python_test_suites": [],
+      "c_pass_markers": 2
+    },
+    {
+      "name": "flash_backend",
+      "command": [
+        "bash",
+        "tests/storage/run_backend_tests.sh"
+      ],
+      "exit_code": 0,
+      "log": "evidence/host/integrated/flash_backend.log",
+      "log_sha256": "6ddbc1ab89768068d9e0b5b98d337ce61c7f182c0b9260e2cc8657591183532e",
+      "python_test_suites": [],
+      "c_pass_markers": 2
+    },
+    {
+      "name": "sampling",
+      "command": [
+        "bash",
+        "tests/sampling/run_tests.sh"
+      ],
+      "exit_code": 0,
+      "log": "evidence/host/integrated/sampling.log",
+      "log_sha256": "6929373cf27519349d957b3a329c926a329fb31bed86287e7d0a848999ce7272",
+      "python_test_suites": [],
+      "c_pass_markers": 5
+    },
+    {
+      "name": "protocol",
+      "command": [
+        "bash",
+        "tests/protocol/run_tests.sh"
+      ],
+      "exit_code": 0,
+      "log": "evidence/host/integrated/protocol.log",
+      "log_sha256": "729f7b30731559ba45d146027c7e7de94c2c29818e2f69bfb9f9f1595c8162ba",
+      "python_test_suites": [],
+      "c_pass_markers": 4
+    },
+    {
+      "name": "missions",
+      "command": [
+        "bash",
+        "tests/missions/run_tests.sh"
+      ],
+      "exit_code": 0,
+      "log": "evidence/host/integrated/missions.log",
+      "log_sha256": "719395c2f70862bc7250183ef2af84abf722e35535d7b731d5faf607ad784ba1",
+      "python_test_suites": [],
+      "c_pass_markers": 2
+    },
+    {
+      "name": "routes",
+      "command": [
+        "bash",
+        "tests/routes/run_tests.sh"
+      ],
+      "exit_code": 0,
+      "log": "evidence/host/integrated/routes.log",
+      "log_sha256": "310e492b3989f86838798846e83bb99dfe133112422e2bb6891250965e26bebc",
+      "python_test_suites": [],
+      "c_pass_markers": 3
+    },
+    {
+      "name": "interop",
+      "command": [
+        "bash",
+        "tests/integration/run_tests.sh",
+        "--all"
+      ],
+      "exit_code": 0,
+      "log": "evidence/host/integrated/interop.log",
+      "log_sha256": "03c2a33bce979b6bff0de5115f8f046ceefecf284912b7a42403d4e545cc7b68",
+      "python_test_suites": [
+        9,
+        6
+      ],
+      "c_pass_markers": 0
+    },
+    {
+      "name": "editor_c",
+      "command": [
+        "/usr/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/editor",
+        "-p",
+        "test_real_c_controller.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "log": "evidence/host/integrated/editor_c.log",
+      "log_sha256": "259792c992d909614ec47526ebf7f535893323d161785c7f741dd87d4a2083eb",
+      "python_test_suites": [
+        6
+      ],
+      "c_pass_markers": 0
+    },
+    {
+      "name": "build_tools",
+      "command": [
+        "bash",
+        "tests/build/run_tests.sh"
+      ],
+      "exit_code": 0,
+      "log": "evidence/host/integrated/build_tools.log",
+      "log_sha256": "1571c17210091dc45c53113d7100376bb7e01a5de8c31b9f013315436d8804b4",
+      "python_test_suites": [
+        8,
+        37,
+        8,
+        9
+      ],
+      "c_pass_markers": 0
+    },
+    {
+      "name": "stack",
+      "command": [
+        "bash",
+        "tests/stack/run_tests.sh"
+      ],
+      "exit_code": 0,
+      "log": "evidence/host/integrated/stack.log",
+      "log_sha256": "e78b5c07c7455a62240cec5a76f106ad002d5341125a2d21a8d1baf82ca6e8b6",
+      "python_test_suites": [
+        8
+      ],
+      "c_pass_markers": 0
+    }
+  ],
+  "build_checks": [
+    "evidence/build/stack_usage.json",
+    "evidence/build/reproducibility.json",
+    "evidence/build/course_integrity.json"
+  ],
+  "windows_ui": {
+    "result": "OK",
+    "timestamp_utc": "2026-12-21T21:22:25Z",
+    "command": [
+      "E:\\project_jetsonSmartCar\\project\\.venv\\Scripts\\python.exe",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests/editor",
+      "-p",
+      "test_*.py",
+      "-v"
+    ],
+    "python": "3.13.13",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "exit_code": 0,
+    "tests_run": 126
+  },
+  "hardware_status": "awaiting_user_validation",
+  "hardware_runs": [],
+  "review": [
+    "evidence/contract-review.md",
+    "evidence/review/final-code-review.md",
+    "evidence/review/resolution.md"
+  ],
+  "acceptance": "evidence/acceptance-summary.md"
+}

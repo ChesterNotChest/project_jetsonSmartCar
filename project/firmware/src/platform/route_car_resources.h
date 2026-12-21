@@ -21,7 +21,7 @@
 extern "C" {
 #endif
 
-#define ROUTE_CAR_THREAD_STACK_BYTES 2048U
+#define ROUTE_CAR_THREAD_STACK_BYTES 4096U
 #define ROUTE_CAR_RX_RING_BYTES 1024U
 #define ROUTE_CAR_TX_CONTROL_COUNT 8U
 #define ROUTE_CAR_TX_CONTROL_MSG_SIZE 256U
@@ -38,12 +38,28 @@ extern "C" {
 #define ROUTE_CAR_MUTEX_COUNT 4U
 #define ROUTE_CAR_MOTION_PERIOD_MS 10U
 
-/* Fixed buffer budget from the resource table: four 2048 B stacks,
- * 3200 B queue payloads and the 1024 B RX ring = 12416 B. The UART TX ring
- * adds 512 B of static storage, giving 12928 B of fixed static buffers. */
-#define ROUTE_CAR_FIXED_TABLE_BYTES 12416U
-#define ROUTE_CAR_FIXED_BUFFER_BYTES \
-    (ROUTE_CAR_FIXED_TABLE_BYTES + UART1_PORT_TX_RING_BYTES)
+/* Fixed-lifetime RAM budget:
+ *   thread stacks       4 x 4096                  = 16384 B
+ *   queue payloads      (8+1)*256 + 16*32 + 8*48  =  3200 B
+ *   static module bufs  route/sample/protocol/... = 24596 B
+ * Static module buffers are registered symbol-by-symbol in the separate
+ * static buffer table and mirrored in route_car_resources.json so ELF/MAP
+ * verification does not rely on a placeholder 12.5 KiB estimate. Lifecycle
+ * object creation order (13 objects) is unchanged. */
+#define ROUTE_CAR_THREAD_STACK_TOTAL_BYTES \
+    (ROUTE_CAR_THREAD_COUNT * ROUTE_CAR_THREAD_STACK_BYTES)
+#define ROUTE_CAR_QUEUE_PAYLOAD_TOTAL_BYTES \
+    ((ROUTE_CAR_TX_CONTROL_COUNT * ROUTE_CAR_TX_CONTROL_MSG_SIZE) + \
+     (ROUTE_CAR_TX_TELEMETRY_COUNT * ROUTE_CAR_TX_TELEMETRY_MSG_SIZE) + \
+     (ROUTE_CAR_SERIAL_CMD_COUNT * ROUTE_CAR_SERIAL_CMD_MSG_SIZE) + \
+     (ROUTE_CAR_SAMPLE_JOB_COUNT * ROUTE_CAR_SAMPLE_JOB_MSG_SIZE) + \
+     (ROUTE_CAR_SAMPLE_RESULT_COUNT * ROUTE_CAR_SAMPLE_RESULT_MSG_SIZE))
+#define ROUTE_CAR_STATIC_BUFFER_BYTES 24596U
+#define ROUTE_CAR_FIXED_TABLE_BYTES \
+    (ROUTE_CAR_THREAD_STACK_TOTAL_BYTES + \
+     ROUTE_CAR_QUEUE_PAYLOAD_TOTAL_BYTES + \
+     ROUTE_CAR_STATIC_BUFFER_BYTES)
+#define ROUTE_CAR_FIXED_BUFFER_BYTES ROUTE_CAR_FIXED_TABLE_BYTES
 #define ROUTE_CAR_RAM_LIMIT_BYTES (96UL * 1024UL)
 
 typedef enum {
@@ -84,6 +100,49 @@ typedef struct {
     uint32_t create_order;
 } route_car_resource_desc_t;
 
+/* Static fixed buffers are not created at runtime; they are described in a
+ * separate table so the 13 lifecycle create_order entries stay unchanged.
+ * symbols is a ';'-separated list of "source.c:symbol" tokens identifying the
+ * top-level static RAM symbols; nested arrays are counted once in their
+ * containing top-level symbol. optional_symbols lists symbols that release
+ * -Os builds may optimize away (for example write-only or test-only state);
+ * missing optional symbols are allowed while bytes remains the unchanged
+ * budget upper bound (symbol sizes plus alignment padding). */
+typedef enum {
+    ROUTE_CAR_STATIC_BUF_RX_RING = 0,
+    ROUTE_CAR_STATIC_BUF_TX_RING,
+    ROUTE_CAR_STATIC_BUF_UART_PORT_STATE,
+    ROUTE_CAR_STATIC_BUF_MOTION_CONTROL_STATE,
+    ROUTE_CAR_STATIC_BUF_MOTION_CALIBRATION_STATE,
+    ROUTE_CAR_STATIC_BUF_MOTION_CALIBRATION_DIAG_STATE,
+    ROUTE_CAR_STATIC_BUF_MOTION_AUX_STATE,
+    ROUTE_CAR_STATIC_BUF_MISSION_SHARED_STATE,
+    ROUTE_CAR_STATIC_BUF_MISSION_WORKER_STATE,
+    ROUTE_CAR_STATIC_BUF_ROUTE_STAGING,
+    ROUTE_CAR_STATIC_BUF_ROUTE_ACTIVE,
+    ROUTE_CAR_STATIC_BUF_ROUTE_STORE_STATE,
+    ROUTE_CAR_STATIC_BUF_MISSION_HAL_STATE,
+    ROUTE_CAR_STATIC_BUF_RESULT_SUMMARY_STATE,
+    ROUTE_CAR_STATIC_BUF_RESULT_TRACE,
+    ROUTE_CAR_STATIC_BUF_RESULT_SAMPLES,
+    ROUTE_CAR_STATIC_BUF_PROTOCOL_CACHE,
+    ROUTE_CAR_STATIC_BUF_PROTOCOL_WORK_STATE,
+    ROUTE_CAR_STATIC_BUF_PROTOCOL_PORT_TX_MESSAGES,
+    ROUTE_CAR_STATIC_BUF_SAMPLING_STATE,
+    ROUTE_CAR_STATIC_BUF_PLATFORM_STATE,
+    ROUTE_CAR_STATIC_BUF_PLATFORM_RESOURCES_STATE,
+    ROUTE_CAR_STATIC_BUF_COUNT
+} route_car_static_buffer_id_t;
+
+typedef struct {
+    route_car_static_buffer_id_t id;
+    const char *name;
+    const char *owner;
+    const char *symbols;
+    uint32_t bytes;
+    const char *optional_symbols;
+} route_car_static_buffer_desc_t;
+
 typedef struct {
     const char *resource;
     const char *pins;
@@ -92,6 +151,10 @@ typedef struct {
     const char *vector;
     const char *init_owner;
     const char *purpose;
+    /* NVIC priority class where fixed by the platform contract. */
+    const char *priority;
+    /* Static implementation state; never a claim of hardware verification. */
+    const char *status;
 } route_car_hw_owner_t;
 
 typedef struct {
@@ -119,6 +182,9 @@ static inline uint32_t route_car_ms_to_ticks(uint32_t ms)
 }
 
 const route_car_resource_desc_t *route_car_resources_table(size_t *count);
+const route_car_static_buffer_desc_t *route_car_static_buffer_table(
+    size_t *count);
+uint32_t route_car_static_buffer_total_bytes(void);
 const route_car_hw_owner_t *route_car_hw_owner_table(size_t *count);
 
 int route_car_resources_init(void);

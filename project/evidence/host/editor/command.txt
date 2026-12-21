@@ -1,0 +1,1 @@
+E:\project_jetsonSmartCar\project\.venv\Scripts\python.exe -m unittest discover -s tests/editor -p test_*.py -v

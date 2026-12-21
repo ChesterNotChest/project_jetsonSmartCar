@@ -39,10 +39,12 @@ typedef enum {
     BOARD_RESET_LOW_POWER,
 } board_reset_reason_t;
 
-/* Early board initialization. Enables clocks, configures the eight motor
- * inputs as push-pull outputs at logic low, configures PC1 as push-pull
- * output low and snapshots the reset flags. Call this first on startup. */
+/* Early park: enable GPIO/IOMUX clocks and drive the eight motor inputs low
+ * as push-pull outputs. Call before other motor configuration on startup. */
 void board_early_park(void);
+
+/* Full board init: early park, PC1 output low, reset-flag snapshot and LED
+ * standby mode. Idempotent and safe to call after board_early_park(). */
 void board_init(void);
 
 /* Drive all eight motor H-bridge inputs low (AM2857 coast/stop). */

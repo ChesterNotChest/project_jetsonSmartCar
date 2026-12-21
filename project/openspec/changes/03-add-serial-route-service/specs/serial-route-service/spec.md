@@ -2,7 +2,7 @@
 
 ## Purpose
 
-为路线编辑工具与下位机提供版本化双向串口服务，确保完整路线经校验后提交、执行请求得到稳定关联的受理结果，并在脱线自主运行后通过重连查询同次任务的状态与采样记录。
+为路线编辑工具与下位机提供版本化双向串口服务，确保完整路线经校验后提交、执行请求得到稳定关联的受理结果，默认 USB 连接与可选脱线运行下均可查询同次任务状态与采样记录，并转发 `CALIBRATE SAVE/LOAD/DEFAULTS/DIAG` 持久化与诊断动作。
 
 ## ADDED Requirements
 
@@ -36,8 +36,8 @@
 
 #### Scenario: 运行期间修改
 
-- **WHEN** countdown 或 running 状态收到上传或标定运动请求
-- **THEN** 系统返回 BUSY，继续当前任务
+- **WHEN** countdown 或 running 状态收到上传、标定运动、`CALIBRATE SAVE`、`CALIBRATE LOAD` 或 `CALIBRATE DEFAULTS` 请求
+- **THEN** 系统返回 BUSY，继续当前任务且 Flash 保存页保持原内容
 
 ### Requirement: 会话及请求重试保持执行唯一
 
@@ -58,14 +58,19 @@
 - **WHEN** 相同会话和请求号携带不同内容
 - **THEN** 系统返回 REQUEST_CONFLICT 并保持原请求的效果
 
+#### Scenario: 持久化动作重试幂等
+
+- **WHEN** `CALIBRATE SAVE` 的请求因 ACK 丢失以相同请求号与相同内容重试，或以新请求号在载荷未变化时再次发送
+- **THEN** 相同请求号返回缓存的原 `SAVE` 响应；新请求号返回相同 `SAVE|generation|calibrated`（`DIAG` 的 schema/len/slot/CRC 亦不变），且不额外擦写 Flash 页或递增 generation
+
 ### Requirement: MCU 掌握启动与取消时序
 
 系统 SHALL 在 EXECUTE 校验成功且受理 ACK 发出后由 MCU 计时 2000 ms，倒计时结束后交付运动执行；STOP 在倒计时与运行中优先触发停车并进入 cancelled。
 
-#### Scenario: 倒计时中拔出 USB
+#### Scenario: 默认 USB 连接与可选脱线倒计时
 
-- **WHEN** MCU 发出执行受理响应后用户拔掉 USB 且电池持续供电
-- **THEN** MCU 按原定时刻启动，任务执行和结果驻留继续
+- **WHEN** MCU 发出执行受理响应后默认保持 USB 连接，或在可选脱线验收中拔出 USB 且电池持续供电
+- **THEN** 两种路径下 MCU 均按原定时刻启动，任务执行、采样与结果驻留继续；默认 USB 路径可继续查询状态并在终态分页读取结果
 
 #### Scenario: 倒计时 STOP
 
@@ -79,17 +84,41 @@
 
 ### Requirement: 重连回读与复位待机
 
-系统 SHALL 通过 STATUS 和 RESULT 返回运行身份、状态、分页记录与容量信息；复位后清空 RAM 路线、结果、会话和标定并保持停车。
+系统 SHALL 通过 STATUS 和 RESULT 返回运行身份、状态、分页记录与容量信息；复位后清空 RAM 路线、结果与会话并保持停车，标定由启动自动加载 Flash 最新有效记录恢复。
 
 #### Scenario: 同次上电重连
 
-- **WHEN** 任务完成后工具重新连接并查询同 run_id
+- **WHEN** 任务完成后工具重新连接并查询同 run_id，或默认 USB 连接下任务完成直接查询结果
 - **THEN** 系统返回 completed、摘要及仍驻留的采样和估计轨迹
 
 #### Scenario: 任务中复位
 
 - **WHEN** MCU 在倒计时或运行期间复位
-- **THEN** 输出停车并进入 idle，STATUS 显示空会话与空路线，工具提示重新上传
+- **THEN** 输出停车并进入 idle，STATUS 显示空会话与空路线，路线需重新上传；Flash 有效标定自动加载使 STATUS 的 calibrated 为 1，工具通过 `CALIBRATE DIAG` 显示保存记录并保留路线重传流程
+
+#### Scenario: 复位后标定自动加载
+
+- **WHEN** 已显式 `CALIBRATE SAVE` 的控制器复位后重新连接，零 session STATUS 与 OPEN 完成绑定
+- **THEN** STATUS 报告 `calibrated=1`，`CALIBRATE DIAG` 返回最新 schema/len/generation/slot/CRC 与两页有效标志，窗口无需重新上传标定即可提交并执行路线
+
+### Requirement: CALIBRATE 持久化与 DIAG 透传
+
+系统 SHALL 使用既有 `CALIBRATE` verb 转发 `SAVE`、`LOAD`、`DEFAULTS`、`DIAG` 动作并按 `docs/contracts.md` 扩展节返回精确字段；`SAVE` 仅在待机停车、四轮停稳且已 `CHECK` 通过时写入双页 Flash，写失败保留旧页并返回 `FLASH_IO`；`LOAD` 无有效记录返回 `NO_SAVED`；`DEFAULTS` 仅恢复 RAM 默认值不写 Flash并沿用 `DEFAULTS|0` 响应；`DIAG` 任意状态只读返回两页有效标志、schema/len/generation/slot/CRC 与 RAM 标定状态。
+
+#### Scenario: SAVE/LOAD/DEFAULTS/DIAG 响应字段
+
+- **WHEN** 在合法状态依次发送 `CALIBRATE SAVE`、`LOAD`、`DEFAULTS`、`DIAG` 并携带重试
+- **THEN** 响应字段依次为合同扩展节定义的 `SAVE|generation|calibrated`、`LOAD|generation|calibrated`、`DEFAULTS|0`、`DIAG|schema|length|generation|slot|crc32|slot0_valid|slot1_valid|cal_ver|complete|calibrated|verified_mask|fault`，`crc32` 为 8 位大写十六进制，`SAVE` 重试返回原响应
+
+#### Scenario: 保存失败与前置条件错误
+
+- **WHEN** 在非待机停车、活动任务/测试或运动未停稳时发送 `SAVE`/`LOAD`/`DEFAULTS`，在未校准/参数不完整/故障时发送 `SAVE`，或 Flash 擦写/校验失败，或在无有效页时发送 `LOAD`
+- **THEN** 返回对应 `BUSY`、`INCOMPLETE`、`FAULT`、`FLASH_IO` 或 `NO_SAVED`，旧有效页与 RAM 标定状态保持，`DIAG` 的页有效标志与最新记录可核对
+
+#### Scenario: 默认 USB 与可选脱线路径
+
+- **WHEN** 默认保持 USB 连接执行完整标定、路线、采样与结果流程，或按可选验收在倒计时/运行期间拔线后重连
+- **THEN** 默认路径连续查询工作正常；可选脱线路径重连同会话读取同 run_id 结果，复位后空 token 与自动加载 `calibrated` 状态被正确区分
 
 ### Requirement: 通信负载受限且停车可受理
 

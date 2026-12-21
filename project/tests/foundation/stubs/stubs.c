@@ -420,6 +420,15 @@ void nvic_irq_enable(IRQn_Type irqn, uint32_t preempt_priority, uint32_t sub_pri
 }
 
 /* ---- USART stubs ------------------------------------------------------- */
+void usart_reset(usart_type *usart_x)
+{
+    (void)usart_x;
+    uint32_t auto_polls = g_uart.auto_polls;
+    memset(&g_uart, 0, sizeof(g_uart));
+    g_uart.auto_polls = auto_polls;
+    g_uart.flags = USART_TDC_FLAG | USART_TDBE_FLAG;
+}
+
 void stub_uart_push_rx(uint8_t byte)
 {
     g_uart.flags |= USART_RDBF_FLAG;

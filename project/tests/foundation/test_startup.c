@@ -22,7 +22,7 @@
 
 static int g_module_fail;
 static uint32_t g_module_init_count;
-static uint32_t g_module_init_order[3];
+static uint32_t g_module_init_order[4];
 static bool g_gate_open_during_init;
 static bool g_tx_during_init;
 static uint32_t g_motion_steps;
@@ -40,7 +40,7 @@ static void reset_hook_state(void)
 
 static void record_module(int which)
 {
-    if (g_module_init_count < 3U) {
+    if (g_module_init_count < 4U) {
         g_module_init_order[g_module_init_count] = (uint32_t)which;
     }
     g_module_init_count++;
@@ -64,6 +64,12 @@ int route_car_serial_init(void)
     record_module(2);
     stub_record_event(STUB_EVENT_MODULE_INIT_SERIAL, 0U, 0U, 0U, 0U);
     return g_module_fail == 2 ? -1 : 0;
+}
+
+int route_car_calibration_restore(void)
+{
+    record_module(4);
+    return g_module_fail == 4 ? -1 : 0;
 }
 
 int route_car_sampling_init(void)
@@ -230,10 +236,11 @@ static int child_startup_success(void)
     CHECK(route_car_resources_started());
     CHECK(!route_car_resources_failed());
     CHECK(route_car_resources_failed_mask() == 0U);
-    CHECK(g_module_init_count == 3U);
+    CHECK(g_module_init_count == 4U);
     CHECK(g_module_init_order[0] == 1U);
-    CHECK(g_module_init_order[1] == 2U);
-    CHECK(g_module_init_order[2] == 3U);
+    CHECK(g_module_init_order[1] == 4U);
+    CHECK(g_module_init_order[2] == 2U);
+    CHECK(g_module_init_order[3] == 3U);
     CHECK(!g_gate_open_during_init);
     CHECK(!g_tx_during_init);
     CHECK(g_motion_steps == 0U);
@@ -307,14 +314,14 @@ static int child_startup_success(void)
         CHECK(stub_os_create_calls() == create_calls);
         CHECK(route_car_motion_thread() == motion_handle);
         CHECK(stub_uart_tx_count() == tx_count);
-        CHECK(g_module_init_count == 3U);
+        CHECK(g_module_init_count == 4U);
     }
 
     /* Continuous motion loop: 10 ms period, LED heartbeat, step hook each
      * cycle, no object creation while running. */
     CHECK(stub_os_thread(0U, &attr, &motion_entry, &motion_arg));
     CHECK(strcmp(attr.name, "motion") == 0);
-    CHECK(attr.stack_size == 2048U);
+    CHECK(attr.stack_size == ROUTE_CAR_THREAD_STACK_BYTES);
     steps_before = g_motion_steps;
     stub_os_reset_time_counters();
     stub_lock_reset_counters();
@@ -403,7 +410,9 @@ static int child_fail_module(void)
     osThreadAttr_t attr;
     osThreadFunc_t motion_entry;
     void *motion_arg;
-    uint32_t expected_calls = (uint32_t)g_fail_index;
+    uint32_t expected_calls = g_fail_index == 1 ? 1U :
+                              g_fail_index == 4 ? 2U :
+                              (uint32_t)g_fail_index + 1U;
 
     stub_reset_all();
     stub_uart_set_auto_tx(1U);
@@ -463,7 +472,7 @@ int main(void)
         snprintf(name, sizeof(name), "fail_create_call_%u", k);
         rc |= run_child(name, child_fail_create);
     }
-    for (k = 1U; k <= 3U; k++) {
+    for (k = 1U; k <= 4U; k++) {
         char name[64];
         g_fail_index = (int)k;
         snprintf(name, sizeof(name), "fail_module_init_%u", k);

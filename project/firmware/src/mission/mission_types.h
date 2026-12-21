@@ -1,0 +1,80 @@
+/*
+ * route_car mission shared types (changes 03/04/05 contract).
+ */
+#ifndef ROUTE_CAR_MISSION_TYPES_H
+#define ROUTE_CAR_MISSION_TYPES_H
+
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define MISSION_MIN_POINTS 2U
+#define MISSION_MAX_POINTS 32U
+#define MISSION_MAX_SAMPLES 128U
+#define MISSION_MAX_TRACE_POINTS 256U
+#define MISSION_TRACE_INITIAL_INTERVAL_MS 100U
+#define MISSION_COUNTDOWN_MS 2000U
+#define MISSION_ACK_TIMEOUT_MS 500U
+#define MISSION_STOP_SETTLE_MS 200U
+#define MISSION_SETTLE_TIMEOUT_MS 2000U
+#define MISSION_SAMPLE_BUDGET_MS 1000U
+#define MISSION_POSITION_TOLERANCE_MM 20U
+#define MISSION_HEADING_TOLERANCE_MDEG 3000
+#define MISSION_X_MIN_MM (-2000)
+#define MISSION_X_MAX_MM 2000
+#define MISSION_Y_MIN_MM (-2000)
+#define MISSION_Y_MAX_MM 2000
+#define MISSION_MIN_SEGMENT_MM 50
+#define MISSION_SPEED_MIN_MM_S 50U
+#define MISSION_SPEED_MAX_MM_S 200U
+#define MISSION_TURN_MIN_MDEG_S 5000U
+#define MISSION_TURN_MAX_MDEG_S 30000U
+#define MISSION_DWELL_MAX_MS 10000U
+#define MISSION_STAGING_TIMEOUT_MS 30000U
+#define MISSION_RESULT_PAGE_MAX 8U
+
+typedef enum {
+    MISSION_STATE_IDLE = 0,
+    MISSION_STATE_READY,
+    MISSION_STATE_COUNTDOWN,
+    MISSION_STATE_RUNNING,
+    MISSION_STATE_COMPLETED,
+    MISSION_STATE_CANCELLED,
+    MISSION_STATE_FAULT,
+} mission_state_t;
+
+typedef enum {
+    MISSION_FAULT_NONE = 0,
+    MISSION_FAULT_TX_TIMEOUT,
+    MISSION_FAULT_WHEEL_NO_COUNT,
+    MISSION_FAULT_CONTROL_OVERRUN,
+    MISSION_FAULT_SEGMENT_TIMEOUT,
+    MISSION_FAULT_SETTLE_TIMEOUT,
+    MISSION_FAULT_ENDPOINT_MISS,
+    MISSION_FAULT_SAMPLE_TIMEOUT,
+    MISSION_FAULT_SAMPLE_INVALID,
+    MISSION_FAULT_SAMPLE_CAPACITY,
+} mission_fault_t;
+
+typedef enum {
+    SAMPLE_QUALITY_OK = 0,
+    SAMPLE_QUALITY_TIMEOUT = 1,
+    SAMPLE_QUALITY_INVALID = 2,
+} sample_quality_t;
+
+typedef enum {
+    ROUTE_POLICY_CONTINUE = 0,
+    ROUTE_POLICY_STOP = 1,
+} route_policy_t;
+
+const char *mission_state_name(mission_state_t state);
+const char *mission_fault_name(mission_fault_t fault);
+const char *sample_quality_name(sample_quality_t quality);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* ROUTE_CAR_MISSION_TYPES_H */

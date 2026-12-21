@@ -1,0 +1,11 @@
+{
+  "command": [
+    "bash",
+    "tests/protocol/run_tests.sh"
+  ],
+  "exit_code": 0,
+  "log": "evidence/host/integrated/protocol.log",
+  "log_sha256": "729f7b30731559ba45d146027c7e7de94c2c29818e2f69bfb9f9f1595c8162ba",
+  "python_test_suites": [],
+  "c_pass_markers": 4
+}

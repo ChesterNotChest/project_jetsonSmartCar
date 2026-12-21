@@ -13,6 +13,7 @@ extern "C" {
 int route_car_modules_init(void);
 
 int route_car_motion_init(void);
+int route_car_calibration_restore(void);
 int route_car_serial_init(void);
 int route_car_sampling_init(void);
 

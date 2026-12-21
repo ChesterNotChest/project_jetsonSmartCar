@@ -7,11 +7,15 @@
 ## ADDED Requirements
 
 ### Requirement: 任务状态机与复位基线
-任务执行器 SHALL 维护 `idle`、`ready`、`countdown`、`running`、`completed`、`cancelled`、`fault` 七种状态并仅在合法事件下转换；无故障锁存时，完整 COMMIT 成功进入 `ready` 并替换已提交路线，失败提交保留旧路线；`fault` 状态由 `CLEAR_FAULT`/`CHECK` 或复位解除；复位 SHALL 回到 `idle` 并清空 RAM 中路线、结果、会话与标定，四轮输出进入停车。
+任务执行器 SHALL 维护 `idle`、`ready`、`countdown`、`running`、`completed`、`cancelled`、`fault` 七种状态并仅在合法事件下转换；无故障锁存时，完整 COMMIT 成功进入 `ready` 并替换已提交路线，失败提交保留旧路线；`fault` 状态由 `CLEAR_FAULT`/`CHECK` 或复位解除；复位 SHALL 回到 `idle` 并清空 RAM 中路线、结果与会话，标定按 02 从 Flash 自动加载，四轮输出进入停车。
 
 #### Scenario: 复位回到待机
 - **WHEN** 控制器复位完成
-- **THEN** 任务状态为 `idle`，已提交路线为空，摘要、采样与轨迹结果为空，四轮输出停车，STATUS 报告 `idle`
+- **THEN** 任务状态为 `idle`，已提交路线为空，摘要、采样与轨迹结果为空，四轮输出停车，STATUS 报告 `idle`；若 Flash 存在有效标定保存记录则自动加载使 `calibrated=1`，否则保持未校准
+
+#### Scenario: 复位后使用自动加载标定重新执行
+- **WHEN** 已完成 `CALIBRATE SAVE` 的控制器复位后重新连接，窗口上传路线并发送 EXECUTE
+- **THEN** 启动自动加载使标定可用，窗口无需重新上传标定即可提交路线，EXECUTE 受理并进入 `ready`/`countdown` 流程
 
 #### Scenario: 完整提交流程进入就绪
 - **WHEN** BEGIN、POINT 与 COMMIT 全部成功完成
@@ -22,11 +26,15 @@
 - **THEN** 任务状态与已提交路线保持 `ready` 和旧路线，不启动新任务
 
 ### Requirement: EXECUTE 受理后的 2 秒倒计时
-任务执行器 SHALL 在 EXECUTE 校验通过后进入 `countdown_pending_ack` 并保持四轮停车，在 03 发送线程完成受理 ACK 最终字节时记录 `ack_sent_tick`，以 MCU 单调时钟按 `deadline=ack_sent_tick+2000 ms` 推进倒计时；倒计时不依赖 USB 连接，到期后自主进入 `running`；ACK 发送在 500 ms 期限内失败 SHALL 使任务转为 `fault`、fault=`TX_TIMEOUT` 并保持停车。
+任务执行器 SHALL 在 EXECUTE 校验通过后进入 `countdown_pending_ack` 并保持四轮停车，在 03 发送线程完成受理 ACK 最终字节时记录 `ack_sent_tick`，以 MCU 单调时钟按 `deadline=ack_sent_tick+2000 ms` 推进倒计时；倒计时不依赖 USB 连接，默认 USB 保持连接可继续查询状态与结果，到期后自主进入 `running`；ACK 发送在 500 ms 期限内失败 SHALL 使任务转为 `fault`、fault=`TX_TIMEOUT` 并保持停车。
 
-#### Scenario: 倒计时期间拔线继续执行
-- **WHEN** 受理 ACK 最终字节发出后 USB 拔出，2000 ms 倒计时尚未结束
-- **THEN** 状态保持 `countdown`，STATUS 返回按原 deadline 计算的剩余 countdown_ms，到期自动进入 `running`，独立于串口指令
+#### Scenario: 默认 USB 连接完成倒计时与执行
+- **WHEN** 受理 ACK 最终字节发出后保持 USB 连接，2000 ms 倒计时到期
+- **THEN** 状态由 `countdown` 进入 `running`，窗口持续通过 STATUS/RESULT 查询状态，完成后读取同一 run_id 结果
+
+#### Scenario: 可选脱线倒计时期间拔线继续执行
+- **WHEN** 可选脱线验收中受理 ACK 最终字节发出后 USB 拔出，2000 ms 倒计时尚未结束
+- **THEN** 状态保持 `countdown`，到期自动进入 `running`，独立于串口指令；重连后 STATUS 返回按原 deadline 计算的剩余 countdown_ms 或当前执行状态
 
 #### Scenario: ACK 发送失败停车
 - **WHEN** EXECUTE 受理 ACK 在 500 ms 发送期限内失败
@@ -126,7 +134,7 @@
 - **THEN** 协议返回独立 `ERR` 错误码（`BUSY` 或 `FAULT`），任务摘要 fault 保留故障标识且不被错误码覆盖
 
 ### Requirement: STOP 取消与终态重启
-STOP SHALL 在 `countdown` 或 `running` 期间立即停车并转为 `cancelled`，重复 STOP 返回同一取消结果；`completed`、`cancelled` 与 `fault` 终态 SHALL 保持四轮停车；`completed`/`cancelled` 终态下同路线更大 `run_id` 经窗口确认车辆已重新摆到原点并朝 +Y 后受理再次执行，新 run 受理时清空上次结果并重置估计位姿为 `(0,0,90000 mdeg)`。
+STOP SHALL 在 `countdown` 或 `running` 期间立即停车并转为 `cancelled`，重复 STOP 返回同一取消结果；`completed`、`cancelled` 与 `fault` 终态 SHALL 保持四轮停车；`completed`/`cancelled` 终态下同路线更大 `run_id` 经窗口确认车辆已重新摆到原点并朝 +Y 后受理再次执行，新 run 受理时清空上次结果并重置估计位姿为 `(0,0,90000 mdeg)`；默认 USB 连接与可选脱线重连均通过同 run_id 关联结果。
 
 #### Scenario: 倒计时期间 STOP
 - **WHEN** 任务处于 `countdown` 且收到匹配当前 run_id 的 STOP

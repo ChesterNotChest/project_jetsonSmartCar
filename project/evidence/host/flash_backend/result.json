@@ -1,0 +1,11 @@
+{
+  "command": [
+    "bash",
+    "tests/storage/run_backend_tests.sh"
+  ],
+  "exit_code": 0,
+  "log": "evidence/host/integrated/flash_backend.log",
+  "log_sha256": "6ddbc1ab89768068d9e0b5b98d337ce61c7f182c0b9260e2cc8657591183532e",
+  "python_test_suites": [],
+  "c_pass_markers": 2
+}

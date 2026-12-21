@@ -1,0 +1,2051 @@
+{
+  "schema_version": 1,
+  "product": "route_car",
+  "generated_at": "2026-12-22T01:34:28+08:00",
+  "scope": "host-side ELF/MAP/resource verification only; strong EXINT handlers belong to change 02 and are reported as reserved_for_02 when weak",
+  "root": "/home/chest/ohos-route-car",
+  "artifacts": {
+    "bin": {
+      "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_sr_o1wn8/route_car.bin",
+      "size": 251388,
+      "sha256": "db598cb7d4ed776d8360ffb90f512e10213fba5980720858faf472b73c7774ac"
+    },
+    "elf": {
+      "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_sr_o1wn8/route_car.elf",
+      "size": 1816812,
+      "sha256": "991352c69e0334472c24bc51098655b9e04522c75620dd6eb76f1f423a687f4f"
+    },
+    "hex": {
+      "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_sr_o1wn8/route_car.hex",
+      "size": 707162,
+      "sha256": "eec22cc4ac14f2cf3c6c397985389040429d1c81a152211beedae053608197c8"
+    },
+    "map": {
+      "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_sr_o1wn8/route_car.map",
+      "size": 1162913,
+      "sha256": "a4a89e0588a491beee6ab08be9c6cf9605151004a871877ee856afe2aa98ff77"
+    }
+  },
+  "tools": {
+    "arm_nm": "/home/chest/ohos-tools/gcc-arm-none-eabi-10.3-2021.10/bin/arm-none-eabi-nm",
+    "arm_objdump": "/home/chest/ohos-tools/gcc-arm-none-eabi-10.3-2021.10/bin/arm-none-eabi-objdump",
+    "arm_readelf": "/home/chest/ohos-tools/gcc-arm-none-eabi-10.3-2021.10/bin/arm-none-eabi-readelf",
+    "arm_objcopy": "/home/chest/ohos-tools/gcc-arm-none-eabi-10.3-2021.10/bin/arm-none-eabi-objcopy",
+    "gcc_version": "arm-none-eabi-gcc (GNU Arm Embedded Toolchain 10.3-2021.10) 10.3.1 20210824 (release)"
+  },
+  "elf": {
+    "entry_point": "0x08022d95",
+    "sections": {
+      "NULL": {
+        "type": "00000000",
+        "address": 0,
+        "offset": 0,
+        "size": 0
+      },
+      ".isr_vector": {
+        "type": "PROGBITS",
+        "address": 134217728,
+        "offset": 65536,
+        "size": 388
+      },
+      ".text": {
+        "type": "PROGBITS",
+        "address": 134218128,
+        "offset": 65936,
+        "size": 212244
+      },
+      ".zinitcall_array": {
+        "type": "PROGBITS",
+        "address": 134430372,
+        "offset": 278180,
+        "size": 36
+      },
+      ".rodata": {
+        "type": "PROGBITS",
+        "address": 134430408,
+        "offset": 278216,
+        "size": 37268
+      },
+      ".ARM": {
+        "type": "ARM_EXIDX",
+        "address": 134467676,
+        "offset": 315484,
+        "size": 8
+      },
+      ".init_array": {
+        "type": "INIT_ARRAY",
+        "address": 134467684,
+        "offset": 315492,
+        "size": 4
+      },
+      ".fini_array": {
+        "type": "FINI_ARRAY",
+        "address": 134467688,
+        "offset": 315496,
+        "size": 4
+      },
+      ".data": {
+        "type": "PROGBITS",
+        "address": 536870912,
+        "offset": 327680,
+        "size": 1424
+      },
+      ".bss": {
+        "type": "NOBITS",
+        "address": 536872336,
+        "offset": 329104,
+        "size": 35496
+      },
+      "._user_heap_stack": {
+        "type": "NOBITS",
+        "address": 536907832,
+        "offset": 364600,
+        "size": 2048
+      },
+      ".ARM.attributes": {
+        "type": "ARM_ATTRIBUTES",
+        "address": 0,
+        "offset": 329104,
+        "size": 48
+      },
+      ".debug_info": {
+        "type": "PROGBITS",
+        "address": 0,
+        "offset": 329152,
+        "size": 538818
+      },
+      ".debug_abbrev": {
+        "type": "PROGBITS",
+        "address": 0,
+        "offset": 867970,
+        "size": 86161
+      },
+      ".debug_aranges": {
+        "type": "PROGBITS",
+        "address": 0,
+        "offset": 954136,
+        "size": 19144
+      },
+      ".debug_ranges": {
+        "type": "PROGBITS",
+        "address": 0,
+        "offset": 973280,
+        "size": 27408
+      },
+      ".debug_line": {
+        "type": "PROGBITS",
+        "address": 0,
+        "offset": 1000688,
+        "size": 306442
+      },
+      ".debug_str": {
+        "type": "PROGBITS",
+        "address": 0,
+        "offset": 1307130,
+        "size": 115892
+      },
+      ".comment": {
+        "type": "PROGBITS",
+        "address": 0,
+        "offset": 1423022,
+        "size": 73
+      },
+      ".debug_frame": {
+        "type": "PROGBITS",
+        "address": 0,
+        "offset": 1423096,
+        "size": 78892
+      },
+      ".debug_loc": {
+        "type": "PROGBITS",
+        "address": 0,
+        "offset": 1501988,
+        "size": 195835
+      },
+      ".stab": {
+        "type": "PROGBITS",
+        "address": 0,
+        "offset": 1697824,
+        "size": 180
+      },
+      ".stabstr": {
+        "type": "STRTAB",
+        "address": 0,
+        "offset": 1698004,
+        "size": 489
+      },
+      ".symtab": {
+        "type": "SYMTAB",
+        "address": 0,
+        "offset": 1698496,
+        "size": 82480
+      },
+      ".strtab": {
+        "type": "STRTAB",
+        "address": 0,
+        "offset": 1780976,
+        "size": 34525
+      },
+      ".shstrtab": {
+        "type": "STRTAB",
+        "address": 0,
+        "offset": 1815501,
+        "size": 270
+      }
+    },
+    "vectors": {
+      "section": {
+        "address": "0x08000000",
+        "size": 388,
+        "word_count": 97
+      },
+      "initial_sp": {
+        "word": "0x20018000",
+        "expected_estack": "0x20018000"
+      },
+      "reset": {
+        "word": "0x08022d95",
+        "reset_handler": "0x08022d94",
+        "elf_entry": "0x08022d95"
+      },
+      "handlers": {
+        "USART1_IRQHandler": {
+          "index": 53,
+          "word": "0x08003c11",
+          "address": "0x08003c10",
+          "thumb_bit": true,
+          "resolved_symbols": [
+            "USART1_IRQHandler"
+          ],
+          "target": "USART1_IRQHandler"
+        },
+        "EXINT0_IRQHandler": {
+          "index": 22,
+          "word": "0x0800d001",
+          "address": "0x0800d000",
+          "thumb_bit": true,
+          "resolved_symbols": [
+            "EXINT0_IRQHandler"
+          ],
+          "target": "EXINT0_IRQHandler"
+        },
+        "EXINT2_IRQHandler": {
+          "index": 24,
+          "word": "0x0800cfbd",
+          "address": "0x0800cfbc",
+          "thumb_bit": true,
+          "resolved_symbols": [
+            "EXINT2_IRQHandler"
+          ],
+          "target": "EXINT2_IRQHandler"
+        },
+        "EXINT9_5_IRQHandler": {
+          "index": 39,
+          "word": "0x0800d08d",
+          "address": "0x0800d08c",
+          "thumb_bit": true,
+          "resolved_symbols": [
+            "EXINT9_5_IRQHandler"
+          ],
+          "target": "EXINT9_5_IRQHandler"
+        },
+        "EXINT15_10_IRQHandler": {
+          "index": 56,
+          "word": "0x0800d045",
+          "address": "0x0800d044",
+          "thumb_bit": true,
+          "resolved_symbols": [
+            "EXINT15_10_IRQHandler"
+          ],
+          "target": "EXINT15_10_IRQHandler"
+        }
+      },
+      "sys_tick": {
+        "index": 15,
+        "word": "0x0801d625",
+        "address": "0x0801d624",
+        "thumb_bit": true,
+        "resolved_symbols": [
+          "OsTickHandler"
+        ],
+        "target": "OsTickHandler"
+      }
+    },
+    "exint": {
+      "phase_01_status": "strong_handler_present",
+      "any_strong_definition": true,
+      "reserved_handlers": [],
+      "handlers": {
+        "EXINT0_IRQHandler": {
+          "status": "implemented",
+          "strong_count": 1,
+          "weak_count": 0,
+          "vector": {
+            "index": 22,
+            "word": "0x0800d001",
+            "address": "0x0800d000",
+            "thumb_bit": true,
+            "resolved_symbols": [
+              "EXINT0_IRQHandler"
+            ],
+            "target": "EXINT0_IRQHandler"
+          },
+          "vector_valid": true,
+          "owner_phase": "02-calibrate-wheel-motion",
+          "note": "strong handler present in ELF"
+        },
+        "EXINT2_IRQHandler": {
+          "status": "implemented",
+          "strong_count": 1,
+          "weak_count": 0,
+          "vector": {
+            "index": 24,
+            "word": "0x0800cfbd",
+            "address": "0x0800cfbc",
+            "thumb_bit": true,
+            "resolved_symbols": [
+              "EXINT2_IRQHandler"
+            ],
+            "target": "EXINT2_IRQHandler"
+          },
+          "vector_valid": true,
+          "owner_phase": "02-calibrate-wheel-motion",
+          "note": "strong handler present in ELF"
+        },
+        "EXINT9_5_IRQHandler": {
+          "status": "implemented",
+          "strong_count": 1,
+          "weak_count": 0,
+          "vector": {
+            "index": 39,
+            "word": "0x0800d08d",
+            "address": "0x0800d08c",
+            "thumb_bit": true,
+            "resolved_symbols": [
+              "EXINT9_5_IRQHandler"
+            ],
+            "target": "EXINT9_5_IRQHandler"
+          },
+          "vector_valid": true,
+          "owner_phase": "02-calibrate-wheel-motion",
+          "note": "strong handler present in ELF"
+        },
+        "EXINT15_10_IRQHandler": {
+          "status": "implemented",
+          "strong_count": 1,
+          "weak_count": 0,
+          "vector": {
+            "index": 56,
+            "word": "0x0800d045",
+            "address": "0x0800d044",
+            "thumb_bit": true,
+            "resolved_symbols": [
+              "EXINT15_10_IRQHandler"
+            ],
+            "target": "EXINT15_10_IRQHandler"
+          },
+          "vector_valid": true,
+          "owner_phase": "02-calibrate-wheel-motion",
+          "note": "strong handler present in ELF"
+        }
+      }
+    },
+    "initcall": {
+      "entries": [
+        "__zinitcall_app_feature_RouteCarEntry"
+      ],
+      "expected_entry": "__zinitcall_app_feature_RouteCarEntry",
+      "pointer_ok": true,
+      "function_address": "0x0800240c"
+    },
+    "symbols": {
+      "Reset_Handler": {
+        "address": "0x08022d94",
+        "type": "W"
+      },
+      "RouteCarEntry": {
+        "address": "0x0800240c",
+        "type": "T"
+      },
+      "USART1_IRQHandler": {
+        "address": "0x08003c10",
+        "type": "T"
+      },
+      "OsTickHandler": {
+        "address": "0x0801d624",
+        "type": "T"
+      },
+      "route_uart_board_init": {
+        "address": "0x08003364",
+        "type": "T"
+      },
+      "route_uart_putchar": {
+        "address": "0x080039cc",
+        "type": "T"
+      },
+      "EXINT0_IRQHandler": {
+        "address": "0x0800d000",
+        "type": "T"
+      },
+      "EXINT2_IRQHandler": {
+        "address": "0x0800cfbc",
+        "type": "T"
+      },
+      "EXINT9_5_IRQHandler": {
+        "address": "0x0800d08c",
+        "type": "T"
+      },
+      "EXINT15_10_IRQHandler": {
+        "address": "0x0800d044",
+        "type": "T"
+      },
+      "Default_Handler": {
+        "address": "0x08022ddc",
+        "type": "T"
+      },
+      "__heap_start": {
+        "address": "0x20009438",
+        "type": "A"
+      },
+      "__heap_end": {
+        "address": "0x20016000",
+        "type": "A"
+      },
+      "__stack_limit": {
+        "address": "0x20016400",
+        "type": "A"
+      },
+      "__stack_end": {
+        "address": "0x20018000",
+        "type": "A"
+      },
+      "_estack": {
+        "address": "0x20018000",
+        "type": "A"
+      }
+    },
+    "forbidden_demo_symbols": [],
+    "test_hooks": {
+      "symbols": [],
+      "strings": []
+    }
+  },
+  "boot": {
+    "main_calls": [
+      "system_clock_config",
+      "board_early_park",
+      "at32_board_init",
+      "nvic_priority_group_config",
+      "uart_print_init",
+      "printf",
+      "LOS_KernelInit",
+      "printf",
+      "DeviceManagerStart",
+      "printf",
+      "OHOS_SystemInit",
+      "printf",
+      "printf",
+      "LOS_Start",
+      "printf"
+    ],
+    "uart_print_init_calls": [
+      "route_uart_board_init"
+    ],
+    "fputc_calls": [
+      "route_uart_putchar"
+    ],
+    "route_uart_board_init_calls": [
+      "crm_periph_clock_enable",
+      "crm_periph_clock_enable",
+      "crm_periph_clock_enable",
+      "usart_enable",
+      "usart_reset",
+      "usart_interrupt_enable",
+      "usart_interrupt_enable",
+      "usart_interrupt_enable",
+      "gpio_pin_remap_config",
+      "gpio_default_para_init",
+      "gpio_init",
+      "gpio_init",
+      "usart_init",
+      "usart_parity_selection_config",
+      "usart_hardware_flow_control_set",
+      "usart_transmitter_enable",
+      "usart_receiver_enable",
+      "usart_flag_get",
+      "usart_data_receive",
+      "usart_flag_get",
+      "usart_flag_clear",
+      "usart_interrupt_enable",
+      "usart_interrupt_enable",
+      "nvic_irq_enable",
+      "usart_enable",
+      "__stack_chk_fail"
+    ],
+    "route_uart_putchar_calls": [
+      "uart1_port_console_putc",
+      "__stack_chk_fail"
+    ]
+  },
+  "serial": {
+    "usart1": {
+      "vector": {
+        "index": 53,
+        "word": "0x08003c11",
+        "address": "0x08003c10",
+        "thumb_bit": true,
+        "resolved_symbols": [
+          "USART1_IRQHandler"
+        ],
+        "target": "USART1_IRQHandler"
+      },
+      "strong_bindings": [
+        {
+          "name": "USART1_IRQHandler",
+          "value": 134233105,
+          "size": 56,
+          "type": "FUNC",
+          "bind": "GLOBAL",
+          "vis": "DEFAULT",
+          "ndx": "2"
+        }
+      ],
+      "weak_bindings": [],
+      "disasm_references_usart1_base": true
+    },
+    "source_checks": {
+      "files": {
+        "board_h": {
+          "path": "/home/chest/ohos-route-car/device/soc/artery/at32f4xx/liteos_m/include/at32f403a_407_board.h",
+          "exists": true
+        },
+        "board_c": {
+          "path": "/home/chest/ohos-route-car/device/soc/artery/at32f4xx/liteos_m/src/at32f403a_407_board.c",
+          "exists": true
+        },
+        "uart1_port_h": {
+          "path": "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/serial/uart1_port.h",
+          "exists": true
+        },
+        "uart1_port_c": {
+          "path": "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/serial/uart1_port.c",
+          "exists": true
+        }
+      },
+      "board_h_no_usart2_dma": true,
+      "board_c_delegates": true,
+      "uart_port_markers": {
+        "route_uart_board_init": true,
+        "route_uart_putchar": true,
+        "usart1": true,
+        "pa9": true,
+        "pa10": true,
+        "115200": true,
+        "rx_ring_1024": true,
+        "usart1_irq_handler": true
+      },
+      "uart_port_source_markers": true,
+      "ok": true
+    }
+  },
+  "heap": {
+    "heap_start": 536908856,
+    "heap_end": 536961024,
+    "heap_size": 52168,
+    "heap_length_symbol": 52168,
+    "stack_limit": 536962048,
+    "stack_end": 536969216,
+    "estack": 536969216,
+    "ram_base": 536870912,
+    "ram_top": 536969216,
+    "ram_size": 98304,
+    "static_ram_bytes": 36920,
+    "data_bytes": 1424,
+    "bss_bytes": 35496,
+    "stack_region_bytes": 7168,
+    "gap_static_to_heap_bytes": 1024,
+    "gap_heap_to_stack_bytes": 1024,
+    "accounted_ram_bytes": 98304,
+    "reserve_expr": "(((_estack - _Min_Heap_Size) - _Min_Stack_Size) - 0x1400)",
+    "checks": {
+      "heap_positive": true,
+      "heap_length_symbol_matches": true,
+      "heap_end_le_stack_limit": true,
+      "stack_limit_lt_stack_end": true,
+      "stack_end_equals_estack": true,
+      "stack_top_at_or_below_ram_top": true,
+      "heap_within_ram": true,
+      "ram_budget_fits_96k": true,
+      "no_old_fixed_200k_heap_constant": true,
+      "heap_disasm_uses_linker_symbols": true,
+      "heap_disasm_subtracts_boundaries": true,
+      "map_vs_elf_symbols_match": true,
+      "osmem_init_calls_los_mem_init": true,
+      "flash_fits": true
+    },
+    "pass": true,
+    "map_vs_elf_symbols_match": true,
+    "flash": {
+      "base": "0x08000000",
+      "limit_bytes": 258048,
+      "bin_bytes": 251388,
+      "flash_end_symbol": 134471680,
+      "flash_used_bytes": 253952,
+      "fits": true
+    },
+    "ram": {
+      "base": "0x20000000",
+      "top": "0x20018000",
+      "size_bytes": 98304,
+      "data_bytes": 1424,
+      "bss_bytes": 35496,
+      "static_bytes": 36920,
+      "heap_bytes": 52168,
+      "stack_region_bytes": 7168,
+      "accounted_bytes": 98304,
+      "remaining_bytes": 0
+    },
+    "map_sections": {
+      "flash": {
+        ".isr_vector": {
+          "address": 134217728,
+          "size": 388
+        },
+        ".text": {
+          "address": 134218128,
+          "size": 212244
+        },
+        ".vfp11_veneer": {
+          "address": 134430372,
+          "size": 0
+        },
+        ".v4_bx": {
+          "address": 134430372,
+          "size": 0
+        },
+        ".iplt": {
+          "address": 134430372,
+          "size": 0
+        },
+        ".rodata": {
+          "address": 134430408,
+          "size": 37268
+        },
+        ".ARM": {
+          "address": 134467676,
+          "size": 8
+        },
+        ".rel.dyn": {
+          "address": 134467684,
+          "size": 0
+        },
+        ".preinit_array": {
+          "address": 134467684,
+          "size": 0
+        },
+        ".init_array": {
+          "address": 134467684,
+          "size": 4
+        },
+        ".fini_array": {
+          "address": 134467688,
+          "size": 4
+        },
+        ".data": {
+          "address": 536870912,
+          "size": 1424
+        },
+        ".igot.plt": {
+          "address": 536872336,
+          "size": 0
+        },
+        ".bss": {
+          "address": 536872336,
+          "size": 35496
+        }
+      },
+      "ram": {
+        ".data": {
+          "address": 536870912,
+          "size": 1424
+        },
+        ".igot.plt": {
+          "address": 536872336,
+          "size": 0
+        },
+        ".bss": {
+          "address": 536872336,
+          "size": 35496
+        }
+      }
+    }
+  },
+  "map": {
+    "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_sr_o1wn8/route_car.map",
+    "sha256": "a4a89e0588a491beee6ab08be9c6cf9605151004a871877ee856afe2aa98ff77",
+    "sections": {
+      ".isr_vector": {
+        "address": 134217728,
+        "size": 388,
+        "load_address": null
+      },
+      ".text": {
+        "address": 134218128,
+        "size": 212244,
+        "load_address": null
+      },
+      ".vfp11_veneer": {
+        "address": 134430372,
+        "size": 0,
+        "load_address": null
+      },
+      ".v4_bx": {
+        "address": 134430372,
+        "size": 0,
+        "load_address": null
+      },
+      ".iplt": {
+        "address": 134430372,
+        "size": 0,
+        "load_address": null
+      },
+      ".rodata": {
+        "address": 134430408,
+        "size": 37268,
+        "load_address": null
+      },
+      ".ARM": {
+        "address": 134467676,
+        "size": 8,
+        "load_address": null
+      },
+      ".rel.dyn": {
+        "address": 134467684,
+        "size": 0,
+        "load_address": null
+      },
+      ".preinit_array": {
+        "address": 134467684,
+        "size": 0,
+        "load_address": null
+      },
+      ".init_array": {
+        "address": 134467684,
+        "size": 4,
+        "load_address": null
+      },
+      ".fini_array": {
+        "address": 134467688,
+        "size": 4,
+        "load_address": null
+      },
+      ".data": {
+        "address": 536870912,
+        "size": 1424,
+        "load_address": 134467692
+      },
+      ".igot.plt": {
+        "address": 536872336,
+        "size": 0,
+        "load_address": 134469116
+      },
+      ".bss": {
+        "address": 536872336,
+        "size": 35496,
+        "load_address": 134469116
+      },
+      ".debug_info": {
+        "address": 0,
+        "size": 538818,
+        "load_address": null
+      },
+      ".debug_abbrev": {
+        "address": 0,
+        "size": 86161,
+        "load_address": null
+      },
+      ".debug_aranges": {
+        "address": 0,
+        "size": 19144,
+        "load_address": null
+      },
+      ".debug_ranges": {
+        "address": 0,
+        "size": 27408,
+        "load_address": null
+      },
+      ".debug_line": {
+        "address": 0,
+        "size": 306442,
+        "load_address": null
+      },
+      ".debug_str": {
+        "address": 0,
+        "size": 115892,
+        "load_address": null
+      },
+      ".comment": {
+        "address": 0,
+        "size": 73,
+        "load_address": null
+      },
+      ".debug_frame": {
+        "address": 0,
+        "size": 78892,
+        "load_address": null
+      },
+      ".debug_loc": {
+        "address": 0,
+        "size": 195835,
+        "load_address": null
+      },
+      ".stab": {
+        "address": 0,
+        "size": 180,
+        "load_address": null
+      },
+      ".stabstr": {
+        "address": 0,
+        "size": 489,
+        "load_address": null
+      }
+    },
+    "symbols": {
+      "_estack": {
+        "address": 536969216,
+        "expr": "0x20018000"
+      },
+      "_Min_Heap_Size": {
+        "address": 1024,
+        "expr": "0x400"
+      },
+      "_Min_Stack_Size": {
+        "address": 1024,
+        "expr": "0x400"
+      },
+      "__calibration_start": {
+        "address": 134475776,
+        "expr": "ORIGIN (CALIBRATION)"
+      },
+      "__calibration_end": {
+        "address": 134479872,
+        "expr": "(ORIGIN (CALIBRATION) + LENGTH (CALIBRATION))"
+      },
+      "_stext": {
+        "address": 134218128,
+        "expr": "."
+      },
+      "_hdf_drivers_start": {
+        "address": 134430344,
+        "expr": "."
+      },
+      "_hdf_drivers_end": {
+        "address": 134430348,
+        "expr": "."
+      },
+      "_etext": {
+        "address": 134430372,
+        "expr": "."
+      },
+      "__zinitcall_core_start": {
+        "address": 134430372,
+        "expr": ".)"
+      },
+      "__zinitcall_core_end": {
+        "address": 134430388,
+        "expr": ".)"
+      },
+      "__zinitcall_device_start": {
+        "address": 134430388,
+        "expr": ".)"
+      },
+      "__zinitcall_device_end": {
+        "address": 134430388,
+        "expr": ".)"
+      },
+      "__zinitcall_bsp_start": {
+        "address": 134430388,
+        "expr": ".)"
+      },
+      "__zinitcall_bsp_end": {
+        "address": 134430388,
+        "expr": ".)"
+      },
+      "__zinitcall_sys_service_start": {
+        "address": 134430388,
+        "expr": ".)"
+      },
+      "__zinitcall_sys_service_end": {
+        "address": 134430400,
+        "expr": ".)"
+      },
+      "__zinitcall_app_service_start": {
+        "address": 134430400,
+        "expr": ".)"
+      },
+      "__zinitcall_app_service_end": {
+        "address": 134430400,
+        "expr": ".)"
+      },
+      "__zinitcall_sys_feature_start": {
+        "address": 134430400,
+        "expr": ".)"
+      },
+      "__zinitcall_sys_feature_end": {
+        "address": 134430404,
+        "expr": ".)"
+      },
+      "__zinitcall_app_feature_start": {
+        "address": 134430404,
+        "expr": ".)"
+      },
+      "__zinitcall_app_feature_end": {
+        "address": 134430408,
+        "expr": ".)"
+      },
+      "__zinitcall_run_start": {
+        "address": 134430408,
+        "expr": ".)"
+      },
+      "__zinitcall_run_end": {
+        "address": 134430408,
+        "expr": ".)"
+      },
+      "__exidx_start": {
+        "address": 134467676,
+        "expr": "."
+      },
+      "__exidx_end": {
+        "address": 134467684,
+        "expr": "."
+      },
+      "__preinit_array_start": {
+        "address": 134467684,
+        "expr": ".)"
+      },
+      "__preinit_array_end": {
+        "address": 134467684,
+        "expr": ".)"
+      },
+      "__init_array_start": {
+        "address": 134467684,
+        "expr": ".)"
+      },
+      "__init_array_end": {
+        "address": 134467688,
+        "expr": ".)"
+      },
+      "_sidata": {
+        "address": 134467692,
+        "expr": "LOADADDR (.data)"
+      },
+      "_flash_end": {
+        "address": 134471680,
+        "expr": "."
+      },
+      "_sdata": {
+        "address": 536870912,
+        "expr": "."
+      },
+      "_edata": {
+        "address": 536872336,
+        "expr": "."
+      },
+      "_sbss": {
+        "address": 536872336,
+        "expr": "."
+      },
+      "__bss_start__": {
+        "address": 536872336,
+        "expr": "_sbss"
+      },
+      "_ebss": {
+        "address": 536907832,
+        "expr": "."
+      },
+      "__bss_end__": {
+        "address": 536907832,
+        "expr": "_ebss"
+      },
+      "_sstack": {
+        "address": 536907832,
+        "expr": "."
+      },
+      "_end": {
+        "address": 536907832,
+        "expr": ".)"
+      },
+      "__stack_end": {
+        "address": 536969216,
+        "expr": "_estack"
+      },
+      "__stack_limit": {
+        "address": 536962048,
+        "expr": "(((_estack - _Min_Heap_Size) - _Min_Stack_Size) - 0x1400)"
+      },
+      "__heap_start": {
+        "address": 536908856,
+        "expr": "(_end + _Min_Heap_Size)"
+      },
+      "__heap_end": {
+        "address": 536961024,
+        "expr": "(__stack_limit - _Min_Heap_Size)"
+      },
+      "__heap_lenth": {
+        "address": 52168,
+        "expr": "(__heap_end - __heap_start)"
+      }
+    }
+  },
+  "layout": {
+    "checks": {
+      "required_files_present": true,
+      "config_route_car": true,
+      "ohos_build_route_car": true,
+      "build_gn_links_route_car_app": true,
+      "only_route_car_demo_installed": true,
+      "course_product_directory_preserved": true
+    },
+    "details": {
+      "required_files_present": {
+        "missing": []
+      },
+      "config_route_car": {
+        "product_name": "route_car",
+        "board": "slhsp104",
+        "kernel_type": "liteos_m",
+        "product_adapter_dir": "//vendor/hihope/route_car/hals"
+      },
+      "ohos_build_route_car": {
+        "module_list": [
+          "//vendor/hihope/route_car:route_car"
+        ],
+        "subsystem": "product_route_car"
+      },
+      "build_gn_links_route_car_app": "whole-archive libs bootstrap/broadcast/route_car_app",
+      "only_route_car_demo_installed": [
+        "route_car"
+      ],
+      "course_product_directory_preserved": "/home/chest/ohos-route-car/vendor/hihope/HIHOPE-HH-SLHSP104"
+    },
+    "pass": true
+  },
+  "resource_table": {
+    "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_sr_o1wn8/resource_table.json",
+    "sha256": "819b7dbc5860453b3678242ca7c771651c3209b9a6e6a814c5aebcaeca164241",
+    "source_export": {
+      "format": "json",
+      "path": "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/platform/route_car_resources.json",
+      "relative_path": "platform/route_car_resources.json",
+      "sha256": "506ab907b5fba1dc0082a390b3d0fdbf87cdc69c5ce786eb5a5e373a6a56aa70",
+      "export_complete": true
+    },
+    "validation": {
+      "checks": {
+        "threads_present_unique": true,
+        "queues_present_unique": true,
+        "mutexes_present_unique": true,
+        "buffers_present_unique": true,
+        "positive_capacities": true,
+        "peripheral_resource_unique": true,
+        "pins_unique": true,
+        "irq_unique": true,
+        "vectors_unique": true,
+        "required_pins_covered": true,
+        "required_vectors_covered": true,
+        "required_peripherals_covered": true,
+        "all_peripherals_have_owner": true
+      },
+      "details": {
+        "invalid_sizes": [],
+        "duplicate_resources": [],
+        "duplicate_pins": {},
+        "duplicate_irqs": {},
+        "duplicate_vectors": {},
+        "missing_pins": [],
+        "missing_vectors": [],
+        "missing_peripherals": [],
+        "owners": {
+          "TMR2 CH1/CH2": "02",
+          "TMR2 CH3/CH4": "02",
+          "TMR4 CH3/CH4": "02",
+          "TMR9 CH1/CH2": "02",
+          "EXINT2 encoder M1": "02",
+          "EXINT0 encoder M2": "02",
+          "EXINT15_10 encoder M3": "02",
+          "EXINT9_5 encoder M4": "02",
+          "USART1": "01/03",
+          "ADC2_IN4 MQ-2": "05",
+          "ADC2_IN6 PM2.5": "05",
+          "PC8 PM2.5 LED": "05",
+          "PC1": "01",
+          "TMR3": "05",
+          "SysTick / LiteOS tick": "kernel"
+        },
+        "coverage": {
+          "threads": [
+            "motion",
+            "serial_rx_cmd",
+            "serial_tx",
+            "sampling"
+          ],
+          "queues": [
+            "tx_control_q",
+            "tx_telemetry_slot",
+            "serial_cmd_q",
+            "sample_job_q",
+            "sample_result_q"
+          ],
+          "mutexes": [
+            "state_mutex",
+            "result_mutex",
+            "calibration_mutex",
+            "adc_mutex"
+          ],
+          "buffers": [
+            "rx_ring"
+          ],
+          "peripheral_count": 15,
+          "pin_count": 22,
+          "vector_count": 6
+        },
+        "static_budget_estimate": {
+          "thread_stacks_bytes": 8192,
+          "queue_storage_bytes": 3200,
+          "buffer_bytes": 1024,
+          "mutex_count": 4,
+          "static_total_bytes": 12416
+        }
+      },
+      "pass": true
+    },
+    "table": {
+      "threads": [
+        {
+          "name": "motion",
+          "owner": "02/04",
+          "stack_bytes": 2048,
+          "priority": "above_normal",
+          "period_ms": 10,
+          "static_storage": true,
+          "storage": "static stack_mem s_motion_stack",
+          "create_order": 1
+        },
+        {
+          "name": "serial_rx_cmd",
+          "owner": "03",
+          "stack_bytes": 2048,
+          "priority": "normal",
+          "static_storage": true,
+          "storage": "static stack_mem s_serial_rx_stack",
+          "create_order": 2
+        },
+        {
+          "name": "serial_tx",
+          "owner": "03",
+          "stack_bytes": 2048,
+          "priority": "normal",
+          "static_storage": true,
+          "storage": "static stack_mem s_serial_tx_stack",
+          "create_order": 3
+        },
+        {
+          "name": "sampling",
+          "owner": "05",
+          "stack_bytes": 2048,
+          "priority": "normal",
+          "static_storage": true,
+          "storage": "static stack_mem s_sampling_stack",
+          "create_order": 4
+        }
+      ],
+      "queues": [
+        {
+          "name": "tx_control_q",
+          "owner": "03",
+          "count": 8,
+          "msg_size": 256,
+          "static_storage": false,
+          "storage": "LiteOS-M queue data allocated once at startup; fixed lifetime",
+          "create_order": 5
+        },
+        {
+          "name": "tx_telemetry_slot",
+          "owner": "03",
+          "count": 1,
+          "msg_size": 256,
+          "static_storage": false,
+          "storage": "LiteOS-M queue data allocated once at startup; fixed lifetime",
+          "create_order": 6
+        },
+        {
+          "name": "serial_cmd_q",
+          "owner": "03/04",
+          "count": 16,
+          "msg_size": 32,
+          "static_storage": false,
+          "storage": "LiteOS-M queue data allocated once at startup; fixed lifetime",
+          "create_order": 7
+        },
+        {
+          "name": "sample_job_q",
+          "owner": "04/05",
+          "count": 4,
+          "msg_size": 48,
+          "static_storage": false,
+          "storage": "LiteOS-M queue data allocated once at startup; fixed lifetime",
+          "create_order": 8
+        },
+        {
+          "name": "sample_result_q",
+          "owner": "04/05",
+          "count": 4,
+          "msg_size": 48,
+          "static_storage": false,
+          "storage": "LiteOS-M queue data allocated once at startup; fixed lifetime",
+          "create_order": 9
+        }
+      ],
+      "mutexes": [
+        {
+          "name": "state_mutex",
+          "owner": "02/04",
+          "static_storage": true,
+          "storage": "LiteOS-M kernel mutex control block array",
+          "create_order": 10
+        },
+        {
+          "name": "result_mutex",
+          "owner": "04/05",
+          "static_storage": true,
+          "storage": "LiteOS-M kernel mutex control block array",
+          "create_order": 11
+        },
+        {
+          "name": "calibration_mutex",
+          "owner": "02",
+          "static_storage": true,
+          "storage": "LiteOS-M kernel mutex control block array",
+          "create_order": 12
+        },
+        {
+          "name": "adc_mutex",
+          "owner": "05",
+          "static_storage": true,
+          "storage": "LiteOS-M kernel mutex control block array",
+          "create_order": 13
+        }
+      ],
+      "buffers": [
+        {
+          "name": "rx_ring",
+          "owner": "01/03",
+          "bytes": 1024,
+          "kind": "static byte ring",
+          "static_storage": true,
+          "storage": "serial/uart1_port.c s_rx_ring[1024]",
+          "create_order": 14
+        }
+      ],
+      "peripherals": [
+        {
+          "resource": "TMR2 CH1/CH2",
+          "pins": [
+            "PA0",
+            "PA1"
+          ],
+          "owner": "02",
+          "purpose": "M1 PWM (PWM mode B, active low)",
+          "irq": null,
+          "vector": null,
+          "init_owner": "motor",
+          "priority": "",
+          "status": "reserved_for_02"
+        },
+        {
+          "resource": "TMR2 CH3/CH4",
+          "pins": [
+            "PB10",
+            "PB11"
+          ],
+          "owner": "02",
+          "purpose": "M2 PWM (shared TMR2, CCTRL 0x1111)",
+          "irq": null,
+          "vector": null,
+          "init_owner": "motor",
+          "priority": "",
+          "status": "reserved_for_02"
+        },
+        {
+          "resource": "TMR4 CH3/CH4",
+          "pins": [
+            "PD14",
+            "PD15"
+          ],
+          "owner": "02",
+          "purpose": "M3 PWM (CCTRL 0x1100)",
+          "irq": null,
+          "vector": null,
+          "init_owner": "motor",
+          "priority": "",
+          "status": "reserved_for_02"
+        },
+        {
+          "resource": "TMR9 CH1/CH2",
+          "pins": [
+            "PE5",
+            "PE6"
+          ],
+          "owner": "02",
+          "purpose": "M4 PWM (CCTRL 0x0011)",
+          "irq": null,
+          "vector": null,
+          "init_owner": "motor",
+          "priority": "",
+          "status": "reserved_for_02"
+        },
+        {
+          "resource": "EXINT2 encoder M1",
+          "pins": [
+            "PA2",
+            "PA3"
+          ],
+          "owner": "02",
+          "purpose": "M1 encoder strong Flash vector, NVIC priority 1",
+          "irq": "EXINT2",
+          "vector": "EXINT2_IRQHandler",
+          "init_owner": "encoder",
+          "priority": "1",
+          "status": "static_strong_vector_hw_unverified",
+          "hardware_verified": false
+        },
+        {
+          "resource": "EXINT0 encoder M2",
+          "pins": [
+            "PB0",
+            "PB1"
+          ],
+          "owner": "02",
+          "purpose": "M2 encoder strong Flash vector, NVIC priority 1",
+          "irq": "EXINT0",
+          "vector": "EXINT0_IRQHandler",
+          "init_owner": "encoder",
+          "priority": "1",
+          "status": "static_strong_vector_hw_unverified",
+          "hardware_verified": false
+        },
+        {
+          "resource": "EXINT15_10 encoder M3",
+          "pins": [
+            "PB13",
+            "PB12"
+          ],
+          "owner": "02",
+          "purpose": "M3 encoder strong Flash vector, shared lines 10-15, NVIC priority 1",
+          "irq": "EXINT15_10",
+          "vector": "EXINT15_10_IRQHandler",
+          "init_owner": "encoder",
+          "priority": "1",
+          "status": "static_strong_vector_hw_unverified",
+          "hardware_verified": false
+        },
+        {
+          "resource": "EXINT9_5 encoder M4",
+          "pins": [
+            "PB9",
+            "PB8"
+          ],
+          "owner": "02",
+          "purpose": "M4 encoder strong Flash vector, shared lines 5-9, NVIC priority 1",
+          "irq": "EXINT9_5",
+          "vector": "EXINT9_5_IRQHandler",
+          "init_owner": "encoder",
+          "priority": "1",
+          "status": "static_strong_vector_hw_unverified",
+          "hardware_verified": false
+        },
+        {
+          "resource": "USART1",
+          "pins": [
+            "PA9",
+            "PA10"
+          ],
+          "owner": "01/03",
+          "purpose": "CH340 bidirectional command/result 115200 8N1",
+          "irq": "USART1",
+          "vector": "USART1_IRQHandler",
+          "init_owner": "uart1_port",
+          "priority": "2",
+          "status": "implemented_01"
+        },
+        {
+          "resource": "ADC2_IN4 MQ-2",
+          "pins": [
+            "PA4"
+          ],
+          "owner": "05",
+          "purpose": "MQ-2 gas ADC2 channel 4",
+          "irq": null,
+          "vector": null,
+          "init_owner": "sensor_adc",
+          "priority": "",
+          "status": "reserved_for_05"
+        },
+        {
+          "resource": "ADC2_IN6 PM2.5",
+          "pins": [
+            "PA6"
+          ],
+          "owner": "05",
+          "purpose": "PM2.5 ADC2 channel 6",
+          "irq": null,
+          "vector": null,
+          "init_owner": "sensor_adc",
+          "priority": "",
+          "status": "reserved_for_05"
+        },
+        {
+          "resource": "PC8 PM2.5 LED",
+          "pins": [
+            "PC8"
+          ],
+          "owner": "05",
+          "purpose": "PM2.5 LED pulse drive",
+          "irq": null,
+          "vector": null,
+          "init_owner": "sensor_adc",
+          "priority": "",
+          "status": "reserved_for_05"
+        },
+        {
+          "resource": "PC1",
+          "pins": [
+            "PC1"
+          ],
+          "owner": "01",
+          "purpose": "status LED",
+          "irq": null,
+          "vector": null,
+          "init_owner": "board_init",
+          "priority": "",
+          "status": "implemented_01"
+        },
+        {
+          "resource": "TMR3",
+          "pins": [],
+          "owner": "05",
+          "purpose": "PM2.5 pulse timing, internal 1 MHz, no pin mux, priority below encoder",
+          "irq": null,
+          "vector": null,
+          "init_owner": "sensor_adc",
+          "priority": "",
+          "status": "reserved_for_05"
+        },
+        {
+          "resource": "SysTick / LiteOS tick",
+          "pins": [],
+          "owner": "kernel",
+          "purpose": "1000 Hz LiteOS tick and monotonic time",
+          "irq": "SysTick",
+          "vector": "OsTickHandler",
+          "init_owner": "kernel",
+          "priority": "kernel",
+          "status": "kernel"
+        }
+      ],
+      "reserved_unused": [
+        "TMR1",
+        "TMR5",
+        "TMR6",
+        "TMR7",
+        "TMR8",
+        "TMR10",
+        "TMR11",
+        "DMA",
+        "USART2",
+        "I2C3",
+        "SPI2",
+        "PC2 buzzer"
+      ],
+      "source_export": {
+        "format": "json",
+        "path": "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/platform/route_car_resources.json",
+        "relative_path": "platform/route_car_resources.json",
+        "sha256": "506ab907b5fba1dc0082a390b3d0fdbf87cdc69c5ce786eb5a5e373a6a56aa70",
+        "export_complete": true
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "isr_vector_at_flash_base",
+      "ok": true,
+      "detail": "0x08000000"
+    },
+    {
+      "name": "vector_initial_sp_equals_estack",
+      "ok": true,
+      "detail": "vector=0x20018000 _estack=0x20018000"
+    },
+    {
+      "name": "elf_entry_and_reset_vector_match_reset_handler",
+      "ok": true,
+      "detail": "elf_entry=0x08022d95 reset_vector=0x08022d95 Reset_Handler=0x08022d94"
+    },
+    {
+      "name": "systick_handler_strong_unique_and_vectored",
+      "ok": true,
+      "detail": {
+        "strong_count": 1,
+        "vector": {
+          "index": 15,
+          "word": "0x0801d625",
+          "address": "0x0801d624",
+          "thumb_bit": true,
+          "resolved_symbols": [
+            "OsTickHandler"
+          ],
+          "target": "OsTickHandler"
+        }
+      }
+    },
+    {
+      "name": "usart1_handler_strong_unique_and_vectored",
+      "ok": true,
+      "detail": {
+        "strong_count": 1,
+        "strong_definitions": [
+          {
+            "name": "USART1_IRQHandler",
+            "value": 134233105,
+            "size": 56,
+            "type": "FUNC",
+            "bind": "GLOBAL",
+            "vis": "DEFAULT",
+            "ndx": "2"
+          }
+        ],
+        "weak_definitions": [],
+        "vector": {
+          "index": 53,
+          "word": "0x08003c11",
+          "address": "0x08003c10",
+          "thumb_bit": true,
+          "resolved_symbols": [
+            "USART1_IRQHandler"
+          ],
+          "target": "USART1_IRQHandler"
+        },
+        "disasm_references_usart1_base": true
+      }
+    },
+    {
+      "name": "exint_vectors_consistent_with_phase_01_reservation",
+      "ok": true,
+      "detail": {
+        "EXINT0_IRQHandler": {
+          "status": "implemented",
+          "strong_count": 1,
+          "weak_count": 0,
+          "vector": {
+            "index": 22,
+            "word": "0x0800d001",
+            "address": "0x0800d000",
+            "thumb_bit": true,
+            "resolved_symbols": [
+              "EXINT0_IRQHandler"
+            ],
+            "target": "EXINT0_IRQHandler"
+          },
+          "vector_valid": true,
+          "owner_phase": "02-calibrate-wheel-motion",
+          "note": "strong handler present in ELF"
+        },
+        "EXINT2_IRQHandler": {
+          "status": "implemented",
+          "strong_count": 1,
+          "weak_count": 0,
+          "vector": {
+            "index": 24,
+            "word": "0x0800cfbd",
+            "address": "0x0800cfbc",
+            "thumb_bit": true,
+            "resolved_symbols": [
+              "EXINT2_IRQHandler"
+            ],
+            "target": "EXINT2_IRQHandler"
+          },
+          "vector_valid": true,
+          "owner_phase": "02-calibrate-wheel-motion",
+          "note": "strong handler present in ELF"
+        },
+        "EXINT9_5_IRQHandler": {
+          "status": "implemented",
+          "strong_count": 1,
+          "weak_count": 0,
+          "vector": {
+            "index": 39,
+            "word": "0x0800d08d",
+            "address": "0x0800d08c",
+            "thumb_bit": true,
+            "resolved_symbols": [
+              "EXINT9_5_IRQHandler"
+            ],
+            "target": "EXINT9_5_IRQHandler"
+          },
+          "vector_valid": true,
+          "owner_phase": "02-calibrate-wheel-motion",
+          "note": "strong handler present in ELF"
+        },
+        "EXINT15_10_IRQHandler": {
+          "status": "implemented",
+          "strong_count": 1,
+          "weak_count": 0,
+          "vector": {
+            "index": 56,
+            "word": "0x0800d045",
+            "address": "0x0800d044",
+            "thumb_bit": true,
+            "resolved_symbols": [
+              "EXINT15_10_IRQHandler"
+            ],
+            "target": "EXINT15_10_IRQHandler"
+          },
+          "vector_valid": true,
+          "owner_phase": "02-calibrate-wheel-motion",
+          "note": "strong handler present in ELF"
+        }
+      }
+    },
+    {
+      "name": "single_route_car_app_feature_entry",
+      "ok": true,
+      "detail": {
+        "entries": [
+          "__zinitcall_app_feature_RouteCarEntry"
+        ],
+        "expected": "__zinitcall_app_feature_RouteCarEntry",
+        "pointer_value": "0x0800240d",
+        "function_address": "0x0800240c",
+        "route_entry_definitions": [
+          {
+            "name": "RouteCarEntry",
+            "value": 134226957,
+            "size": 192,
+            "type": "FUNC",
+            "bind": "GLOBAL",
+            "vis": "DEFAULT",
+            "ndx": "2"
+          }
+        ]
+      }
+    },
+    {
+      "name": "no_course_demo_symbols",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "name": "no_course_demo_strings",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "name": "release_build_has_no_test_hooks",
+      "ok": true,
+      "detail": {
+        "symbols": [],
+        "strings": []
+      }
+    },
+    {
+      "name": "bsp_uart_wrapper_delegates_to_route_uart_interface",
+      "ok": true,
+      "detail": {
+        "uart_print_init_calls": [
+          "route_uart_board_init"
+        ],
+        "fputc_calls": [
+          "route_uart_putchar"
+        ]
+      }
+    },
+    {
+      "name": "bsp_main_initializes_uart_before_kernel_and_ohos",
+      "ok": true,
+      "detail": {
+        "calls": [
+          "system_clock_config",
+          "board_early_park",
+          "at32_board_init",
+          "nvic_priority_group_config",
+          "uart_print_init",
+          "printf",
+          "LOS_KernelInit",
+          "printf",
+          "DeviceManagerStart",
+          "printf",
+          "OHOS_SystemInit",
+          "printf",
+          "printf",
+          "LOS_Start",
+          "printf"
+        ],
+        "uart_index": 4,
+        "kernel_index": 6,
+        "ohos_index": 10
+      }
+    },
+    {
+      "name": "route_uart_interface_symbols_present",
+      "ok": true,
+      "detail": {
+        "route_uart_board_init": {
+          "address": 134230884,
+          "type": "T"
+        },
+        "route_uart_putchar": {
+          "address": 134232524,
+          "type": "T"
+        },
+        "usart1_initialization_reference": true,
+        "board_init_calls": [
+          "crm_periph_clock_enable",
+          "crm_periph_clock_enable",
+          "crm_periph_clock_enable",
+          "usart_enable",
+          "usart_reset",
+          "usart_interrupt_enable",
+          "usart_interrupt_enable",
+          "usart_interrupt_enable",
+          "gpio_pin_remap_config",
+          "gpio_default_para_init",
+          "gpio_init",
+          "gpio_init",
+          "usart_init",
+          "usart_parity_selection_config",
+          "usart_hardware_flow_control_set",
+          "usart_transmitter_enable",
+          "usart_receiver_enable",
+          "usart_flag_get",
+          "usart_data_receive",
+          "usart_flag_get",
+          "usart_flag_clear",
+          "usart_interrupt_enable",
+          "usart_interrupt_enable",
+          "nvic_irq_enable",
+          "usart_enable",
+          "__stack_chk_fail"
+        ]
+      }
+    },
+    {
+      "name": "no_usart2_dma_console_strong_handler",
+      "ok": true,
+      "detail": {
+        "usart2_handler_strong": 0,
+        "Usart2_send_byte": null
+      }
+    },
+    {
+      "name": "calibration_flash_is_reserved",
+      "ok": true,
+      "detail": {
+        "start": "0x803f000",
+        "end": "0x8040000",
+        "application_bytes": 251388
+      }
+    },
+    {
+      "name": "heap_and_stack_linker_boundaries",
+      "ok": true,
+      "detail": {
+        "heap_start": 536908856,
+        "heap_end": 536961024,
+        "heap_size": 52168,
+        "heap_length_symbol": 52168,
+        "stack_limit": 536962048,
+        "stack_end": 536969216,
+        "estack": 536969216,
+        "ram_base": 536870912,
+        "ram_top": 536969216,
+        "ram_size": 98304,
+        "static_ram_bytes": 36920,
+        "data_bytes": 1424,
+        "bss_bytes": 35496,
+        "stack_region_bytes": 7168,
+        "gap_static_to_heap_bytes": 1024,
+        "gap_heap_to_stack_bytes": 1024,
+        "accounted_ram_bytes": 98304,
+        "reserve_expr": "(((_estack - _Min_Heap_Size) - _Min_Stack_Size) - 0x1400)",
+        "checks": {
+          "heap_positive": true,
+          "heap_length_symbol_matches": true,
+          "heap_end_le_stack_limit": true,
+          "stack_limit_lt_stack_end": true,
+          "stack_end_equals_estack": true,
+          "stack_top_at_or_below_ram_top": true,
+          "heap_within_ram": true,
+          "ram_budget_fits_96k": true,
+          "no_old_fixed_200k_heap_constant": true,
+          "heap_disasm_uses_linker_symbols": true,
+          "heap_disasm_subtracts_boundaries": true,
+          "map_vs_elf_symbols_match": true,
+          "osmem_init_calls_los_mem_init": true,
+          "flash_fits": true
+        },
+        "pass": true,
+        "map_vs_elf_symbols_match": true,
+        "flash": {
+          "base": "0x08000000",
+          "limit_bytes": 258048,
+          "bin_bytes": 251388,
+          "flash_end_symbol": 134471680,
+          "flash_used_bytes": 253952,
+          "fits": true
+        },
+        "ram": {
+          "base": "0x20000000",
+          "top": "0x20018000",
+          "size_bytes": 98304,
+          "data_bytes": 1424,
+          "bss_bytes": 35496,
+          "static_bytes": 36920,
+          "heap_bytes": 52168,
+          "stack_region_bytes": 7168,
+          "accounted_bytes": 98304,
+          "remaining_bytes": 0
+        }
+      }
+    },
+    {
+      "name": "target_config_heap_uses_linker_symbols",
+      "ok": true,
+      "detail": "LOSCFG_SYS_HEAP_SIZE must reference __heap_end - __heap_start and not 200*1024"
+    },
+    {
+      "name": "layout_required_files_present",
+      "ok": true,
+      "detail": {
+        "missing": []
+      }
+    },
+    {
+      "name": "layout_config_route_car",
+      "ok": true,
+      "detail": {
+        "product_name": "route_car",
+        "board": "slhsp104",
+        "kernel_type": "liteos_m",
+        "product_adapter_dir": "//vendor/hihope/route_car/hals"
+      }
+    },
+    {
+      "name": "layout_ohos_build_route_car",
+      "ok": true,
+      "detail": {
+        "module_list": [
+          "//vendor/hihope/route_car:route_car"
+        ],
+        "subsystem": "product_route_car"
+      }
+    },
+    {
+      "name": "layout_build_gn_links_route_car_app",
+      "ok": true,
+      "detail": "whole-archive libs bootstrap/broadcast/route_car_app"
+    },
+    {
+      "name": "layout_only_route_car_demo_installed",
+      "ok": true,
+      "detail": [
+        "route_car"
+      ]
+    },
+    {
+      "name": "layout_course_product_directory_preserved",
+      "ok": true,
+      "detail": "/home/chest/ohos-route-car/vendor/hihope/HIHOPE-HH-SLHSP104"
+    },
+    {
+      "name": "source_serial_init_uses_usart1_pa9_pa10_and_rx",
+      "ok": true,
+      "detail": {
+        "files": {
+          "board_h": {
+            "path": "/home/chest/ohos-route-car/device/soc/artery/at32f4xx/liteos_m/include/at32f403a_407_board.h",
+            "exists": true
+          },
+          "board_c": {
+            "path": "/home/chest/ohos-route-car/device/soc/artery/at32f4xx/liteos_m/src/at32f403a_407_board.c",
+            "exists": true
+          },
+          "uart1_port_h": {
+            "path": "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/serial/uart1_port.h",
+            "exists": true
+          },
+          "uart1_port_c": {
+            "path": "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/serial/uart1_port.c",
+            "exists": true
+          }
+        },
+        "board_h_no_usart2_dma": true,
+        "board_c_delegates": true,
+        "uart_port_markers": {
+          "route_uart_board_init": true,
+          "route_uart_putchar": true,
+          "usart1": true,
+          "pa9": true,
+          "pa10": true,
+          "115200": true,
+          "rx_ring_1024": true,
+          "usart1_irq_handler": true
+        },
+        "uart_port_source_markers": true,
+        "ok": true
+      }
+    },
+    {
+      "name": "resource_table_exported_and_valid",
+      "ok": true,
+      "detail": {
+        "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_sr_o1wn8/resource_table.json",
+        "source_export": {
+          "format": "json",
+          "path": "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/platform/route_car_resources.json",
+          "relative_path": "platform/route_car_resources.json",
+          "sha256": "506ab907b5fba1dc0082a390b3d0fdbf87cdc69c5ce786eb5a5e373a6a56aa70",
+          "export_complete": true
+        },
+        "checks": {
+          "threads_present_unique": true,
+          "queues_present_unique": true,
+          "mutexes_present_unique": true,
+          "buffers_present_unique": true,
+          "positive_capacities": true,
+          "peripheral_resource_unique": true,
+          "pins_unique": true,
+          "irq_unique": true,
+          "vectors_unique": true,
+          "required_pins_covered": true,
+          "required_vectors_covered": true,
+          "required_peripherals_covered": true,
+          "all_peripherals_have_owner": true
+        },
+        "details": {
+          "invalid_sizes": [],
+          "duplicate_resources": [],
+          "duplicate_pins": {},
+          "duplicate_irqs": {},
+          "duplicate_vectors": {},
+          "missing_pins": [],
+          "missing_vectors": [],
+          "missing_peripherals": [],
+          "owners": {
+            "TMR2 CH1/CH2": "02",
+            "TMR2 CH3/CH4": "02",
+            "TMR4 CH3/CH4": "02",
+            "TMR9 CH1/CH2": "02",
+            "EXINT2 encoder M1": "02",
+            "EXINT0 encoder M2": "02",
+            "EXINT15_10 encoder M3": "02",
+            "EXINT9_5 encoder M4": "02",
+            "USART1": "01/03",
+            "ADC2_IN4 MQ-2": "05",
+            "ADC2_IN6 PM2.5": "05",
+            "PC8 PM2.5 LED": "05",
+            "PC1": "01",
+            "TMR3": "05",
+            "SysTick / LiteOS tick": "kernel"
+          },
+          "coverage": {
+            "threads": [
+              "motion",
+              "serial_rx_cmd",
+              "serial_tx",
+              "sampling"
+            ],
+            "queues": [
+              "tx_control_q",
+              "tx_telemetry_slot",
+              "serial_cmd_q",
+              "sample_job_q",
+              "sample_result_q"
+            ],
+            "mutexes": [
+              "state_mutex",
+              "result_mutex",
+              "calibration_mutex",
+              "adc_mutex"
+            ],
+            "buffers": [
+              "rx_ring"
+            ],
+            "peripheral_count": 15,
+            "pin_count": 22,
+            "vector_count": 6
+          },
+          "static_budget_estimate": {
+            "thread_stacks_bytes": 8192,
+            "queue_storage_bytes": 3200,
+            "buffer_bytes": 1024,
+            "mutex_count": 4,
+            "static_total_bytes": 12416
+          }
+        }
+      }
+    },
+    {
+      "name": "resource_table_usart1_pins_and_vector",
+      "ok": true,
+      "detail": [
+        {
+          "resource": "USART1",
+          "pins": [
+            "PA9",
+            "PA10"
+          ],
+          "owner": "01/03",
+          "purpose": "CH340 bidirectional command/result 115200 8N1",
+          "irq": "USART1",
+          "vector": "USART1_IRQHandler",
+          "init_owner": "uart1_port",
+          "priority": "2",
+          "status": "implemented_01"
+        }
+      ]
+    },
+    {
+      "name": "resource_create_order_unique",
+      "ok": true,
+      "detail": {
+        "orders": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ]
+      }
+    },
+    {
+      "name": "resource_table_exint_status_reserved_not_implemented",
+      "ok": true,
+      "detail": {
+        "reserved_handlers": [],
+        "overclaimed": []
+      }
+    }
+  ],
+  "failed_checks": [],
+  "pass": true
+}

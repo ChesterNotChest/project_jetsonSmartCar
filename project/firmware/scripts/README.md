@@ -18,7 +18,10 @@
 | 顺序 | 文件 | 内容 |
 | --- | --- | --- |
 | 0001 | `0001-heap-from-linker.patch` | `target_config.h` 的 `LOSCFG_SYS_HEAP_SIZE` 改为 `__heap_end - __heap_start` |
-| 0002 | `0002-usart1-bidirectional.patch` | BSP `board.h`/`board.c` 移除 USART2/PD5/PD6/DMA/ISR 控制台并委托独立接口；BSP `main.c` 在 `LOS_KernelInit()`/`OHOS_SystemInit()` 前初始化串口并输出启动标识 |
+| 0002 | `0002-usart1-bidirectional.patch` | BSP `board.h`/`board.c` 移除 USART2/PD5/PD6/DMA/ISR 控制台并委托独立接口；BSP `main.c` 在 `LOS_KernelInit()`/`OHOS_SystemInit()` 前调用 `board_early_park()` 并初始化串口/输出启动标识；`dprintf.c` 的 `dputs` 不再在整串输出期间关中断 |
+| 0003 | `0003-calibration-flash-reservation.patch` | 链接脚本将 `FLASH` 收紧为 252 KiB（`0x08000000..0x0803F000`），新增 `CALIBRATION` 4 KiB 保留区（`0x0803F000..0x08040000`，两页 2 KiB 槽），导出 `__calibration_start/__calibration_end` 并 ASSERT 应用区与保留区不重叠；修正 `dprintf.c` 空格式化返回判断 |
+
+应用 `-Os` 的 27 个 `firmware/src` 源文件全部位于 `route_car_app` 静态库，由产品 `BUILD.gn` whole-archive 链接；程序镜像、所有装载段 LMA 与 MAP load address 必须保持在 252 KiB 应用区内，`__calibration_start=0x0803F000`、`__calibration_end=0x08040000`，保留页禁止任何 LOAD 段/独立段落入或重叠。
 
 BSP 与另一侧 `firmware/src/serial/uart1_port.{h,c}` 的统一接口：
 
@@ -121,7 +124,23 @@ bash firmware/scripts/build_route_car.sh --rollback <version>
    - `evidence/build/foundation_check.json`、`resource_table.json`、`manifest.json`、`build_route_car.log`
    - `dist/firmware/versions/<previous-build-id>/`（回滚保留）
 
-`manifest.json` 包含产品名、来源/实际版本、输入树 hash、补丁顺序与 before/after hash、工具版本、构建命令与退出码、产物大小/SHA-256、RAM/Flash/堆边界、线程/队列/互斥锁/缓冲/外设资源表、`foundation_check` 引用、`test_hooks: []`、测试/实板记录索引与 `previous_version`/回滚信息。`SHA256SUMS` 覆盖 6 个交付文件（4 个产物 + `manifest.json` + `resource_table.json`）。
+`manifest.json` 包含产品名、来源/实际版本、输入树 hash、补丁顺序与 before/after hash、工具版本、构建命令与退出码、产物大小/SHA-256、RAM/Flash/堆边界、线程/队列/互斥锁/缓冲/外设资源表、`foundation_check` 引用、`test_hooks: []`、测试/实板记录索引与 `previous_version`/回滚信息；并显式记录 `flash_limit_bytes=258048`、`calibration_region={start:"0x0803f000",end:"0x08040000",start_address,end_address,page_bytes:2048,slots:2,page_starts:["0x0803f000","0x0803f800"]}`、`build_variant="release"`、`diagnostic=false`、`memory.resource_table_map_size`/`resource_table.map_size`（资源表静态预算与 MAP flash/RAM 段大小）。`SHA256SUMS` 覆盖 6 个交付文件（4 个产物 + `manifest.json` + `resource_table.json`）。发布验证严格拒绝任何测试钩子符号/字符串，且 `validate_dist` 对所有非 diagnostic manifest 强制 `test_hooks == []`、`diagnostic == false`。
+
+## 5.1 build_diagnostic.sh / build_diagnostic.py
+
+用于 05/07 的真 `ROUTE_CAR_TEST_HOOKS` 诊断镜像，输出与发布树完全隔离：
+
+```bash
+bash firmware/scripts/build_diagnostic.sh
+```
+
+- 产物目录：`project/dist/diagnostic/route_car.{bin,elf,hex,map}`、`manifest.json`、`SHA256SUMS`、`resource_table.json`（不触碰 `dist/firmware/`）。
+- 证据目录：`project/evidence/build/diagnostic/{foundation_check.json,resource_table.json,manifest.json,build_diagnostic.log}`。
+- 构建开始先打印并写入日志 `BUILD_START ... dist=... evidence=... log=...` 及预期产物路径；编译串行执行，避免与最终发布构建同时调用同一隔离树 `build.py`。
+- 诊断脚本只临时修改隔离树已安装目标 `~/ohos-route-car/vendor/hihope/route_car/demo/route_car/BUILD.gn`：在 `cflags` 列表加入 `"-DROUTE_CAR_TEST_HOOKS"`，并在 `cflags_c` 加入 `"-Os", "-fno-function-sections"`（OpenHarmony 工具链在目标 cflags 之后追加全局 `-O0`，覆盖目标里较早的 `-Os`；`cflags_c` 位于命令末尾使 `-Os` 真正生效，同时避免 `-ffunction-sections`/`--gc-sections` 把未被运行代码引用的诊断注入符号丢弃）；无论编译成功或失败都在 `finally` 中逐字节恢复原文件并校验 SHA-256，恢复后才进行 ELF 校验、打包和发布。不改仓库 `firmware/src/BUILD.gn` 或课程附件。恢复后的 `BUILD.gn` 保留当前 mtime，父代理后续发布构建会触发 GN 重新生成并重新编译，不会复用诊断对象。最终发布构建同样需要让 `-Os` 实际生效（否则当前 27 源在全局 `-O0` 下超过 252 KiB 约 3 KiB）；建议父在工具链/全局配置移除覆盖顺序或让目标改用 `cflags_c` 的 `-Os`。
+- 诊断 manifest 标记 `build_variant: "diagnostic"`、`diagnostic: true`、`test_hooks` 为 ELF 中实际找到的注入符号（至少包含 `route_car_test_sampling_set_adc_timeout`、`route_car_test_sampling_set_adc_raw`），`build.diagnostic_macro="ROUTE_CAR_TEST_HOOKS"`、`build.diagnostic_gn_restore` 记录注入前后/恢复 hash。
+- `verify_foundation.py --variant diagnostic` 显式允许测试钩子并强制要求上述注入符号存在；缺少任一注入符号即失败。发布构建仍使用 `--variant release`（默认）严格阻断任何 `ROUTE_CAR_TEST_HOOKS`/`route_car_test_*` 符号或字符串，不降低发布验证。
+- 诊断镜像只用于软件/主机侧构建证据与后续实板注入测试，不能冒充发布镜像；实板测试记录仍与软件构建证据分目录保存。
 
 ## 6. verify_foundation.py
 
@@ -138,17 +157,27 @@ python3 firmware/scripts/verify_foundation.py \
 
 - ELF 头入口点、`.isr_vector` 转储首字 `_estack`、复位向量与 `Reset_Handler` 一致。
 - `USART1_IRQHandler` 强符号唯一且向量指向该强符号；`OsTickHandler` 强符号唯一且 SysTick 向量匹配；`USART2_IRQHandler` 无强定义。
-- 四个 EXINT 强处理函数归属 02：01 阶段 ELF 仅弱默认处理时报告 `reserved_for_02`（不伪造已实现）；若未来存在强定义则验证唯一性与向量匹配并如实报告 `implemented`。
-- `.zinitcall_array` 中 `__zinitcall_app_feature_*` 唯一为 `RouteCarEntry`，且指针值等于函数地址（Thumb 位归一化）；`RouteCarEntry` 强定义唯一。
-- ELF 符号/字符串无课程 demo（`MainEntry`、`LED_Task`、`bsp_led_*`、`rtosv2_*`、`task8_*`、`led_demo` 等）；发布构建无测试钩子符号/字符串。
-- BSP `uart_print_init` 反汇编调用 `route_uart_board_init`；`fputc` 调用 `route_uart_putchar`；`main` 中 `uart_print_init` 调用顺序早于 `LOS_KernelInit`/`OHOS_SystemInit`；`route_uart_board_init`/`route_uart_putchar` 符号存在；无 USART2/DMA 控制台强处理。
+- 编码器四路 EXINT 门禁：`EXINT0/2/9_5/15_10_IRQHandler` 必须全部存在唯一强定义、地址互不相同且向量表项指向对应强符号并置 Thumb 位；弱默认/缺省不再视为通过（报告保留历史 `reserved_for_02` 标签仅作兼容说明，不是通过状态）。
+- `.zinitcall_array` 中 `__zinitcall_app_feature_*` 唯一为 `RouteCarEntry`，且指针值等于函数地址（Thumb 位归一化）；`RouteCarEntry` 定义唯一。
+- 集成模块运行符号：app/platform/motion/mission/serial/sampling 各模块关键运行符号在 ELF 中实际定义（包含 `RouteCarEntry`、`board_*`、`route_car_resources_*`、`flash_store*`、`calibration_*`、`motor_driver_*`、`encoder_*`、`motion_*`、`mission_*`/`route_store_*`/`result_store_*`、`protocol_*`/`route_service_*`/`uart1_*`、`sampling_*`/`sensor_*` 等）。
+- ELF 符号/字符串无课程 demo（`MainEntry`、`LED_Task`、`bsp_led_*`、`rtosv2_*`、`task8_*`、`led_demo` 等）；发布构建 `--variant release`（默认）严格无测试钩子符号/字符串；诊断构建 `--variant diagnostic` 允许并强制要求注入符号（至少 `route_car_test_sampling_set_adc_timeout` 与 `route_car_test_sampling_set_adc_raw` 均定义）。
+- BSP `uart_print_init` 反汇编调用 `route_uart_board_init`；`fputc` 调用 `route_uart_putchar`；`main` 中 `uart_print_init` 早于 `LOS_KernelInit`/`OHOS_SystemInit`，且 `board_early_park()` 早于 `at32_board_init`/串口/内核/OHOS；`board_early_park`/`board_park_motors` 确实执行电机引脚复位/初始化，`route_car_fail_safe` 路径调用 `board_park_motors`；`route_uart_board_init`/`route_uart_putchar` 符号存在；无 USART2/DMA 控制台强处理。
+- 长打印/串口复位：`device/.../system/dprintf.c` 的 `dputs` 及其 ELF 反汇编不得包含 `LOS_IntLock/LOS_IntRestore`，运行模块源码不得在控制路径调用 `printf`/`dputs`/控制台长打印；`route_uart_board_init` 反汇编必须在 `usart_init`/`usart_enable` 前调用 `usart_reset`（源码含 `usart_reset(USART1)`）。
+- 电机 OEN/CCTRL：`motor_driver.{c,h}` 及 ELF 不含 `tmr_output_enable`/`brk_bit`/OEN 误用，电机函数反汇编实际出现 CCTRL 屏蔽字 `0x1111`/`0x1100`/`0x0011`。
+- Flash 252 KiB/LMA 边界：解析 `readelf -lW` 的所有 `LOAD` 段（含 RAM `.data` 的 flash LMA）、`readelf -SW` 的 ALLOC 段与 MAP 段的 load address；`bin` 文件大小 <= 258048、`_flash_end <= 0x0803F000`、所有文件装载段/LMA 不越过 252 KiB 上限；`__calibration_start=0x0803F000` 且 `__calibration_end=0x08040000` 必须存在，任何 LOAD 段或独立段不得进入/重叠 `0x0803F000..0x08040000`。
 - 堆/栈：从 ELF 符号与 MAP 提取 `__heap_start/__heap_end/__heap_lenth/__stack_limit/__stack_end/_estack`，校验 `__heap_start < __heap_end <= __stack_limit < __stack_end = _estack <= 0x20018000`、96 KiB 预算分项核算、`OsMemSystemInit` 反汇编使用链接边界并相减且无 `0x32000`/`204800` 固定堆常量、MAP 与 ELF 符号一致。
-- 产品布局与源码配置检查（config/ohos.build/BUILD.gn/课程产品目录保留、heap 宏、BSP 委托、串口源 PA9/PA10/USART1_IRQHandler）；资源表覆盖与引脚/IRQ/向量唯一性；创建顺序唯一。
+- 资源表与 MAP 大小记录：资源表导出/校验、USART1 引脚与向量、EXINT 向量/状态与强处理一致、创建顺序唯一；报告与 manifest 记录资源表声明静态预算（线程栈/队列/缓冲/总静态）及 MAP flash/RAM 段大小（`resource_table_map_size` / `memory.resource_table_map_size` / `resource_table.map_size`）。
+- 静态缓冲符号预算 vs 真实 ELF/MAP：从真实 ELF 的 `STT_FILE` 局部符号作用域提取 `source.c:symbol -> size`（同名的 `s_stats`/`s_initialized`/`s_state` 等按 FILE 隔离，不跨 TU 混淆），ELF 局部符号不可用时回退实际 `out/.../demo/route_car/**/*.o` 或 `libroute_car_app.a`；同时解析每个缓冲的 `symbols`（required）和 `optional_symbols`（如 `-Os`/测试钩子下可能被消除的符号）并调用 `route_car_resources.verify_buffer_symbol_budgets(table, symbol_sizes)`：optional 存在时计入实际字节预算、缺失时只记录在 `missing_optional_symbols` 而不算 required 缺失/不单独失败；required 缺失仍阻断，optional 存在导致超预算同样阻断，重复声明/同符号双计数/重复 ELF 定义/不同 token 解析到同一符号均覆盖 required+optional；同时校验符号不在 RAM、有效缓冲字节与 MAP `.data+.bss` 静态 RAM 是否一致。任一问题阻断。检查结果写入 `foundation_check.json` 的 `resource_table_buffer_symbol_budgets_match_elf` 及 `resource_table.buffer_symbol_budgets`，manifest 同步摘要。
+- 产品布局与源码配置检查（config/ohos.build/BUILD.gn/课程产品目录保留、heap 宏、BSP 委托、串口源 PA9/PA10/USART1_IRQHandler）。
 
-输出 JSON 报告（`evidence/build/foundation_check.json`），字段包括 artifacts/tools/elf vectors/initcall/exint/heap/map/resources/checks/failed_checks/pass。任一项失败返回退出码 1。
+输出 JSON 报告（`evidence/build/foundation_check.json` 或诊断目录同名文件），字段包括 `build_variant`/`diagnostic`/`test_hooks`/artifacts/tools/elf vectors/initcall/exint/module_symbols/heap/flash_layout/resource_table_map_size/map/resources/checks/failed_checks/pass。任一项失败返回退出码 1。
 
-## 7. 已知边界
+## 7. 测试与边界
 
-- 01 不定义 EXINT 强中断处理；向量表四路 EXINT 当前为弱默认处理，报告中明确 `reserved_for_02`。
-- 01 资源表初始值线程栈/队列容量来自设计基线；src JSON 导出可覆盖，最终实板余量与连续运行数据由后续阶段记录。
-- 隔离树准备与完整编译耗时较长，`tests/build/` 使用最小临时 fixture 验证路径拒绝、补丁 before/after、幂等、补丁不匹配、新/旧补丁、资源表、内存边界与 manifest/回滚逻辑；真实全树 build 与 ELF 实检由父代理执行。
+- `tests/build/run_tests.sh` 回归覆盖 product sources、verify/manifest 与 prepare workspace；新增 `test_diagnostic_build.py` 验证诊断 cflags 注入/失败和成功均逐字节恢复、诊断/发布 manifest 字段、release 钩子阻断、诊断缺失注入符号阻断、故意越界 LOAD 段/保留区段、缺参数区符号与真实解析器输出；`test_verify_and_manifest.py` 新增缓冲符号预算负向测试（跨 TU 同名符号解析、缺失声明符号、超预算、MAP RAM 不一致、重复计数/重复 ELF 定义阻断）。运行：
+  ```bash
+  python3 tests/build/test_diagnostic_build.py -v
+  ```
+- 四路 EXINT 强处理现在是综合交付硬门禁，不再接受 01 阶段弱默认 `reserved_for_02` 作为通过状态。
+- 资源表静态预算来自 `firmware/src/platform/route_car_resources.json` 导出并与 MAP 段大小并列记录；最终实板余量与连续运行数据由实板测试另行记录。
+- `tests/build/` 使用最小临时 fixture 验证脚本逻辑，不在单测内执行真实全树 build；真实诊断镜像构建由 `build_diagnostic.sh` 串行执行（WSL `~/ohos-route-car`），最终发布镜像由父代理在其它模块完成后重建。软件构建证据在 `evidence/build/`（诊断在 `evidence/build/diagnostic/`），实板证据在 `evidence/hardware/`，两者分开。

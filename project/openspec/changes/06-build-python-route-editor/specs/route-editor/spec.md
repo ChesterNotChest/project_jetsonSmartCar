@@ -2,7 +2,7 @@
 
 ## Purpose
 
-定义 Windows Python 路线编辑窗口的外部行为契约，覆盖米制网格点击绘制折线、采样点与停留参数、JSON 校验与原子保存、保存与保存并执行分离、串口协议客户端重试、ACK 丢失与 MCU 倒计时处理、断线重连结果与估计轨迹叠图、标定上传读回以及模拟下位机测试。
+定义 Windows Python 路线编辑窗口的外部行为契约，覆盖首次标定向导（测轮/距离/角）、启动自动加载与诊断、`CALIBRATE SAVE/LOAD/DEFAULTS/DIAG` 持久化控制、米制网格点击绘制折线、采样点与停留参数、JSON 校验与原子保存、保存与保存并执行分离、串口协议客户端重试、ACK 丢失与 MCU 倒计时处理、默认 USB 连接与可选脱线重连结果、估计轨迹叠图、标定 JSON 可选导入以及模拟下位机/历史 USB 回归测试。
 
 ## ADDED Requirements
 
@@ -123,22 +123,22 @@
 
 ### Requirement: MCU 倒计时与断线识别
 
-MCU 倒计时 SHALL 由下位机在 `EXECUTE` 受理 ACK 最终字节发出后计时 2000 ms；窗口 SHALL 显示 `STATUS` 返回的 `state` 与 `countdown_ms` 并按 MCU 状态更新，不自行启动或重启倒计时；拔线后窗口保留 `run_id` 与最后会话，重连先以全零 session 查询 `STATUS`：空 token 表示 MCU 复位，清空运行关联并要求重新上传标定与路线；非零异 token 表示其他客户端占用并显示 `SESSION_BUSY`；同 token 时显示原任务状态并读取结果。
+MCU 倒计时 SHALL 由下位机在 `EXECUTE` 受理 ACK 最终字节发出后计时 2000 ms；窗口 SHALL 显示 `STATUS` 返回的 `state` 与 `countdown_ms` 并按 MCU 状态更新，不自行启动或重启倒计时；默认保持 USB 连接完成状态刷新与结果回读，脱线验收时拔线后窗口保留 `run_id` 与最后会话，重连先以全零 session 查询 `STATUS`：空 token 表示 MCU 复位，清空运行关联并提示重新上传路线，随后查询 `CALIBRATE GET STATUS` 与 `DIAG` 确认 Flash 自动加载的 `calibrated` 状态；非零异 token 表示其他客户端占用并显示 `SESSION_BUSY`；同 token 时显示原任务状态并读取结果。
 
 #### Scenario: 倒计时显示来自 MCU
 
 - **WHEN** 窗口收到 `EXECUTE` 受理响应并查询 `STATUS`
 - **THEN** 界面显示 MCU 返回的 `countdown` 状态与剩余 `countdown_ms`，窗口不根据本地计时改变倒计时或启动任务
 
-#### Scenario: 倒计时期间拔线与同会话重连
+#### Scenario: 默认 USB 连接与可选脱线倒计时
 
-- **WHEN** 受理后 2 秒内 USB 拔出，并在任务完成后重新插入
-- **THEN** 窗口保留原 `run_id`，重连 `STATUS` 得到相同 session token 后查询同 `run_id` 的终态与结果并显示进度，不重复发送 `EXECUTE`
+- **WHEN** 受理后默认保持 USB 连接完成 2000 ms 倒计时与执行，或可选脱线验收中在 2 秒内拔出 USB 并在任务完成后重新插入
+- **THEN** 默认连接下窗口持续显示状态并在终态读取结果；脱线时窗口保留原 `run_id`，重连 `STATUS` 得到相同 session token 后查询同 `run_id` 的终态与结果并显示进度，不重复发送 `EXECUTE`
 
 #### Scenario: MCU 复位与异 token 区分
 
 - **WHEN** 重连 `STATUS` 返回空 token 或返回非零且与保存 token 不同的 token
-- **THEN** 空 token 时窗口提示 MCU 已复位、清空当前运行关联并重新生成 token、绑定会话、上传标定与路线；非零异 token 时窗口提示 `SESSION_BUSY` 与其他客户端占用，保留本地状态并按需提供 STATUS/RESULT 查询
+- **THEN** 空 token 时窗口提示 MCU 已复位、清空当前运行关联与路线并重新生成 token、绑定会话；随后查询 `CALIBRATE GET STATUS` 与 `DIAG`，若 Flash 有效标定自动加载使 `calibrated=1` 则直接允许上传路线执行，否则进入首次标定向导；非零异 token 时窗口提示 `SESSION_BUSY` 与其他客户端占用，保留本地状态并按需提供 STATUS/RESULT 查询
 
 #### Scenario: 运行中 STOP
 
@@ -174,55 +174,60 @@ MCU 倒计时 SHALL 由下位机在 `EXECUTE` 受理 ACK 最终字节发出后�
 - **WHEN** 查询的 `run_id` 无结果或已过期
 - **THEN** 窗口显示 MCU 返回的 `NO_RESULT`、`BAD_RUN` 或 `STALE_RUN` 提示，保留计划路线并允许重新查询 `STATUS`
 
-### Requirement: 标定 JSON 导入、上传与读回
+### Requirement: 首次标定向导、启动自动加载、持久化与诊断
 
-窗口 SHALL 提供标定 JSON 选择、校验与上传读回流程：按 02 定义的格式校验文件，生成 `RESET`、各 `SET_*`、`GET` 与 `CHECK` 的 `CALIBRATE` 动作序列，逐项发送并读回比对；每次 MCU 上电或复位后上传已验收文件，`CHECK` 按完整有效参数恢复 `calibrated=1`，`verified_mask` 作为台架诊断证据；初次标定要求四轮实测完成并保存验收 JSON，未校准时阻止“保存并执行”的 `EXECUTE` 步骤。
+窗口 SHALL 在连接后展示启动自动加载的标定状态与 Flash 诊断，未校准或无有效保存时进入首次向导引导测轮、距离与角测量；通过既有 `CALIBRATE` verb 的 `SET_*`/测试动作/`CHECK` 后仅由显式 `SAVE` 写入 Flash，仅待机停车可保存，写失败保留旧页；提供 `LOAD`、确认式 `DEFAULTS`（仅 RAM、不写 Flash）与 `DIAG` 刷新；`calibrated=0` 时阻止“保存并执行”的 `EXECUTE`；标定 JSON 作为记录、备份与可选导入恢复路径，不再要求每次上电上传。
 
-#### Scenario: 标定文件校验与上传
+#### Scenario: 启动自动加载与诊断显示
 
-- **WHEN** 用户选择合法标定 JSON
-- **THEN** 窗口校验字段、范围与映射排列，依次发送 `RESET`、`SET_VERSION`、`SET_MAP`、`SET_SIGNS`、`SET_WHEEL`×4、`SET_TURN`、`SET_LIMITS`、`GET` 读回与 `CHECK`，显示 `calibrated`、`complete`、`verified_mask`、`fault` 与缺失项
+- **WHEN** 窗口连接后完成 OPEN 并查询 `CALIBRATE GET STATUS` 与 `DIAG`
+- **THEN** 界面显示 `cal_ver`、`complete`、`calibrated`、`verified_mask`、`fault`、Flash `schema/length/generation/slot/crc32` 与 `slot0_valid/slot1_valid`；存在有效保存记录时显示自动加载参数并使“保存并执行”可直接通过标定检查，无有效页时显示未校准并进入首次向导
 
-#### Scenario: 上传后读回不一致
+#### Scenario: 首次向导测轮、距离与角
 
-- **WHEN** 任一 `GET` 读回值与 JSON 不一致或 `CHECK` 返回 `complete=0`
-- **THEN** 窗口显示不一致字段或缺失节，标定状态显示未校准，阻止进入路线执行步骤
+- **WHEN** 用户在首次向导中依次执行架空手转/逐轮 `RAW` 与 `WHEEL`、`STRAIGHT_DISTANCE` 与 `TURN_ANGLE`，输入尺量距离、角标角度与映射/PWM 字段
+- **THEN** 窗口显示目标值、编码器计数、距离/角度估计、测量记录与待调整参数，通过 `CALIBRATE` 发送 `SET_*`/`GET` 核对，`CHECK` 返回 `calibrated=1` 后启用“保存标定”按钮
 
-#### Scenario: 上电复位后上传已验收文件
+#### Scenario: 显式 SAVE 与失败保留旧页
 
-- **WHEN** 重连 `STATUS` 返回空 token 或 `calibrated=0`，随后上传已验收标定 JSON 并 `GET` 读回
-- **THEN** 窗口提示重新上传标定，`SET_*` 后 `verified_mask=0` 仅作诊断记录，`CHECK` 依据完整有效参数返回 `calibrated=1` 后允许 `EXECUTE`
+- **WHEN** 任务处于待机停车、运动停稳且 `calibrated=1` 时用户点击“保存标定”发送 `CALIBRATE SAVE`，或保存返回 `FLASH_IO`
+- **THEN** 成功时界面显示 `SAVE|generation|calibrated` 并刷新 `DIAG` 的 schema/len/generation/slot/CRC 与两页有效标志；失败时显示 `FLASH_IO`、保留 RAM 参数并显示旧 generation/slot 仍有效；非待机停车/运动未停稳或未校准/故障时按钮禁用或显示 `BUSY`/`INCOMPLETE`/`FAULT`，不发生 Flash 写入
 
-#### Scenario: 标定台架测试与验证
+#### Scenario: LOAD 与 DEFAULTS 操作
 
-- **WHEN** 用户在标定面板对选定轮位发送 `RAW` 200 脉冲测试、`STRAIGHT`/`TURN` 台架测试或 `STRAIGHT_DISTANCE`/`TURN_ANGLE` 闭环标定动作并轮询 `GET TEST`
-- **THEN** 窗口显示测试状态、编码器计数、距离或角度估计与故障，测试完成后刷新 `verified_mask` 与 `calibrated`；`verified_mask` 记录初次标定/重测证据，`CHECK` 以完整有效参数与读回一致性决定 `calibrated=1`
+- **WHEN** 用户在标定面板点击 `LOAD` 或确认 `DEFAULTS`
+- **THEN** `LOAD` 显示 `LOAD|generation|calibrated` 与从最新有效页恢复的参数和状态，无记录时显示 `NO_SAVED`，校验/读取失败显示 `FLASH_IO`；`DEFAULTS` 显示 `DEFAULTS|0` 并将 RAM 显示与固件参数恢复内置默认使 `calibrated=0`，Flash `generation` 与有效页保持不变，之后可通过 `LOAD` 恢复已保存配置
 
-#### Scenario: 标定值解析错误
+#### Scenario: 可选标定 JSON 导入恢复
 
-- **WHEN** 标定 JSON 字段越界、映射重复、符号非 `±1` 或缺少 `firmware_sha256`
-- **THEN** 窗口拒绝文件并显示字段路径与范围，串口不发送 `CALIBRATE` 动作
+- **WHEN** 用户选择合法标定 JSON 并执行导入，或在字段/版本/映射/符号/固件 hash/日期错误时加载
+- **THEN** 合法文件依次发送 `RESET`、`SET_VERSION`、`SET_MAP`、`SET_SIGNS`、`SET_WHEEL`×4、`SET_TURN`、`SET_LIMITS`、`GET` 读回与 `CHECK`，显示 `verified_mask` 与校准状态并可按需显式 `SAVE`；错误文件显示字段路径且串口不发送 `CALIBRATE` 动作
+
+#### Scenario: 未校准阻止执行
+
+- **WHEN** `STATUS` 或 `GET STATUS` 的 `calibrated=0` 且用户点击“保存并执行”
+- **THEN** 窗口显示 `NOT_CALIBRATED` 并停止在上传前，引导进入首次向导、`LOAD` 或可选 JSON 导入
 
 ### Requirement: 模拟下位机与主机测试
 
-项目 SHALL 提供可推进时钟的模拟下位机与串口字节流注入接口，实现 v1 协议、路线事务、2000 ms 倒计时、任务执行、采样与结果分页，支持故障注入 ACK 丢失、分片/粘包、坏 CRC、断线、重连与 MCU 复位；主机测试 SHALL 覆盖路线模型、JSON 校验、原子保存失败、按钮流程、重试、倒计时、重连结果、轨迹叠图与 mock 端到端，命令与结果保存到 `evidence/host/editor/`。
+项目 SHALL 提供可推进时钟的模拟下位机与串口字节流注入接口，实现 v1 协议、路线事务、2000 ms 倒计时、任务执行、采样与结果分页、双页 Flash 持久化（schema/len/generation/CRC/commit、写失败保留旧页、启动自动加载、`SAVE/LOAD/DEFAULTS/DIAG`），支持故障注入 ACK 丢失、分片/粘包、坏 CRC、断线、重连与 MCU 复位；主机测试 SHALL 覆盖首次向导/启动/诊断、路线模型、JSON 校验、原子保存失败、按钮流程、重试、倒计时、默认 USB 连接与可选脱线重连、历史 USB 回归、结果、轨迹叠图与 mock 端到端，命令与结果保存到 `evidence/host/editor/`。
 
 #### Scenario: 模拟串口端到端
 
 - **WHEN** 在无硬件环境运行模拟下位机端到端测试
-- **THEN** 完成绘制路线、保存、上传、`COMMIT`、`EXECUTE` 受理、ACK 丢失重试、2000 ms 倒计时、断线期间执行、重连回读 `SUMMARY`/`SAMPLES`/`TRACE` 与轨迹叠图，全部断言通过
+- **THEN** 完成启动诊断、首次向导、显式 `SAVE`、复位自动加载、绘制路线、保存、上传、`COMMIT`、`EXECUTE` 受理、ACK 丢失重试、2000 ms 倒计时、默认连接完成与可选脱线分支、重连回读 `SUMMARY`/`SAMPLES`/`TRACE`、`LOAD`/`DEFAULTS`/`DIAG` 与轨迹叠图，全部断言通过
 
 #### Scenario: 故障注入测试
 
-- **WHEN** 注入坏 CRC、超长帧、ACK 丢弃 3 次、`RESULT_CHANGED`、串口断开与 MCU 复位
-- **THEN** 客户端按规则重试、查询 `STATUS`、提示复位或重查结果，测试记录实际请求号与会话变化
+- **WHEN** 注入坏 CRC、超长帧、ACK 丢弃 3 次、`RESULT_CHANGED`、串口断开、Flash 写失败、MCU 复位与标定记录损坏
+- **THEN** 客户端按规则重试、查询 `STATUS`/`DIAG`、提示 `FLASH_IO`/`NO_SAVED` 或重查结果；复位后保留 Flash 保存页并清空路线/结果，测试记录实际请求号、会话与 generation 变化
 
 #### Scenario: 无显示器界面测试
 
-- **WHEN** 在 Tkinter 隐藏窗口或事件循环测试模式执行点击添加点、勾选采样、保存并执行、结果叠图与标定上传
-- **THEN** 控件状态与模型数据与预期一致，测试退出码为 0，覆盖小写策略与大写协议编码、`Serial(port=None)` 打开顺序、空/异 token 区分与 EXECUTE 前状态持久化
+- **WHEN** 在 Tkinter 隐藏窗口或事件循环测试模式执行首次向导、点击添加点、勾选采样、保存并执行、结果叠图与持久化面板操作
+- **THEN** 控件状态与模型数据与预期一致，测试退出码为 0，覆盖小写策略与大写协议编码、`Serial(port=None)` 打开顺序、历史 USB 回归、空/异 token 区分、启动自动加载与 EXECUTE 前状态持久化
 
 #### Scenario: 主机测试证据归档
 
 - **WHEN** 运行完整主机测试命令
-- **THEN** 测试命令、退出码、用例计数与日志写入 `evidence/host/editor/`，并覆盖协议字段与 03/04/05 固定测试向量的一致性检查
+- **THEN** 测试命令、退出码、用例计数与日志写入 `evidence/host/editor/`，并覆盖协议字段与 01–05 固定测试向量（含 CAL1/Flash 持久化与 DIAG）的一致性检查

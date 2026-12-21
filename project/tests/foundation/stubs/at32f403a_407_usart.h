@@ -50,6 +50,7 @@ void usart_receiver_enable(usart_type *usart_x, confirm_state new_state);
 void usart_interrupt_enable(usart_type *usart_x, uint32_t usart_int,
                             confirm_state new_state);
 void usart_enable(usart_type *usart_x, confirm_state new_state);
+void usart_reset(usart_type *usart_x);
 void usart_data_transmit(usart_type *usart_x, uint16_t data);
 uint16_t usart_data_receive(usart_type *usart_x);
 flag_status usart_flag_get(usart_type *usart_x, uint32_t flag);

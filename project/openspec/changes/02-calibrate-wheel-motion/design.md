@@ -4,10 +4,10 @@
 
 本设计以 `docs/contracts.md`、`docs/source-map.md`、`docs/acceptance.md`、`ROADMAP.md` 与 `01-establish-controller-foundation/design.md` 为输入。项目路径相对 `project/`，课程来源路径相对仓库根。
 
-- 依赖 01：单一 `route_car` 产品、启动创建并持续复用的运动线程与队列、资源表、USART1 双向底层通道、链接堆边界和 96 KiB RAM 预算。
+- 依赖 01：单一 `route_car` 产品、启动创建并持续复用的运动线程与队列、资源表、USART1 双向底层通道、链接堆边界、96 KiB RAM 预算、256 KiB Flash 末两页 `0x0803F000`/`0x0803F800` 保留区与 `flash_store` 平台接口。
 - 课程来源：`exp_2/task4/runfix/motor_oen_fix.patch` 与 `RUN_FIX_REPORT.md` 修正 TMR2/4/9 的 OEN 误用并改用 CCTRL 通道使能校验；`exp_2/task4/src-course/vendor/hihope/HIHOPE-HH-SLHSP104/demo/motor/motor.{c,h}` 提供 TMR2/4/9 通道与 AM2857 真值表；`exp_2/task4/src-course/device/soc/artery/at32f4xx/bsp/bsp_encoder/` 提供四路 EXINT 强向量与 32 位带符号增量；`PIN_MAPPING_AND_ALGORITHM.md` 记录 M2/M3 A/B 相反、EXINT13 修正与 1232 counts/output-rev 理论值。
 - 实板历史：task4 曾观察到三轮转动一轮停转，编码器第二通道有手转响应；停转根因、其余通道接线/方向、PWM 频率、1232 比例与死区均列入台架核对。
-- 协作边界：03 解析 `CALIBRATE` 帧并转发到本 change 的标定服务；04 在运动线程内读取运动目标接口、估计位姿、轮速请求与故障状态；06 读取标定 JSON 并通过 03 发送 `CALIBRATE` 动作序列。02 动作核心提供本地诊断入口供主机与台架独立验证，03 串口集成后同一核心回归；1 米/90° 最终验收基准使用 04 完整任务路线，参数迭代使用本 change 的闭环距离/角度标定动作。
+- 协作边界：03 解析 `CALIBRATE` 帧并转发到本 change 的标定服务（含 `SAVE/LOAD/DEFAULTS/DIAG`）；04 在运动线程内读取运动目标接口、估计位姿、轮速请求与故障状态；06 通过 03 发送 `CALIBRATE` 动作，首次向导引导测轮/距离/角并显式 `SAVE`，启动后读取 `STATUS`/`DIAG` 确认自动加载状态。02 动作核心提供本地诊断入口供主机与台架独立验证，03 串口集成后同一核心回归；1 米/90° 最终验收基准使用 04 完整任务路线，参数迭代使用本 change 的闭环距离/角度标定动作。
 
 ## Goals / Non-Goals
 
@@ -16,20 +16,20 @@
 - 把 OEN 修复、四轮映射、独立电机/编码器符号、10 ms 实际 dt 速度闭环、编码器里程计与故障保护接入 `route_car`。
 - 用台架原始 PWM 起步测试、死区和 500 ms 无计数故障保护确认四轮均能响应，解决历史停轮问题并记录测量数据。
 - 标定每轮 `counts_per_m`、`pwm_start`、`pwm_deadzone`、`speed_deadzone_mm_s` 和麦轮前进/转向等效几何；提供 `STRAIGHT_DISTANCE`/`TURN_ANGLE` 闭环标定动作与本地诊断入口，参数迭代不依赖 03/04，最终 1 米/90° 基准使用 04 任务路线评价。
-- 在 RAM 中实现完整标定模型与 `CALIBRATE` 协议动作，定义字段、范围、错误与读回；`calibrated` 由完整有效参数与 `CHECK` 决定，`verified_mask` 作为台架验证证据，初次标定完成四轮实测并保存验收 JSON，后续上电上传该文件并 `CHECK` 即恢复校准状态。
-- 定义标定 JSON、主机校验与动作序列生成，支撑窗口上传、读回和证据归档。
+- 实现完整标定模型与 `CALIBRATE` 协议动作（含 `SAVE/LOAD/DEFAULTS/DIAG`），定义字段、范围、错误、读回、双页 Flash 记录与 CAL1 载荷 schema；`calibrated` 由完整有效参数与 `CHECK` 决定，`verified_mask` 作为台架诊断证据并随显式 `SAVE` 持久化；启动自动加载最新有效记录，首次标定经向导完成四轮、距离与角测量后显式保存，已保存配置开机即可用；仅显式 `SAVE` 写入，仅待机停车可写，失败保留旧页。
+- 定义标定 JSON、主机校验与动作序列生成，支撑窗口记录、可选导入恢复与证据归档；标定 JSON 不再要求每次上电上传。
 
 **Non-Goals:**
 
 - 范围归属：行帧、CRC、会话、请求去重、路线事务与结果分页由 03 负责；任务状态机、轨迹和摘要由 04 负责；ADC2 采样与结果采样记录由 05 负责；Tkinter 窗口主界面由 06 负责。
 - 首版采用 A 相双边沿 EXINT 与 B 相采样，麦轮运动采用前进与原地转向等效几何并覆盖前进/转向标定；横移运动由后续版本承载。
-- 标定驻 RAM 并在每次上电上传；Flash 持久化由后续版本承载；课程源码和历史固件保持原样，运行停车采用 `Motor_Stop(0)` 滑行，`Motor_Stop(1)` 刹车保留在台架诊断代码中。
+- 标定快照持久化到 01 保留的末两页 Flash 并由启动自动加载；路线与结果驻 RAM；课程源码和历史固件保持原样，运行停车采用 `Motor_Stop(0)` 滑行，`Motor_Stop(1)` 刹车保留在台架诊断代码中。
 
 ## Decisions
 
 ### 1. 电机驱动与 OEN 修复
 
-- `firmware/src/motion/motor_driver.{c,h}` 基于课程 `motor.c` 与 `motor_oen_fix.patch` 形成产品驱动，保存为 `firmware/patches/0003-motor-oen-cctrx.patch` 的补丁记录课程差异并随隔离树应用。
+- `firmware/src/motion/motor_driver.{c,h}` 基于课程 `motor.c` 与 `motor_oen_fix.patch` 形成独立产品驱动，在该驱动直接落实 CCTRL 校验和 OEN 修正；来源与通道差异记录在驱动 README。
 - 删除 TMR2/4/9 的 `tmr_output_enable()` 与 `brk_bit.oen` 读取；`motor_init()` 初始化时钟、GPIO、TMR2_MUX_10、TMR4_MUX、TMR9_MUX、PWM mode B/active low 通道和计数器后，按 `TMR2=0x1111`、`TMR4=0x1100`、`TMR9=0x0011` 校验 CCTRL 通道使能位、PR、DIV 与 TMREN。初始化失败时调用 `Motor_Stop(0)` 并保持 `ready=0`，启动流程不创建运动输出许可。
 - 物理映射固定为 M1=TMR2 CH1/CH2（PA0/PA1）、M2=TMR2 CH3/CH4（PB10/PB11）、M3=TMR4 CH3/CH4（PD14/PD15）、M4=TMR9 CH1/CH2（PE5/PE6）。驱动接口提供原始脉冲 `pulse ∈ [-pwm_max, +pwm_max]` 与统一停车 `Motor_Stop(0)`（两输入低，AM2857 滑行）；`Motor_Set_Pulse` 写通道前先将两路输出清零再写有效通道，换向经过零输出。课程 `Motor_Command_To_Pulse` 的固定 2000 死区抬升由本 change 的实测标定映射替代。
 - 所有到点、标定结束、STOP 与故障停车路径输出 `Motor_Stop(0)`；`Motor_Stop(1)` 刹车保留在台架诊断代码中，默认运行路径不启用。
@@ -63,12 +63,14 @@
 - 无计数保护：运动线程为每个车轮维护 `nonzero_request_ms`；当该轮目标速度或原始脉冲非零且本周期带符号编码器增量（应用 `encoder_sign` 后）为零时累加实际 `dt`，计数非零或请求归零时清零。连续累计达到 500 ms 时，立即停止四轮输出、置标定故障 `WHEEL_NO_COUNT`、清除 `verified_mask` 与 `calibrated`、测试状态置 `FAULT`，后续标定运动请求在 `CLEAR_FAULT` 或 `RESET` 前返回 `FAULT`。04 任务执行使用同一保护状态，故障转任务 `fault=WHEEL_NO_COUNT`。
 - 标定测试请求采用受理与结果分离：03 收到合法 `RAW/WHEEL/STRAIGHT/TURN/STRAIGHT_DISTANCE/TURN_ANGLE` 后校验参数与前置条件，投递到运动线程并立即返回 `ACCEPTED`（台架动作附 `duration_ms`，距离/角度动作附派生 `timeout_ms`）；结果通过 `CALIBRATE GET TEST` 查询，同一请求重试由 03 请求缓存返回原受理响应。02 核心同时提供本地诊断入口 `firmware/src/motion/calibration_diag.{c,h}`（直接调用同一动作核心并格式化响应）与主机诊断运行器 `tests/motion/calibration_diag.py`，使 02 主机测试与台架操作可先于 03/04 验证；03 串口集成后通过协议回归同一动作。
 
-### 6. RAM 标定模型与 `CALIBRATE` 动作完整定义
+### 6. RAM 标定模型、Flash 持久化与 `CALIBRATE` 动作完整定义
 
 - `firmware/src/motion/calibration.{c,h}` 保存静态标定结构与运行状态，字段包括：`version`、`wheel_map[4]`、`encoder_sign[4]`、`motor_sign[4]`、每轮 `counts_per_m`/`pwm_start`/`pwm_deadzone`/`speed_deadzone_mm_s`、`forward_scale_permille`、`turn_effective_track_mm`、`turn_scale_permille`、`max_speed_mm_s`、`pwm_max`、`complete`（各节已设置且范围有效）、`verified_mask`（bit0..3 对应 FL/FR/RL/RR 的台架诊断掩码）、`calibrated`、`fault`（`NONE`/`WHEEL_NO_COUNT`/`CONTROL_OVERRUN`）及最近一次测试记录。
-- 复位后全部字段回到未完成默认值（参数为安全默认、`complete=0`、`verified_mask=0`、`calibrated=0`、`fault=NONE`、测试状态 `IDLE`）；任何 `SET_*` 动作成功后清除 `verified_mask` 与 `calibrated`，随后由 `CHECK` 重新判定。`calibrated=1` 由完整有效参数与 `CHECK` 决定：`complete=1`、范围有效、`pwm_max >= max(pwm_start)` 且最近一次 `CHECK` 通过即成立；`verified_mask` 记录初次标定或重测时四轮非零计数响应的台架证据，每次上电上传已验收 JSON 的 `SET_*`、`GET` 读回与 `CHECK` 即可恢复 `calibrated=1`。初次标定流程要求四轮实测完成并保存验收标定 JSON；后续上电恢复校准状态无需重复架空测试。
-- `firmware/src/serial/calibrate_service.{c,h}` 由 03 调用：在串口命令上下文校验字段与范围，RAM 设置/查询在短互斥锁内复制快照，测试动作投递到运动线程，`STOP` 置原子标志，`CLEAR_FAULT`/`RESET` 在无活动测试时清除状态。`firmware/src/motion/calibration_diag.{c,h}` 提供本地诊断入口，直接调用同一动作核心并格式化响应，`tests/motion/calibration_diag.py` 作为主机诊断运行器；03 串口集成后通过协议回归同一动作核心。
-- 协议字段：`CALIBRATE` 报文为 `@1|<session>|<request>|CALIBRATE|<action>|<args...>|<crc>\n`。成功响应 `OK|CALIBRATE|<action>|<payload...>`；失败响应 `ERR|CALIBRATE|<error_code>`。错误码：`BAD_ACTION`（未知动作或 GET 节名）、`BAD_FRAME`（字段数量或格式错误）、`RANGE`（数值/范围/唯一性非法）、`INCOMPLETE`（前置字段未设置）、`BUSY`（活动任务或已有测试）、`FAULT`（存在锁存标定故障）。所有数字为十进制整数，动作与 GET 节名为固定 ASCII 大写标识符。
+- 启动自动加载与默认值：启动初始化先调用 `flash_store_at32_init()` 再读取最新有效页并导入 RAM；有效记录恢复参数、`version`、`complete`、`calibrated`、`verified_mask` 与故障状态（`RUNNING` 测试归一化为 `IDLE`，锁存轮/控制故障仅在 `calibrated=0` 时保留）。无有效记录时全部字段为未完成默认值（参数为安全默认、`complete=0`、`verified_mask=0`、`calibrated=0`、`fault=NONE`、测试状态 `IDLE`）。`RESET`/`DEFAULTS` 仅将 RAM 恢复未完成默认值且不写 Flash，`LOAD` 从最新有效页重新加载；任何 `SET_*` 动作成功后清除 `verified_mask` 与 `calibrated`，随后由 `CHECK` 重新判定。`calibrated=1` 由完整有效参数与 `CHECK` 决定：`complete=1`、范围有效、`pwm_max >= max(pwm_start)` 且最近一次 `CHECK` 通过即成立；`verified_mask` 记录初次标定或重测时四轮非零计数响应的台架证据并随显式 `SAVE` 保存，自动加载/`LOAD` 恢复该证据；初次标定由窗口向导完成四轮、距离与角测量后保存验收 JSON 并显式 `SAVE`，后续上电自动加载即可使用，无需重复架空测试或上传 JSON。
+- Flash 持久化与记录布局：`firmware/src/platform/flash_store.{c,h}` 管理页 0 `0x0803F000`、页 1 `0x0803F800`（每页 2048 字节），`flash_store_at32.c` 提供 AT32 Flash 读写擦除与保留区边界校验。每页头部 24 字节小端：`magic u32=0x52434346`、`schema u32=1`、`length u32`、`generation u32`、`crc u32`、`commit u32=0xC011CA1B`；`crc` 为 CRC-32（反射多项式 `0xEDB88320`、初值 `0xFFFFFFFF`、结果异或 `0xFFFFFFFF`），覆盖头部前 16 字节与载荷；`commit` 最后编程。多页有效时取 generation 按有符号 32 位差值更新者，相等取页 0。写入仅针对非当前页：擦除、写头部前 20 字节与载荷（尾部 `0xFF` 补齐 4 字节）、校验后最后写 `commit`，任意失败保持旧页有效；载荷与最新有效记录相同则返回原 generation 且不擦写。只有显式 `CALIBRATE SAVE` 触发写入，且仅待机停车（任务 `idle`/`ready`、无 countdown/running、无活动标定测试、四轮目标 0 且输出停车）可写。
+- CAL1 载荷与导出/导入：Flash 记录载荷总长 126 字节小端：`magic u32=0x314C4143`、`format_version u16=1`、`payload_len u16=114`、114 字节 `calibration_state_t` 固定布局（字段与偏移见 `docs/contracts.md` 扩展节，含无填充的 `reserved0` 与 `test` 记录）、尾部 `crc32 u32` 覆盖 114 字节载荷。`calibration_export_blob`/`calibration_import_blob` 负责序列化、CRC 与原子导入；导入校验 magic/版本/长度/CRC/范围/映射排列/符号与 `complete`/`calibrated`/`fault` 组合，`test.state=RUNNING` 归一化为 `IDLE`，`reserved0` 清零，锁存轮/控制故障仅在 `calibrated=0` 时保留；失败保持 RAM 原状态。
+- `firmware/src/serial/{route_service,protocol_port}.{c,h}` 由 03 调用：在串口命令上下文校验字段与范围，RAM 设置/查询在短互斥锁内复制快照，测试动作投递到运动线程，`STOP` 置原子标志，`CLEAR_FAULT`/`RESET`/`DEFAULTS` 在无活动任务/测试时清除状态；`SAVE`/`LOAD` 由 `platform/calibration_persist.{c,h}` 的 `calibration_persist_command` 在运动线程执行，检查任务空闲、四轮目标与输出停车、轮速处于停稳阈值内且无活动标定测试，SAVE 全程保持停车，写失败返回 `FLASH_IO`；`DIAG` 汇总两页有效标志、最新页头信息与 RAM 标定状态。`firmware/src/motion/calibration_diag.{c,h}` 提供本地诊断入口，直接调用同一动作核心并格式化响应，`tests/motion/calibration_diag.py` 作为主机诊断运行器；03 串口集成后通过协议回归同一动作核心。
+- 协议字段：`CALIBRATE` 报文为 `@1|<session>|<request>|CALIBRATE|<action>|<args...>|<crc>\n`。成功响应 `OK|CALIBRATE|<action>|<payload...>`；失败响应 `ERR|CALIBRATE|<error_code>`。错误码：`BAD_ACTION`（未知动作或 GET 节名）、`BAD_FRAME`（字段数量或格式错误）、`RANGE`（数值/范围/唯一性非法或 SAVE 序列化范围错误）、`INCOMPLETE`（前置字段未设置或 `SAVE` 前参数不完整/未通过 `CHECK`）、`BUSY`（活动任务、非待机停车、运动未停稳或已有测试）、`FAULT`（存在锁存任务/标定故障）、`NO_SAVED`（`LOAD` 无有效保存记录）、`FLASH_IO`（Flash 读取/校验/擦写失败）。平台内部错误 `NOT_CALIBRATED`/`PERSIST_EMPTY`/`PERSIST_IO` 由串口层归一化为 `INCOMPLETE`/`FAULT`、`NO_SAVED`、`FLASH_IO`。所有数字为十进制整数，动作与 GET 节名为固定 ASCII 大写标识符，`DIAG` 的 `crc32` 为 8 位大写十六进制。
 
 | 动作 | 请求字段（action 之后） | 范围与校验 | 成功响应字段（`OK|CALIBRATE` 之后） | 行为 |
 | --- | --- | --- | --- | --- |
@@ -89,6 +91,10 @@
 | `TURN_ANGLE` | `angle_mdeg|turn_rate_mdeg_s` | `angle_mdeg` 为带符号 `±3000..±180000` 非零整数；`turn_rate_mdeg_s 5000..30000` 幅值；派生 `timeout_ms=max(3000, 3*ceil(abs(angle_mdeg)*1000/turn_rate_mdeg_s))` | `TURN_ANGLE|ACCEPTED|timeout_ms` | 按最短方向闭环转向到带符号目标角，3000 mdeg 容差停车；超时 `TEST_TIMEOUT`、500 ms 无计数或过载立即停车，结果由 `GET TEST` 返回 |
 | `STOP` | 无 | 任意时刻可执行 | `STOP|1` | 清除活动标定测试、立即输出四轮停车，测试状态置 `ABORTED`、fault=`STOPPED`；不影响任务 STOP |
 | `CLEAR_FAULT` | 无 | 无活动测试时执行 | `CLEAR_FAULT|calibrated` | 清除锁存 `fault` 为 `NONE`，保持参数与 `verified_mask`，`calibrated` 在故障清除后保持 0，重新 `CHECK` 后按完整有效参数恢复 |
+| `SAVE` | 无 | 任务 `idle`/`ready`、无活动任务/测试、四轮目标/输出停车且轮速停稳；`complete=1`、范围有效、`calibrated=1`、`fault=NONE` | `SAVE|generation|calibrated` | 将当前状态导出为 CAL1 v1 记录写入非当前页，最后写 commit 并回读校验；相同载荷不擦写；未停车/测试或运动未停稳返回 `BUSY`，未校准/参数不完整返回 `INCOMPLETE`、故障锁存返回 `FAULT`（平台内部 `NOT_CALIBRATED` 归一化），序列化失败返回 `RANGE`，写失败返回 `FLASH_IO` 且旧页保持有效 |
+| `LOAD` | 无 | 与 `SAVE` 相同待机停车前置条件 | `LOAD|generation|calibrated` | 读取最新有效页并导入 RAM，不写 Flash；无有效记录返回 `NO_SAVED`，校验/读取失败返回 `FLASH_IO`，均保持 RAM 原状态；未停车/测试返回 `BUSY`，任务故障锁存返回 `FAULT` |
+| `DEFAULTS` | 无 | 无活动测试、任务非 countdown/running 且四轮停车 | `DEFAULTS|0` | RAM 恢复内置未完成默认值，不写 Flash；与 `RESET` 的 RAM 效果和响应形态一致 |
+| `DIAG` | 无 | 任意状态可查询 | `DIAG|schema|length|generation|slot|crc32|slot0_valid|slot1_valid|cal_ver|complete|calibrated|verified_mask|fault` | 只读；`schema=1`，无有效页时 `length=0/generation=0/slot=-1/crc32=00000000`，两页有效标志 `0/1`，后五项与 `GET STATUS` 一致；`crc32` 为 Flash 头部记录 CRC（头前缀+126 字节载荷） |
 
 - `GET` 分节响应：
   - `GET|STATUS|cal_ver|complete|calibrated|verified_mask|fault`：`complete`、`calibrated` 为 `0/1`，`verified_mask` 为 `0..15`，`fault` 为 `NONE`、`WHEEL_NO_COUNT` 或 `CONTROL_OVERRUN`；`SET_VERSION` 前 `cal_ver=0`。
@@ -99,7 +105,7 @@
   - `GET|LIMITS|max_speed_mm_s|pwm_max`。
   - `GET|TEST|state|test_action|wheel|duration_ms|elapsed_ms|enc_fl|enc_fr|enc_rl|enc_rr|distance_mm|heading_delta_mdeg|fault`：`state` 取 `IDLE/RUNNING/COMPLETED/ABORTED/FAULT`；`test_action` 取 `NONE/RAW/WHEEL/STRAIGHT/TURN/STRAIGHT_DISTANCE/TURN_ANGLE`；`wheel` 对 RAW/WHEEL 为 `0..3`，对其他测试与 IDLE 为 `-1`；`duration_ms` 对台架动作为请求时长，对距离/角度动作为派生 `timeout_ms`；`elapsed_ms` 为实际耗时 `0..timeout_ms`；`enc_*` 为测试区间内应用 `encoder_sign` 后的带符号计数；`distance_mm` 为单轮/直行/距离标定估计距离，`heading_delta_mdeg` 为转向/角度标定估计变化，其他测试为 `0`；`fault` 取 `NONE/WHEEL_NO_COUNT/CONTROL_OVERRUN/STOPPED/TEST_TIMEOUT`。
 - 测试完成时更新 `verified_mask`（台架诊断证据）：`RAW`/`WHEEL` 在对应轮产生非零编码器增量且测试状态 `COMPLETED` 时置该轮位；`STRAIGHT`/`STRAIGHT_DISTANCE` 要求四轮前向计数为正且非零、`TURN`/`TURN_ANGLE` 要求左右两侧计数符号与转向方向一致且非零，满足时一次置四轮位；任一目标轮 500 ms 无计数或派生超时/控制过载进入 `FAULT` 并清空本次未通过轮的验证位。`GET TEST` 结果在任务或新标定测试开始时覆盖。
-- 标定状态通过 03 的 `STATUS` 暴露：03 `STATUS` 返回 `calibrated` 字段（0/1）与 `fault` 字段；`EXECUTE` 校验 `calibrated=1`，否则返回 `NOT_CALIBRATED`。标定测试期间 03 对 `BEGIN/POINT/COMMIT/EXECUTE` 返回 `BUSY`，`STATUS`、`RESULT`、`STOP` 与 `CALIBRATE` 保持可受理。
+- 标定状态通过 03 的 `STATUS` 暴露：03 `STATUS` 返回 `calibrated` 字段（0/1）与 `fault` 字段；启动自动加载有效保存记录后 `calibrated=1`，`EXECUTE` 校验 `calibrated=1`，否则返回 `NOT_CALIBRATED`。标定测试期间 03 对 `BEGIN/POINT/COMMIT/EXECUTE` 返回 `BUSY`，`STATUS`、`RESULT`、`STOP`、`CALIBRATE GET/DIAG/STOP` 保持可受理；`SAVE`/`LOAD` 在活动任务、非待机停车或活动测试时返回 `BUSY`，`DEFAULTS`/`RESET` 在活动任务或测试时返回 `BUSY`。
 
 ### 7. 标定 JSON、主机模型与上传序列
 
@@ -128,7 +134,7 @@
 ```
 
 - 校验规则与第 6 节范围一致：`format_version=1`、整数类型（布尔值拒绝）、`wheel_map` 为 1..4 排列、符号 ±1、每轮字段范围、`pwm_max >= max(pwm_start)`、`firmware_sha256` 为 64 位十六进制、`date` 为 `YYYY-MM-DD`；错误信息给出字段路径与范围。
-- 上传顺序：`RESET` → `SET_VERSION` → `SET_MAP` → `SET_SIGNS` → `SET_WHEEL`×4 → `SET_TURN` → `SET_LIMITS` → `GET` 逐节读回比对 → `CHECK`；参数完整有效且读回一致时 `CHECK` 返回 `calibrated=1`，`verified_mask` 记录本次上电的台架诊断信息（`SET_*` 后为 0），已验收文件仍可恢复校准状态。若 `CHECK` 返回 `calibrated=0`，检查缺失或越界字段并重新上传；初次标定或重新测量时通过 `RAW`/`WHEEL`/`STRAIGHT`/`TURN` 或 `STRAIGHT_DISTANCE`/`TURN_ANGLE`（本地诊断入口或 03 串口）完成四轮实测并记录 `verified_mask=0x0F`、保存验收 JSON。每次 MCU 上电或复位后由 06 重新执行序列并读回核对；标定测试进行期间 `SET_*` 被拒绝为 `BUSY`。
+- 首次向导与持久化流程：窗口连接后读取 `STATUS` 与 `CALIBRATE DIAG`；无有效保存或 `calibrated=0` 时进入首次向导，依次引导架空手转核对与 `RAW`/`WHEEL` 逐轮测试、输入映射/符号/`pwm_start`/`pwm_deadzone` 并发送 `RESET`（或 `DEFAULTS`）→ `SET_VERSION` → `SET_MAP` → `SET_SIGNS` → `SET_WHEEL`×4 → `SET_TURN` → `SET_LIMITS` → `GET` 读回比对；随后引导 `STRAIGHT_DISTANCE` 与 `TURN_ANGLE` 测量并输入尺量距离/角度迭代参数，重复 `SET_TURN`/`SET_WHEEL` 与 `GET` 核对 → `CHECK` → 显式 `SAVE`。保存成功响应给出 `generation/calibrated`，`DIAG` 给出 schema/len/generation/slot/CRC，之后复位/上电自动加载最新有效记录，窗口直接显示 `calibrated=1` 并可执行路线；`LOAD` 重新读取保存记录，`DEFAULTS` 仅恢复 RAM 默认值，保存失败时旧页保持有效并在窗口显示 `FLASH_IO`。标定 JSON 可通过可选导入序列（`RESET`→各 `SET_*`→`GET`→`CHECK`）恢复后再按需 `SAVE`，作为备份与证据路径；标定测试进行期间 `SET_*`/`SAVE`/`LOAD`/`DEFAULTS` 被拒绝为 `BUSY`。
 
 ## Risks / Trade-offs
 
@@ -138,12 +144,14 @@
 - [低速死区、重复叠加与 500 ms 无计数误触发] → 标定从 200 脉冲逐级起步量测 `pwm_start`/`pwm_deadzone`/`speed_deadzone_mm_s`；闭环输出采用一次 `pwm_start` 最小值映射，`pwm_deadzone` 用于死区测量与诊断并避免重复叠加；低于速度死区的目标按零请求处理并清零无计数计时；台架测试记录每级 PWM 与计数。
 - [2 秒台架测试不足以完成 1 米/90° 且 02 与 03/04 实板先后耦合] → 增加 `STRAIGHT_DISTANCE`/`TURN_ANGLE` 闭环动作与派生超时，02 核心及台架通过本地诊断入口和闭环动作独立验证；1 米/90° 最终验收基准使用 04 任务路线，03 串口集成后回归协议动作。
 - [约定与长时测试重试] → 运动测试请求立即返回 `ACCEPTED` 并由 03 请求缓存保证重试幂等，结果通过 `GET TEST` 轮询；`STRAIGHT_DISTANCE`/`TURN_ANGLE` 使用派生超时覆盖长距离/大角度，客户端按 `timeout_ms` 轮询。
-- [RAM 标定每次上电清空] → 初次标定完成四轮实测并保存验收 JSON；后续每次上电上传已验收 JSON、`GET` 读回并 `CHECK` 即恢复 `calibrated=1`，`verified_mask` 仅记录本次上电台架诊断状态；`calibrated=0` 时拒绝 EXECUTE。
-- [协议字段在 C 与 Python 两侧不一致] → 范围常量与字段表由共享测试向量覆盖，主机测试比对 JSON 校验、动作序列与固件解析结果；差异先更新合同与 06 客户端。
+- [Flash 写失败、掉电或新页损坏导致标定丢失] → 双页交替写入，目标页最后写 commit；写前不擦旧页，写后回读校验，失败保留旧页并返回 `FLASH_IO`；启动自动加载与 `DIAG` 报告两页有效标志、schema/len/generation/CRC；`LOAD` 可回退最新有效页。
+- [标定写入与运动/任务并发] → 只有显式 `SAVE` 写 Flash，且仅待机停车可写；`SAVE`/`LOAD` 检查任务 `idle`/`ready`、无 countdown/running、无活动标定测试且四轮目标为 0，持标定互斥锁并保持停车输出，其他情况返回 `BUSY`。
+- [Flash 保留页与程序镜像重叠] → 01 链接脚本与构建检查将程序限制在 252 KiB（`0x08000000..0x0803F000`），越界或重叠直接阻断；`flash_store_at32` 拒绝保留区外读写擦除。
+- [协议字段在 C 与 Python 两侧不一致] → 范围常量、动作表、CAL1 schema 与 `DIAG` 字段由共享测试向量覆盖，主机测试比对 JSON 校验、动作序列、持久化响应与固件解析结果；差异先更新合同与 06 客户端。
 
 ## Migration Plan
 
-- 从 01 基线镜像开始，先加入 `0003-motor-oen-cctrx.patch`、`motor_driver`、`encoder` 与安全停车默认路径，确认四轮初始化与停转问题记录；再加入 `motion_control`、tick 频率换算实际 dt、目标朝向直行修正、速度环、里程计与故障保护。
-- 接入 `calibration`、`calibrate_service`、`calibration_diag` 与 `CALIBRATE` 动作，先通过本地诊断入口完成主机测试（范围、状态机、500 ms 故障、变 dt、闭环距离/角度动作、动作序列与读回）与交叉编译检查，证据写入 `evidence/host/motion/`；03 串口集成和 04 任务路线接入后回归同一动作核心。
-- 实板按“识别轮位与供电 → 手转编码器 → 原始 PWM 200 起步与逐轮标定 → 死区与 500 ms 故障 → 1 米/90° 各五次 → 保存并上传标定 JSON”顺序推进；参数迭代使用闭环标定动作与本地诊断入口，最终 1 米/90° 基准使用 04 任务路线复测；证据写入 `evidence/hardware/calibration/` 与 `evidence/hardware/motion/`，示例写入 `examples/calibration/`。
-- 03 接入 `calibrate_service` 分发与 `STATUS` 字段，04 接入 `motion_cmd_straight(speed, target_heading)`/位姿接口与任务故障，06 接入标定 JSON 上传读回；每次上电上传已验收文件并 `CHECK` 恢复校准状态，各阶段保留上一版 `route_car` 与匹配标定 JSON，回退时恢复上一版产物与标定文件，课程目录保持原样。
+- 从 01 基线镜像开始，先加入含 OEN/CCTRL 修正的 `motor_driver`、`encoder` 与停车默认路径，确认四轮初始化与停转问题记录；再加入 `motion_control`、tick 频率换算实际 dt、目标朝向直行修正、速度环、里程计与故障保护。
+- 接入 `calibration`、`route_service`/`protocol_port`、`calibration_diag` 与 `CALIBRATE` 动作（含 `SAVE/LOAD/DEFAULTS/DIAG`），先通过本地诊断入口完成主机测试（范围、状态机、500 ms 故障、变 dt、闭环距离/角度动作、双页记录、失败保留旧页、启动自动加载、CAL1 schema/CRC、动作序列与读回）与交叉编译检查，证据写入 `evidence/host/motion/`；03 串口集成和 04 任务路线接入后回归同一动作核心。
+- 实板在集中烧录最终综合镜像后按“识别轮位与供电 → 手转编码器 → 原始 PWM 200 起步与逐轮标定 → 死区与 500 ms 故障 → 1 米/90° 各五次 → 显式 SAVE → 复位自动加载验证”顺序推进；参数迭代使用闭环标定动作与窗口向导，最终 1 米/90° 基准使用 04 任务路线复测；证据写入 `evidence/hardware/calibration/` 与 `evidence/hardware/motion/`，示例写入 `examples/calibration/`。
+- 03 接入 `route_service`/`protocol_port` 分发、`STATUS` 字段与 `DIAG` 响应，04 接入 `motion_cmd_straight(speed, target_heading)`/位姿接口与任务故障，06 接入首次标定向导、`SAVE/LOAD/DEFAULTS/DIAG` 面板与可选 JSON 导入；启动自动加载已保存配置，各阶段保留上一版 `route_car` 与匹配标定 JSON，回退时恢复上一版产物与标定文件，课程目录保持原样。

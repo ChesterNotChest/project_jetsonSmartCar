@@ -66,6 +66,8 @@ __attribute__((noinline)) void route_uart_board_init(uint32_t baudrate)
     crm_periph_clock_enable(CRM_GPIOA_PERIPH_CLOCK, AT_TRUE);
     crm_periph_clock_enable(CRM_IOMUX_PERIPH_CLOCK, AT_TRUE);
     usart_enable(USART1, AT_FALSE);
+    /* ISP/ROM may leave DMA, interrupt enables and receive errors behind. */
+    usart_reset(USART1);
     usart_interrupt_enable(USART1, USART_TDC_INT, AT_FALSE);
     usart_interrupt_enable(USART1, USART_RDBF_INT, AT_FALSE);
     usart_interrupt_enable(USART1, USART_ERR_INT, AT_FALSE);
@@ -91,6 +93,8 @@ __attribute__((noinline)) void route_uart_board_init(uint32_t baudrate)
     usart_hardware_flow_control_set(USART1, USART_HARDWARE_FLOW_NONE);
     usart_transmitter_enable(USART1, AT_TRUE);
     usart_receiver_enable(USART1, AT_TRUE);
+    (void)usart_flag_get(USART1, USART_RDBF_FLAG);
+    (void)usart_data_receive(USART1);
     if (usart_flag_get(USART1, USART_TDC_FLAG) != RESET) {
         usart_flag_clear(USART1, USART_TDC_FLAG);
     }

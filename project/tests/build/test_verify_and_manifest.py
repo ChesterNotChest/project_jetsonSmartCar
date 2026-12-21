@@ -14,6 +14,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 REPO_ROOT = PROJECT_ROOT.parent
@@ -31,6 +32,13 @@ def write_json(path: Path, data: object) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def rewrite_manifest(staging: Path, manifest: dict) -> None:
+    write_json(staging / "manifest.json", manifest)
+    (staging / "SHA256SUMS").write_text(
+        build.sha256sums_text(staging, build.SHA256SUMS_ENTRIES), encoding="utf-8"
+    )
+
+
 def make_staged_dist(
     staging: Path,
     *,
@@ -39,6 +47,7 @@ def make_staged_dist(
     manifest_extra: dict | None = None,
     foundation_pass: bool = True,
     previous: dict | None = None,
+    foundation_extra: dict | None = None,
 ) -> dict:
     staging.mkdir(parents=True, exist_ok=True)
     artifacts = {
@@ -73,6 +82,8 @@ def make_staged_dist(
         "checks": [{"name": "fixture_check", "ok": foundation_pass}],
         "resource_table": {"sha256": resource_sha},
     }
+    if foundation_extra:
+        foundation.update(foundation_extra)
     write_json(staging / "foundation_check.json", foundation)
     foundation_sha = common.sha256_file(staging / "foundation_check.json")
     manifest = {
@@ -80,6 +91,10 @@ def make_staged_dist(
         "product": "route_car",
         "product_name": "route_car",
         "build_id": build_id,
+        "build_variant": "release",
+        "diagnostic": False,
+        "flash_limit_bytes": build.FLASH_LIMIT_BYTES,
+        "calibration_region": copy.deepcopy(build.CALIBRATION_REGION),
         "generated_at": common.now_iso(),
         "source_version": {"input_tree_sha256": "f" * 64},
         "input": {"input_tree_sha256": "f" * 64},
@@ -227,6 +242,528 @@ class MemoryBoundaryTest(unittest.TestCase):
             self.assertEqual(parsed["symbols"]["__heap_lenth"]["address"], 0x143A8)
 
 
+class FlashLayoutGateTest(unittest.TestCase):
+    def _valid_inputs(self) -> dict:
+        elf_sections = {
+            ".isr_vector": {
+                "type": "PROGBITS",
+                "address": 0x08000000,
+                "size": 0x184,
+                "flags": "A",
+            },
+            ".text": {
+                "type": "PROGBITS",
+                "address": 0x08000190,
+                "size": 0x30000,
+                "flags": "AX",
+            },
+            ".data": {
+                "type": "PROGBITS",
+                "address": 0x20000000,
+                "size": 0x590,
+                "flags": "WA",
+            },
+            ".bss": {
+                "type": "NOBITS",
+                "address": 0x20000590,
+                "size": 0x8AA8,
+                "flags": "WA",
+            },
+            ".param": {
+                "type": "PROGBITS",
+                "address": 0x00000000,
+                "size": 0,
+                "flags": "A",
+            },
+        }
+        program_headers = [
+            {
+                "type": "LOAD",
+                "paddr": 0x08000000,
+                "vaddr": 0x08000000,
+                "filesz": 0x30184,
+                "memsz": 0x30184,
+            },
+            {
+                "type": "LOAD",
+                "paddr": 0x08030184,
+                "vaddr": 0x20000000,
+                "filesz": 0x590,
+                "memsz": 0x9038,
+            },
+            {
+                "type": "LOAD",
+                "paddr": 0x08030714,
+                "vaddr": 0x20009038,
+                "filesz": 0,
+                "memsz": 0x800,
+            },
+        ]
+        map_sections = {
+            ".isr_vector": {
+                "address": 0x08000000,
+                "size": 0x184,
+                "load_address": None,
+            },
+            ".text": {
+                "address": 0x08000190,
+                "size": 0x30000,
+                "load_address": None,
+            },
+            ".data": {
+                "address": 0x20000000,
+                "size": 0x590,
+                "load_address": 0x08030184,
+            },
+            ".bss": {
+                "address": 0x20000590,
+                "size": 0x8AA8,
+                "load_address": 0x08030714,
+            },
+        }
+        return dict(
+            elf_sections=elf_sections,
+            program_headers=program_headers,
+            map_sections=map_sections,
+            symbols={
+                "__calibration_start": 0x0803F000,
+                "__calibration_end": 0x08040000,
+                "_flash_end": 0x08030714,
+            },
+            bin_size=0x30714,
+        )
+
+    def test_valid_flash_lma_and_reserve_layout_passes(self) -> None:
+        result = verify.check_flash_layout(**self._valid_inputs())
+        self.assertTrue(result["pass"], result["checks"])
+        self.assertEqual(result["details"]["symbols"]["__calibration_start"], "0x0803f000")
+        self.assertEqual(result["details"]["symbols"]["__calibration_end"], "0x08040000")
+
+    def test_out_of_bounds_load_segment_and_reserve_section_fail(self) -> None:
+        inputs = self._valid_inputs()
+        # Deliberately place a file-backed LOAD segment across the end of the
+        # reserved calibration pages and beyond the 252 KiB application limit.
+        inputs["program_headers"].append(
+            {
+                "type": "LOAD",
+                "paddr": 0x0803E000,
+                "vaddr": 0x0803E000,
+                "filesz": 0x2000,
+                "memsz": 0x2000,
+            }
+        )
+        inputs["elf_sections"][".param"] = {
+            "type": "PROGBITS",
+            "address": 0x0803F000,
+            "size": 0x10,
+            "flags": "A",
+        }
+        result = verify.check_flash_layout(**inputs)
+        self.assertFalse(result["pass"])
+        self.assertFalse(
+            result["checks"]["no_elf_load_segment_overlaps_calibration"]
+        )
+        self.assertFalse(
+            result["checks"]["no_load_segment_or_section_exceeds_flash_limit"]
+        )
+        self.assertFalse(
+            result["checks"]["no_elf_section_or_map_lma_overlaps_calibration"]
+        )
+        self.assertTrue(result["details"]["calibration_overlap_segments"])
+
+    def test_missing_calibration_region_symbols_fail(self) -> None:
+        inputs = self._valid_inputs()
+        del inputs["symbols"]["__calibration_start"]
+        result = verify.check_flash_layout(**inputs)
+        self.assertFalse(result["pass"])
+        self.assertFalse(result["checks"]["calibration_symbols_present"])
+        self.assertFalse(
+            result["checks"]["calibration_symbols_match_reserved_region"]
+        )
+        self.assertIsNone(result["details"]["symbols"]["__calibration_start"])
+
+    def test_program_header_parser_reads_load_lma_fields(self) -> None:
+        headers = verify.parse_readelf_program_headers(
+            "  LOAD           0x050000 0x20000000 0x0803d06c 0x00590 0x09038 RW  0x10000\n"
+            "  LOAD           0x010000 0x08000000 0x08000000 0x3d06c 0x3d06c RWE 0x10000\n"
+        )
+        self.assertEqual(len(headers), 2)
+        self.assertEqual(headers[0]["paddr"], 0x0803D06C)
+        self.assertEqual(headers[0]["filesz"], 0x590)
+        self.assertEqual(headers[1]["filesz"], 0x3D06C)
+
+    def test_readelf_section_parser_records_alloc_flags(self) -> None:
+        sections = verify.parse_readelf_sections(
+            "  [ 1] .isr_vector       PROGBITS        08000000 010000 000184 00   A  0   0  1\n"
+            "  [12] .debug_info       PROGBITS        00000000 0505c0 0838c2 00      0   0  1\n"
+        )
+        self.assertIn("A", sections[".isr_vector"]["flags"])
+        self.assertNotIn("A", sections[".debug_info"]["flags"])
+
+
+class BufferSymbolBudgetTest(unittest.TestCase):
+    def _symbols(self, text: str) -> list[dict]:
+        return verify.parse_elf_symbols(text)
+
+    def _cross_tu_elf(self) -> list[dict]:
+        text = (
+            "   1: 00000000     0 FILE    LOCAL  DEFAULT  ABS uart1_port.c\n"
+            "   2: 20000000    40 OBJECT  LOCAL  DEFAULT    9 s_stats\n"
+            "   3: 20000028   512 OBJECT  LOCAL  DEFAULT    9 s_tx_ring\n"
+            "   4: 00000000     0 FILE    LOCAL  DEFAULT  ABS route_service.c\n"
+            "   5: 20002000    52 OBJECT  LOCAL  DEFAULT    9 s_stats\n"
+        )
+        return self._symbols(text)
+
+    def test_cross_tu_same_named_symbols_resolve_with_file_scope(self) -> None:
+        table = {
+            "buffers": [
+                {
+                    "name": "uart_state",
+                    "bytes": 552,
+                    "symbols": [
+                        "serial/uart1_port.c:s_stats",
+                        "serial/uart1_port.c:s_tx_ring",
+                    ],
+                },
+                {
+                    "name": "protocol_state",
+                    "bytes": 52,
+                    "symbols": ["serial/route_service.c:s_stats"],
+                },
+            ]
+        }
+        with mock.patch.object(
+            verify.resources,
+            "verify_buffer_symbol_budgets",
+            wraps=verify.resources.verify_buffer_symbol_budgets,
+        ) as spy:
+            result = verify.check_buffer_symbol_budgets(
+                table,
+                self._cross_tu_elf(),
+                map_static_ram_bytes=1000,
+            )
+        spy.assert_called_once()
+        self.assertTrue(result["pass"], result["checks"])
+        sizes = result["details"]["symbol_sizes"]
+        self.assertEqual(sizes["serial/uart1_port.c:s_stats"], 40)
+        self.assertEqual(sizes["serial/route_service.c:s_stats"], 52)
+        self.assertEqual(sizes["serial/uart1_port.c:s_tx_ring"], 512)
+        self.assertEqual(
+            result["details"]["cross_tu_same_name_symbols"]["s_stats"],
+            ["route_service.c", "uart1_port.c"],
+        )
+        self.assertEqual(result["details"]["resolved_symbol_count"], 3)
+
+    def test_missing_declared_buffer_symbol_blocks(self) -> None:
+        table = {
+            "buffers": [
+                {
+                    "name": "protocol_work_state",
+                    "bytes": 257,
+                    "symbols": ["serial/route_service.c:s_priority_line"],
+                }
+            ]
+        }
+        elf = self._symbols(
+            "   1: 00000000     0 FILE    LOCAL  DEFAULT  ABS route_service.c\n"
+            "   2: 20002000     4 OBJECT  LOCAL  DEFAULT    9 s_cache_next\n"
+        )
+        result = verify.check_buffer_symbol_budgets(
+            table, elf, map_static_ram_bytes=1000
+        )
+        self.assertFalse(result["pass"])
+        self.assertIn(
+            "serial/route_service.c:s_priority_line",
+            result["details"]["missing_symbols"],
+        )
+        self.assertFalse(
+            result["checks"]["buffer_symbol_budget_declaration_pass"]
+        )
+
+    def test_over_budget_and_map_ram_mismatch_block(self) -> None:
+        table = {
+            "buffers": [
+                {
+                    "name": "too_small",
+                    "bytes": 40,
+                    "compiler_local_bytes": 1,
+                    "symbols": ["serial/route_service.c:s_stats"],
+                }
+            ]
+        }
+        elf = self._symbols(
+            "   1: 00000000     0 FILE    LOCAL  DEFAULT  ABS route_service.c\n"
+            "   2: 20002000    40 OBJECT  LOCAL  DEFAULT    9 s_stats\n"
+        )
+        result = verify.check_buffer_symbol_budgets(
+            table, elf, map_static_ram_bytes=1000
+        )
+        self.assertFalse(result["pass"])
+        self.assertFalse(
+            result["checks"]["buffer_symbol_budget_declaration_pass"]
+        )
+        self.assertTrue(
+            any(
+                "symbol_bytes(41)>budget(40)" in err
+                for err in result["details"]["over_budget_errors"]
+            )
+        )
+        map_result = verify.check_buffer_symbol_budgets(
+            table, elf, map_static_ram_bytes=40
+        )
+        self.assertFalse(map_result["checks"]["buffer_symbol_budget_map_consistent"])
+
+    def test_duplicate_counting_blocks_even_when_budget_sums_fit(self) -> None:
+        table = {
+            "buffers": [
+                {
+                    "name": "first",
+                    "bytes": 52,
+                    "symbols": ["serial/route_service.c:s_stats"],
+                },
+                {
+                    "name": "second",
+                    "bytes": 52,
+                    "symbols": ["serial/route_service.c:s_stats"],
+                },
+            ]
+        }
+        elf = self._symbols(
+            "   1: 00000000     0 FILE    LOCAL  DEFAULT  ABS route_service.c\n"
+            "   2: 20002000    52 OBJECT  LOCAL  DEFAULT    9 s_stats\n"
+        )
+        result = verify.check_buffer_symbol_budgets(
+            table, elf, map_static_ram_bytes=1000
+        )
+        self.assertFalse(result["pass"])
+        self.assertFalse(
+            result["checks"]["buffer_symbols_no_duplicate_counting"]
+        )
+        self.assertEqual(
+            result["details"]["duplicate_declared_symbols"][
+                "serial/route_service.c:s_stats"
+            ],
+            ["first", "second"],
+        )
+        # Duplicate FILE-scoped entries for the same source symbol are also
+        # reported as duplicate ELF definitions rather than silently chosen.
+        duplicate_elf = self._symbols(
+            "   1: 00000000     0 FILE    LOCAL  DEFAULT  ABS route_service.c\n"
+            "   2: 20002000    52 OBJECT  LOCAL  DEFAULT    9 s_stats\n"
+            "   3: 00000000     0 FILE    LOCAL  DEFAULT  ABS route_service.c\n"
+            "   4: 20003000    52 OBJECT  LOCAL  DEFAULT    9 s_stats\n"
+        )
+        single = {
+            "buffers": [
+                {
+                    "name": "only",
+                    "bytes": 52,
+                    "symbols": ["serial/route_service.c:s_stats"],
+                }
+            ]
+        }
+        dup_result = verify.check_buffer_symbol_budgets(
+            single, duplicate_elf, map_static_ram_bytes=1000
+        )
+        self.assertFalse(dup_result["pass"])
+        self.assertIn(
+            "route_service.c:s_stats",
+            dup_result["details"]["duplicate_elf_symbols"],
+        )
+        self.assertFalse(
+            dup_result["checks"]["buffer_symbols_no_duplicate_counting"]
+        )
+
+
+    def test_optional_symbol_missing_passes_and_present_counts_in_budget(self) -> None:
+        table = {
+            "buffers": [
+                {
+                    "name": "state_budget",
+                    "bytes": 50,
+                    "symbols": ["serial/route_service.c:s_stats"],
+                    "optional_symbols": ["mission/route_store.c:s_staging_id"],
+                }
+            ]
+        }
+        required_only = self._symbols(
+            "   1: 00000000     0 FILE    LOCAL  DEFAULT  ABS route_service.c\n"
+            "   2: 20002000    40 OBJECT  LOCAL  DEFAULT    9 s_stats\n"
+        )
+        missing_optional = verify.check_buffer_symbol_budgets(
+            table, required_only, map_static_ram_bytes=1000
+        )
+        self.assertTrue(missing_optional["pass"], missing_optional["checks"])
+        self.assertEqual(
+            missing_optional["details"]["missing_required_symbols"], []
+        )
+        self.assertEqual(
+            missing_optional["details"]["missing_optional_symbols"],
+            ["mission/route_store.c:s_staging_id"],
+        )
+        self.assertEqual(
+            missing_optional["details"]["optional_symbols_present"], []
+        )
+        self.assertEqual(
+            missing_optional["details"]["listed_symbol_bytes_total"], 40
+        )
+
+        with_optional = self._symbols(
+            "   1: 00000000     0 FILE    LOCAL  DEFAULT  ABS route_service.c\n"
+            "   2: 20002000    40 OBJECT  LOCAL  DEFAULT    9 s_stats\n"
+            "   3: 00000000     0 FILE    LOCAL  DEFAULT  ABS route_store.c\n"
+            "   4: 20003000    20 OBJECT  LOCAL  DEFAULT    9 s_staging_id\n"
+        )
+        over_budget = verify.check_buffer_symbol_budgets(
+            table, with_optional, map_static_ram_bytes=1000
+        )
+        self.assertFalse(over_budget["pass"])
+        self.assertEqual(
+            over_budget["details"]["optional_symbols_present"],
+            ["mission/route_store.c:s_staging_id"],
+        )
+        self.assertEqual(
+            over_budget["details"]["resolved_optional_symbol_count"], 1
+        )
+        self.assertEqual(
+            over_budget["details"]["listed_symbol_bytes_total"], 60
+        )
+        self.assertTrue(
+            any(
+                "symbol_bytes(60)>budget(50)" in err
+                for err in over_budget["details"]["over_budget_errors"]
+            )
+        )
+        # With the unchanged budget raised above the combined bytes the same
+        # required+optional symbols pass and both sizes are included.
+        table["buffers"][0]["bytes"] = 60
+        within_budget = verify.check_buffer_symbol_budgets(
+            table, with_optional, map_static_ram_bytes=1000
+        )
+        self.assertTrue(within_budget["pass"], within_budget["checks"])
+        self.assertEqual(
+            within_budget["details"]["listed_symbol_bytes_total"], 60
+        )
+
+    def test_optional_present_does_not_mask_missing_required(self) -> None:
+        table = {
+            "buffers": [
+                {
+                    "name": "main_budget",
+                    "bytes": 100,
+                    "symbols": ["serial/route_service.c:s_missing_required"],
+                    "optional_symbols": ["mission/route_store.c:s_staging_id"],
+                }
+            ]
+        }
+        elf = self._symbols(
+            "   1: 00000000     0 FILE    LOCAL  DEFAULT  ABS route_store.c\n"
+            "   2: 20003000    20 OBJECT  LOCAL  DEFAULT    9 s_staging_id\n"
+        )
+        result = verify.check_buffer_symbol_budgets(
+            table, elf, map_static_ram_bytes=1000
+        )
+        self.assertFalse(result["pass"])
+        self.assertIn(
+            "serial/route_service.c:s_missing_required",
+            result["details"]["missing_required_symbols"],
+        )
+        self.assertEqual(result["details"]["missing_optional_symbols"], [])
+        self.assertFalse(
+            result["checks"]["buffer_symbol_budget_declaration_pass"]
+        )
+
+    def test_duplicate_optional_symbol_counting_blocks(self) -> None:
+        table = {
+            "buffers": [
+                {
+                    "name": "first",
+                    "bytes": 4,
+                    "symbols": ["serial/route_service.c:s_stats"],
+                    "optional_symbols": ["mission/route_store.c:s_staging_id"],
+                },
+                {
+                    "name": "second",
+                    "bytes": 4,
+                    "optional_symbols": ["mission/route_store.c:s_staging_id"],
+                },
+            ]
+        }
+        elf = self._symbols(
+            "   1: 00000000     0 FILE    LOCAL  DEFAULT  ABS route_service.c\n"
+            "   2: 20002000    40 OBJECT  LOCAL  DEFAULT    9 s_stats\n"
+            "   3: 00000000     0 FILE    LOCAL  DEFAULT  ABS route_store.c\n"
+            "   4: 20003000     4 OBJECT  LOCAL  DEFAULT    9 s_staging_id\n"
+        )
+        # Make the required symbol fit just this synthetic buffer declaration.
+        table["buffers"][0]["symbols"] = []
+        result = verify.check_buffer_symbol_budgets(
+            table, elf, map_static_ram_bytes=1000
+        )
+        self.assertFalse(result["pass"])
+        self.assertFalse(
+            result["checks"]["buffer_symbols_no_duplicate_counting"]
+        )
+        self.assertEqual(
+            result["details"]["duplicate_declared_symbols"][
+                "mission/route_store.c:s_staging_id"
+            ],
+            ["first", "second"],
+        )
+
+
+class TestHookPolicyTest(unittest.TestCase):
+    def _hook_symbols(self, names: list[str]) -> list[dict]:
+        text = "\n".join(
+            f"  {100 + i}: 08001000 12 FUNC GLOBAL DEFAULT 2 {name}"
+            for i, name in enumerate(names)
+        )
+        return verify.parse_elf_symbols(text)
+
+    def test_release_policy_blocks_hook_symbol_and_strings(self) -> None:
+        symbols = self._hook_symbols(
+            ["route_car_test_sampling_set_adc_timeout"]
+        )
+        result = verify.check_test_hook_policy(
+            elf_symbols=symbols, bin_data=b"release-bin", diagnostic=False
+        )
+        self.assertFalse(result["pass"])
+        self.assertFalse(result["checks"]["release_no_test_hook_symbols"])
+        self.assertTrue(result["checks"]["release_no_test_hook_strings"])
+        result_string = verify.check_test_hook_policy(
+            elf_symbols=[],
+            bin_data=b"prefix route_car_test_ marker",
+            diagnostic=False,
+        )
+        self.assertFalse(result_string["pass"])
+        self.assertFalse(result_string["checks"]["release_no_test_hook_strings"])
+
+    def test_diagnostic_policy_requires_actual_injected_symbols(self) -> None:
+        good = verify.check_test_hook_policy(
+            elf_symbols=self._hook_symbols(
+                list(verify.EXPECTED_TEST_HOOK_SYMBOLS)
+            ),
+            bin_data=b"diag-bin",
+            diagnostic=True,
+        )
+        self.assertTrue(good["pass"], good)
+        self.assertEqual(
+            good["symbols"], sorted(verify.EXPECTED_TEST_HOOK_SYMBOLS)
+        )
+        missing = verify.check_test_hook_policy(
+            elf_symbols=self._hook_symbols(
+                ["route_car_test_sampling_set_adc_timeout"]
+            ),
+            bin_data=b"diag-bin",
+            diagnostic=True,
+        )
+        self.assertFalse(missing["pass"])
+        self.assertIn(
+            "route_car_test_sampling_set_adc_raw", missing["missing_expected"]
+        )
+
+
 class ResourceTableTest(unittest.TestCase):
     def test_baseline_resource_table_covers_all_required_resources(self) -> None:
         table = resources.baseline_resource_table()
@@ -246,9 +783,20 @@ class ResourceTableTest(unittest.TestCase):
                 "tx_telemetry_slot",
             ],
         )
-        self.assertEqual(validation["details"]["static_budget_estimate"]["thread_stacks_bytes"], 8192)
+        self.assertEqual(
+            validation["details"]["static_budget_estimate"]["thread_stacks_bytes"],
+            sum(entry["stack_bytes"] for entry in table["threads"]),
+        )
         self.assertEqual(validation["details"]["static_budget_estimate"]["queue_storage_bytes"], 8 * 256 + 256 + 16 * 32 + 4 * 48 + 4 * 48)
-        self.assertEqual(validation["details"]["static_budget_estimate"]["buffer_bytes"], 1024)
+        buffer_bytes = sum(entry["bytes"] for entry in table["buffers"])
+        self.assertEqual(
+            validation["details"]["static_budget_estimate"]["buffer_bytes"],
+            buffer_bytes,
+        )
+        self.assertIn(
+            ("rx_ring", 1024),
+            [(entry["name"], entry["bytes"]) for entry in table["buffers"]],
+        )
 
     def test_duplicate_pin_and_vector_detected(self) -> None:
         table = resources.baseline_resource_table()
@@ -403,6 +951,145 @@ class ManifestAndRollbackTest(unittest.TestCase):
             build.validate_dist(staging, foundation_check_path=staging / "foundation_check.json")
         self.assertIn("exit_code", str(ctx.exception))
         self.assertIn("test_hooks", str(ctx.exception))
+
+    def test_release_manifest_with_any_test_hooks_is_blocked(self) -> None:
+        staging = self.tmp / "stage-release-hooks"
+        make_staged_dist(
+            staging,
+            build_id="v1",
+            bin_content=b"V1-BIN",
+            manifest_extra={
+                "build_variant": "release",
+                "diagnostic": False,
+                "test_hooks": ["route_car_test_sampling_set_adc_timeout"],
+            },
+        )
+        with self.assertRaises(build.BuildError) as ctx:
+            build.validate_dist(
+                staging, foundation_check_path=staging / "foundation_check.json"
+            )
+        message = str(ctx.exception)
+        self.assertIn("release manifest test_hooks must be []", message)
+
+        # A release manifest cannot hide hooks behind diagnostic metadata.
+        staging2 = self.tmp / "stage-release-diagnostic-mismatch"
+        make_staged_dist(
+            staging2,
+            build_id="v1",
+            bin_content=b"V1-BIN",
+            manifest_extra={
+                "build_variant": "release",
+                "diagnostic": True,
+                "test_hooks": [],
+            },
+        )
+        with self.assertRaises(build.BuildError) as ctx:
+            build.validate_dist(
+                staging2, foundation_check_path=staging2 / "foundation_check.json"
+            )
+        self.assertIn("release manifest diagnostic must be false", str(ctx.exception))
+
+    def test_diagnostic_manifest_requires_actual_hooks_and_new_fields(self) -> None:
+        required = list(build.REQUIRED_DIAGNOSTIC_TEST_HOOKS)
+        staging = self.tmp / "stage-diagnostic-ok"
+        make_staged_dist(
+            staging,
+            build_id="diag-v1",
+            bin_content=b"DIAG-BIN",
+            manifest_extra={
+                "build_variant": "diagnostic",
+                "diagnostic": True,
+                "test_hooks": required,
+            },
+            foundation_extra={
+                "build_variant": "diagnostic",
+                "diagnostic": True,
+                "test_hooks": {"symbols": required, "strings": []},
+            },
+        )
+        manifest = build.validate_dist(
+            staging, foundation_check_path=staging / "foundation_check.json"
+        )
+        self.assertTrue(manifest["diagnostic"])
+        self.assertEqual(manifest["build_variant"], "diagnostic")
+        self.assertEqual(manifest["test_hooks"], required)
+
+        # Diagnostic manifest without the real injected symbols is rejected.
+        staging_missing_hook = self.tmp / "stage-diagnostic-missing-hook"
+        make_staged_dist(
+            staging_missing_hook,
+            build_id="diag-v2",
+            bin_content=b"DIAG-BIN",
+            manifest_extra={
+                "build_variant": "diagnostic",
+                "diagnostic": True,
+                "test_hooks": required[:1],
+            },
+            foundation_extra={
+                "build_variant": "diagnostic",
+                "diagnostic": True,
+                "test_hooks": {"symbols": required[:1], "strings": []},
+            },
+        )
+        with self.assertRaises(build.BuildError) as ctx:
+            build.validate_dist(
+                staging_missing_hook,
+                foundation_check_path=staging_missing_hook / "foundation_check.json",
+            )
+        self.assertIn("missing injected test_hooks", str(ctx.exception))
+
+        # Diagnostic manifest must carry flash_limit_bytes/calibration_region.
+        staging_fields = self.tmp / "stage-diagnostic-fields"
+        make_staged_dist(
+            staging_fields,
+            build_id="diag-v3",
+            bin_content=b"DIAG-BIN",
+            manifest_extra={
+                "build_variant": "diagnostic",
+                "diagnostic": True,
+                "test_hooks": required,
+            },
+            foundation_extra={
+                "build_variant": "diagnostic",
+                "diagnostic": True,
+                "test_hooks": {"symbols": required, "strings": []},
+            },
+        )
+        manifest = json.loads(
+            (staging_fields / "manifest.json").read_text(encoding="utf-8")
+        )
+        manifest.pop("flash_limit_bytes")
+        manifest.pop("calibration_region")
+        rewrite_manifest(staging_fields, manifest)
+        with self.assertRaises(build.BuildError) as ctx:
+            build.validate_dist(
+                staging_fields,
+                foundation_check_path=staging_fields / "foundation_check.json",
+            )
+        message = str(ctx.exception)
+        self.assertIn("flash_limit_bytes", message)
+        self.assertIn("calibration_region", message)
+
+        # Wrong reserve geometry is rejected even for a release legacy fixture.
+        staging_region = self.tmp / "stage-wrong-region"
+        make_staged_dist(
+            staging_region,
+            build_id="v1",
+            bin_content=b"V1-BIN",
+            manifest_extra={
+                "calibration_region": {
+                    **copy.deepcopy(build.CALIBRATION_REGION),
+                    "page_bytes": 1024,
+                    "slots": 2,
+                }
+            },
+        )
+        with self.assertRaises(build.BuildError) as ctx:
+            build.validate_dist(
+                staging_region,
+                foundation_check_path=staging_region / "foundation_check.json",
+            )
+        self.assertIn("calibration_region mismatch", str(ctx.exception))
 
     def test_versioned_commit_archives_previous_and_rolls_back(self) -> None:
         log_path = self.evidence / "build_route_car.log"

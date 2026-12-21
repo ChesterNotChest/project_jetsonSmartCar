@@ -9,7 +9,7 @@
 1. `board_init()`：使能 IOMUX 与 GPIOA/B/C/D/E 时钟，将八个电机输入 PA0/PA1（M1）、PB10/PB11（M2）、PD14/PD15（M3）、PE5/PE6（M4）先写低电平再配置为推挽输出，配置 PC1 为推挽输出并点亮待机状态，记录 CRM 复位标识。
 2. `board_check_linker_heap()` 与 `route_car_budget_check(0)`：校验 `__heap_start < __heap_end <= __stack_limit < __stack_end <= 0x20018000`，并核对固定静态缓冲预算。
 3. `route_car_resources_init()`：按资源表顺序一次性创建四个线程、五个队列和四个互斥锁，记录失败位和堆快照。
-4. `route_car_modules_init()`：确保 USART1 已初始化，依次调用 `route_car_motion_init()`、`route_car_serial_init()`、`route_car_sampling_init()`。
+4. `route_car_modules_init()`：确保 USART1 已初始化，依次调用 `route_car_motion_init()`、`route_car_calibration_restore()`、`route_car_serial_init()`、`route_car_sampling_init()`；Flash 后端初始化和标定恢复在启动门打开前完成。
 5. 打印启动标识与资源摘要，设置 `s_startup_ok = true`，最后调用 `route_car_resources_start()` 打开线程启动闸门。
 
 线程启动闸门在模块初始化完成后打开，线程入口先等待闸门，再进入模块主体。启动失败时，`RouteCarEntry` 调用停车与故障灯流程：八个电机输入保持低电平，PC1 进入 5 Hz 故障闪烁，资源启动闸门保持关闭，任务接口保持不可执行状态。重复调用 `RouteCarEntry` 执行幂等检查，成功路径继续复用已有句柄和堆快照，失败路径保持停车与故障灯状态。
@@ -32,10 +32,10 @@ PC1 为高电平点亮。状态由 `board_led_set_mode()` 设置，运动线程�
 
 | 创建顺序 | 资源 | 所有权 | 容量 / 参数 | 存储 |
 | ---: | --- | --- | --- | --- |
-| 1 | `motion` 线程 | 02/04 | 2048 B 栈，`osPriorityAboveNormal`，10 ms 周期 | 静态 `stack_mem` |
-| 2 | `serial_rx_cmd` 线程 | 03 | 2048 B 栈，`osPriorityNormal` | 静态 `stack_mem` |
-| 3 | `serial_tx` 线程 | 03 | 2048 B 栈，`osPriorityNormal` | 静态 `stack_mem` |
-| 4 | `sampling` 线程 | 05 | 2048 B 栈，`osPriorityNormal` | 静态 `stack_mem` |
+| 1 | `motion` 线程 | 02/04 | 4096 B 栈，`osPriorityAboveNormal`，10 ms 周期 | 静态 `stack_mem` |
+| 2 | `serial_rx_cmd` 线程 | 03 | 4096 B 栈，`osPriorityNormal` | 静态 `stack_mem` |
+| 3 | `serial_tx` 线程 | 03 | 4096 B 栈，`osPriorityNormal` | 静态 `stack_mem` |
+| 4 | `sampling` 线程 | 05 | 4096 B 栈，`osPriorityNormal` | 静态 `stack_mem` |
 | 5 | `tx_control_q` | 03 | 8 × 256 B | 启动分配队列数据 |
 | 6 | `tx_telemetry_slot` | 03 | 1 × 256 B | 启动分配队列数据 |
 | 7 | `serial_cmd_q` | 03/04 | 16 × 32 B | 启动分配队列数据 |
@@ -61,7 +61,7 @@ PC1 为高电平点亮。状态由 `board_led_set_mode()` 设置，运动线程�
 
 ### 堆快照与静态预算
 
-`route_car_resources_init()` 使用 `LOS_MemInfoGet()` 与 `LOS_MemPoolSizeGet()` 记录创建前后的堆使用量、总大小和最大空闲节点，快照通过 `route_car_resources_heap_snapshot()` 读取。资源表固定缓冲预算为 12416 B（4 × 2048 B 线程栈 + 3200 B 队列载荷 + 1024 B RX 环），加上 UART1 的 512 B TX 静态环后合计 12928 B；`route_car_budget_check(extra_bytes)` 校验当前预算加新增字节不超过 96 KiB RAM 上限（98304 B）。当前预算与 `evidence/build/` 的 `resource_table.json` 字段对应：`static_total_bytes = 12416`，UART TX 静态环单独记录在串口模块说明中。
+`route_car_resources_init()` 使用 `LOS_MemInfoGet()` 与 `LOS_MemPoolSizeGet()` 记录创建前后的堆使用量、总大小和最大空闲节点，快照通过 `route_car_resources_heap_snapshot()` 读取。资源预算按线程静态栈、启动时固定队列载荷与模块静态数据分别登记，覆盖 RX/TX 环、请求缓存、STOP 优先应答槽、路线双缓冲、256 点轨迹与 128 条采样。嵌套数组归入顶层对象统计；队列数据由启动堆一次分配。具体字节数和符号表见 `route_car_resources.json` 与最终 `evidence/build/resource_table.json`，`route_car_budget_check(extra_bytes)` 校验预算加新增字节不超过 96 KiB RAM（98304 B），ELF/MAP 再校验实际占用和链接堆边界。
 
 ## 后续模块钩子
 

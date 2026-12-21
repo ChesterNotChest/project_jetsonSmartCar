@@ -2,7 +2,7 @@
 
 ## Why
 
-04 将车辆逐点停在采样路点，课程任务 6 已提供 MQ-2 与 PM2.5 的引脚、采集时序和换算公式；项目需要把两路采样接入停稳后的路点流程，在 RAM 限额内记录带质量的样本，并支持接回串口后的分页回读。
+04 将车辆逐点停在采样路点，课程任务 6 已提供 MQ-2 与 PM2.5 的引脚、采集时序和换算公式；项目需要把两路采样接入停稳后的路点流程，在 RAM 限额内记录带质量的样本，并支持默认 USB 连接下或可选脱线重连后的分页回读；标定由 02 保存到 Flash 并启动自动加载，采样流程无需每次上电重新上传标定。
 
 ## What Changes
 
@@ -11,7 +11,7 @@
 - 在 04 到点停车、沿程/目标线 20 mm 判据与速度连续 200 ms 低于标定停稳阈值后执行 `dwell_ms`，随后进入采样；单点采样预算 1000 ms，超时与无效读数记录对应质量标记。
 - 每条采样记录包含 run_id、point_index、相对 EXECUTE 倒计时开始的 timestamp_ms、位姿 x/y/heading、gas_adc、gas_permille、gas_quality、pm_adc、pm_course_milli、pm_quality 及公式/单位/标定状态。
 - 采样记录最多 128 条，满后停止追加并设置 `records_truncated`；`sample_failure_policy` 为 CONTINUE 时记录采样失败后继续执行，为 STOP 时停车并转 `fault`；轮速、控制与到点故障始终停车。
-- 向 03 的 RESULT 分页提供 `kind=SAMPLES` 数据源，运行中返回 BUSY，终态稳定分页，新任务替换返回 RESULT_CHANGED；复位清空记录；新增主机测试与实板测试覆盖停稳采样、错误质量、超时、STOP 策略和容量边界。
+- 向 03 的 RESULT 分页提供 `kind=SAMPLES` 数据源，运行中返回 BUSY，终态稳定分页，新任务替换返回 RESULT_CHANGED；复位清空记录；默认 USB 保持连接完成采样与回读，脱线重连作为可选验收分支；新增主机测试与实板测试覆盖停稳采样、错误质量、超时、STOP 策略和容量边界。
 
 ## Capabilities
 

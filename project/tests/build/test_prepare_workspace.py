@@ -404,10 +404,10 @@ class PrepareWorkspaceTest(unittest.TestCase):
         self.assertEqual(report["status"], "prepared")
         self.assertEqual(report["copy"]["mode"], "fresh")
         self.assertFalse(report["copy"]["delete_user_files"])
-        self.assertEqual([p["order"] for p in report["patches"]], [1, 2])
+        self.assertEqual([p["order"] for p in report["patches"]], [1, 2, 3])
         self.assertEqual(
             [p["file"] for p in report["patches"]],
-            ["0001-heap-from-linker.patch", "0002-usart1-bidirectional.patch"],
+            ["0001-heap-from-linker.patch", "0002-usart1-bidirectional.patch", "0003-calibration-flash-reservation.patch"],
         )
         for patch in report["patches"]:
             for target in patch["targets"]:
@@ -523,7 +523,7 @@ class PrepareWorkspaceTest(unittest.TestCase):
             (root / ".route_car_workspace.json").read_text(encoding="utf-8")
         )
         self.assertEqual(marker["status"], "prepared")
-        self.assertEqual(marker["patch_count"], 2)
+        self.assertEqual(marker["patch_count"], 3)
 
     def test_patch_mismatch_fails_and_marked_root_recovers(self) -> None:
         root = self.tmp / "root-mismatch"
@@ -559,7 +559,7 @@ class PrepareWorkspaceTest(unittest.TestCase):
             (root / ".route_car_prepare.json").read_text(encoding="utf-8")
         )
         self.assertEqual(report["status"], "prepared")
-        self.assertEqual([p["file"] for p in report["patches"]], ["0001-heap-from-linker.patch", "0002-usart1-bidirectional.patch"])
+        self.assertEqual([p["file"] for p in report["patches"]], ["0001-heap-from-linker.patch", "0002-usart1-bidirectional.patch", "0003-calibration-flash-reservation.patch"])
 
     def test_new_and_old_patch_sets_are_verifiable(self) -> None:
         root = self.tmp / "root-patchsets"
@@ -570,7 +570,7 @@ class PrepareWorkspaceTest(unittest.TestCase):
             "/* route_car test patch 0003 marker */",
             self.tmp / "patch3work",
         )
-        (new_patches / "0003-test-new-patch.patch").write_bytes(patch3)
+        (new_patches / "0004-test-new-patch.patch").write_bytes(patch3)
         result_new = run_prepare(
             root=root,
             source=self.source,
@@ -587,18 +587,18 @@ class PrepareWorkspaceTest(unittest.TestCase):
             [
                 "0001-heap-from-linker.patch",
                 "0002-usart1-bidirectional.patch",
-                "0003-test-new-patch.patch",
+                "0003-calibration-flash-reservation.patch",
+                "0004-test-new-patch.patch",
             ],
         )
-        patch3_record = report_new["patches"][2]
-        self.assertEqual(patch3_record["order"], 3)
+        patch3_record = report_new["patches"][3]
+        self.assertEqual(patch3_record["order"], 4)
         self.assertEqual(patch3_record["targets"][0]["path"], target_rel)
         self.assertTrue(patch3_record["targets"][0]["changed"])
         ld_path = root / target_rel
         self.assertIn(b"route_car test patch 0003 marker", ld_path.read_bytes())
 
-        # Rerun with the old two-patch set: restored course tree must apply cleanly
-        # and the removed 0003 patch must no longer be present.
+        # Rerun with the baseline patch set: restore each touched course file.
         result_old = run_prepare(
             root=root,
             source=self.source,
@@ -612,7 +612,7 @@ class PrepareWorkspaceTest(unittest.TestCase):
         )
         self.assertEqual(
             [p["file"] for p in report_old["patches"]],
-            ["0001-heap-from-linker.patch", "0002-usart1-bidirectional.patch"],
+            ["0001-heap-from-linker.patch", "0002-usart1-bidirectional.patch", "0003-calibration-flash-reservation.patch"],
         )
         self.assertNotIn(b"route_car test patch 0003 marker", ld_path.read_bytes())
         # The old patch set (including parent's current 0001 linker changes)
@@ -623,10 +623,10 @@ class PrepareWorkspaceTest(unittest.TestCase):
             for target in patch["targets"]
             if target["path"] == target_rel
         ]
-        self.assertEqual(len(old_ld_records), 1)
+        self.assertEqual(len(old_ld_records), 2)
         self.assertTrue(old_ld_records[0]["changed"])
         self.assertEqual(
-            sha256_file(ld_path), old_ld_records[0]["after_sha256"]
+            sha256_file(ld_path), old_ld_records[-1]["after_sha256"]
         )
         self.assertEqual(report_old["copy"]["mode"], "reuse")
 

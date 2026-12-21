@@ -1,0 +1,11 @@
+{
+  "command": [
+    "bash",
+    "tests/foundation/run_tests.sh"
+  ],
+  "exit_code": 0,
+  "log": "evidence/host/integrated/foundation.log",
+  "log_sha256": "a641c12b5190841dbd9ac86afd3f50d0053cab0f0cbf7e58e94b44084925684a",
+  "python_test_suites": [],
+  "c_pass_markers": 46
+}
