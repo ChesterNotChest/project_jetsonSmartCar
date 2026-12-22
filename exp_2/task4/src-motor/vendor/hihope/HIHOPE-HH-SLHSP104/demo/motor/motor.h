@@ -9,10 +9,12 @@
 #include "at32f403a_407_clock.h"
 #include "at32f403a_407.h"
 #include "at32f403a_407_gpio.h"
-//// tmr2 motor1
-//// tmr1 motor2
-//// tmr4 motor3
-//// tmr9 motor4
+/* iCar-verified motor channel mapping (2026-12-22):
+ * M1 -> TMR4 CH4/CH3 (PD15/PD14)
+ * M2 -> TMR2 CH2/CH1 (PA1/PA0)
+ * M3 -> TMR1 CH2C/CH1 (PE10/PE9)  (TMR1 main-output OEN)
+ * M4 -> TMR9 CH1/CH2 (PE5/PE6)
+ * PB10/PB11 are not motor pins (headlight GPIO on iCar.bin). */
 #define MOTOR_SUNRISE_IGNORE_PULSE (2000)
 #define MOTOR_IGNORE_PULSE (2000)
 #define MOTOR_MAX_PULSE (4000)

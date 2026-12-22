@@ -10,7 +10,7 @@
 - 构建经历 base → heapfix → serial → run；run 版静态检查 `all_checks_pass: true`。
 - run ELF 中 `MotorEntry`/`MOTOR_Task`、`EncoderEntry`/`EncoderTask` 与四路 EXINT 强符号均存在。
 - run 版堆：电机 `0x200018f8..0x20016000`（83,720 B）、编码器 `0x20001908..0x20016000`（83,704 B）。
-- run 版 `motor_verify_timer` 读 CCTRL，无 `tmr_output_enable`，无 `BRK.OEN`。
+- 历史 run 版 `motor_verify_timer` 读 CCTRL，无 `tmr_output_enable`，无 `BRK.OEN`（旧引脚映射历史产物；新源码 TMR1 使用主输出 OEN，TMR2/4/9 不调用）。
 
 ## 2. 串口证据
 
@@ -54,13 +54,21 @@
 
 - 两个 run 镜像已实际烧录/运行并抓到串口。
 - 四轮中三轮转动、一轮停转。
-- 停转根因未定位；M2/M3 的 A/B 相接与原理图相反，会影响方向。
-- 软件状态：三轮转动、一路停转；接线、驱动、电源和机械仍待排查。
+- 旧映射下停转根因未定位（2026-12-22 已定位为引脚映射错误，见第 5 节）；M2/M3 的 A/B 相接与原理图相反，会影响方向。
+- 旧软件状态：三轮转动、一路停转；2026-12-22 引脚根因已定位，修正源码需重编后实板逐轮确认。
 
 ## 4. 未决项
 
-- 停转轮根因（电源、驱动、PWM、接线、机械、电机）。
+- 停转轮根因：旧映射下未定位，2026-12-22 由 iCar 分析定位为引脚映射错误（待重编与实板复核）；其他电源/接线/机械因素仍需实板确认。
 - 其余编码器通道无响应/计数异常。
 - 1232 计数/圈、四路方向、PWM 实际频率、死区/饱和/刹车。
 - 完整 MCU 型号、Flash 容量、原固件备份。
 - 持续运行稳定性与高负载实时性。
+
+## 5. 2026-12-22 iCar 引脚修正证据（静态分析/源码更新）
+
+- 证据来源：对可工作 `下位机刷机/iCar.bin` 的 GPIO/IOMUX/CCR 静态分析，加上用户确认 iCar 可控制四轮、旧综合固件 FR→M2→PB10/PB11 实测闪车头大灯。
+- iCar 通道表：id0=TMR4 CCR4/CCR3（PD15/PD14）、id1=TMR9 CCR1/CCR2（PE5/PE6）、id2=TMR2 CCR2/CCR1（PA1/PA0）、id3=TMR1 CCR2(CH2C)/CCR1（PE10/PE9）；PB10/PB11 为普通 GPIO 翻转，不是电机 PWM。
+- 定时器观测：TMR1 CCTRL `0x41`（CH1+CH2C）并使用主输出 OEN；TMR2 `0x11`、TMR4 `0x1100`、TMR9 `0x11`；不启用 `TMR2_MUX_10`，启用 `TMR1_MUX_11`/`TMR4_MUX`/`TMR9_MUX`。
+- 源码修正：`exp_2/task4/src-course/.../motor.c`、`motor.h`、`motor_demo.c` 与 `PIN_MAPPING_AND_ALGORITHM.md` 已更新；`src-motor`/`src-encoder`/`openharmony-car` 历史副本同步引脚/OEN 一致性；旧 `course_*_run.bin` 与旧 run 验证 JSON 作为旧映射历史保留，未覆盖。
+- 边界：本次只做静态源码/文档修正；未重新编译、未烧录、未打开串口，修正后四轮与编码器实板表现仍待重编后逐轮确认（见 tasks.md 第 7 节）。

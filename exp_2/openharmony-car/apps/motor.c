@@ -60,8 +60,9 @@ static void motor_tmr_configuration(void)
     configuration.occ_idle_state = TRUE;
     tmr_output_channel_config(TMR1, TMR_SELECT_CHANNEL_2, &configuration);
     Motor_Stop(0);
+    /* Only TMR1 (advanced timer) has a main-output OEN gate. */
+    tmr_output_enable(TMR1, TRUE);
     for (uint32_t timer_index = 0; timer_index < 4; timer_index++) {
-        tmr_output_enable(timers[timer_index], TRUE);
         tmr_counter_enable(timers[timer_index], TRUE);
     }
 }

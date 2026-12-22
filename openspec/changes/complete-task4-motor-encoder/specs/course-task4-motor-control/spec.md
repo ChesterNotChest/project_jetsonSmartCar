@@ -22,45 +22,45 @@
 
 ### Requirement: 电机工程必须从课程附件独立构建
 
-任务 16 MUST 使用课程附件 `vendor/device` 构建独立 `course_motor` 产品，链接 `motor_ctrl` 与 `motor_demo`，并用 `--whole-archive` 保留入口；最终 MUST 产出 `course_motor_run.bin`。
+任务 16 MUST 使用课程附件 `vendor/device` 构建独立 `course_motor` 产品，链接 `motor_ctrl` 与 `motor_demo`，并用 `--whole-archive` 保留入口；历史 `course_motor_run.bin`（旧引脚映射）保留为历史产物，2026-12-22 引脚修正后的源码 MUST 重新构建并记录新的 `course_motor_run.bin` 哈希。
 
-#### Scenario: run 镜像存在
+#### Scenario: 历史 run 镜像保留
 
 - **WHEN** 检查任务 4 固件
-- **THEN** `course_motor_run.bin` 存在，151,404 字节，SHA-256 为 `901956d59f7d8d6981e2f52ab3de3229b9ac114109d57dd052e556a79ae56a2d`
+- **THEN** 旧 `course_motor_run.bin` 存在，151,404 字节，SHA-256 为 `901956d59f7d8d6981e2f52ab3de3229b9ac114109d57dd052e556a79ae56a2d`，标注为旧引脚映射历史产物；修正源码尚未重编
 
 #### Scenario: 入口与线程已链接
 
 - **WHEN** 检查 run ELF
 - **THEN** `MotorEntry`、`MOTOR_Task`、`motor_init`、`Motor_Set_Pwm`、`Motor_Stop` 均存在，且 `MotorEntry` 调用 `motor_init`
 
-### Requirement: 四路电机必须按原理图映射
+### Requirement: 四路电机必须按 iCar 实车通道映射
 
-M1..M4 MUST 按原理图映射：M1 PA0/PA1=TMR2_CH1/CH2，M2 PB11/PB10=TMR2_CH4/CH3，M3 PD15/PD14=TMR4_CH4/CH3，M4 PE5/PE6=TMR9_CH1/CH2；M2 MUST 使用 `TMR2_MUX_10`，M3 MUST 使用 `TMR4_MUX`，M4 MUST 使用 `TMR9_MUX`。
+M1..M4 MUST 按可工作 `iCar.bin` 的实车通道映射：M1/id0 PD15/PD14=TMR4_CH4/CH3（`TMR4_MUX`），M2/id1 PE5/PE6=TMR9_CH1/CH2（`TMR9_MUX`），M3/id2 PA1/PA0=TMR2_CH2/CH1（默认映射，MUST NOT 启用 `TMR2_MUX_10`），M4/id3 PE10/PE9=TMR1_CH2C/CH1（`TMR1_MUX_11` + TMR1 主输出 OEN）；PB10/PB11 MUST NOT 作为电机 PWM（iCar 中为普通 GPIO/车头大灯线索）。
 
 #### Scenario: 映射表可复核
 
-- **WHEN** 审阅 `PIN_MAPPING_AND_ALGORITHM.md`
-- **THEN** 每个电机均有网络名、MCU 引脚、TMR/通道和重映射，且教程中 M1=TMR4、M3=TMR1 的写法被标为不符
+- **WHEN** 审阅 `PIN_MAPPING_AND_ALGORITHM.md` 或 `src-course/.../motor.c`
+- **THEN** 四路均列出 iCar 编号、正/负 CCR、MCU 引脚、TMR/通道与重映射，旧原理图 PB10/PB11 假设作为冲突来源保留
 
-#### Scenario: 不使用 TMR1 互补通道
+#### Scenario: 使用 TMR1 CH2C 互补通道
 
-- **WHEN** 检查 M3 的 PWM 配置
-- **THEN** 使用 TMR4 CH3/CH4，不使用 PE10 的 TMR1_CH2C 互补输出
+- **WHEN** 检查 M4 的 PWM 配置
+- **THEN** 使用 TMR1 CH2C/CH1（PE10/PE9），配置 `TMR1_MUX_11` 并校验 CCTRL 的 C1EN|C2CEN（`0x41`）
 
-### Requirement: TMR2/4/9 不得用 BRK.OEN 作为初始化门禁
+### Requirement: OEN 只用于 TMR1，TMR2/4/9 使用 CCTRL 通道使能位
 
-对通用定时器 TMR2/TMR4/TMR9，初始化校验 MUST 使用 CCTRL 通道使能位，MUST NOT 读取 `BRK.OEN` 作为启动门禁；`tmr_output_enable()` 对通用定时器的调用 MUST 删除。
+TMR1 MUST 启用主输出 OEN 并校验 CCTRL 的 C1EN|C2CEN（`0x41`）；对通用定时器 TMR2/TMR4/TMR9 初始化校验 MUST 使用 CCTRL 通道使能位（TMR2 `0x11`、TMR4 `0x1100`、TMR9 `0x11`），MUST NOT 读取 `BRK.OEN` 作为启动门禁，MUST NOT 对 TMR2/4/9 调用 `tmr_output_enable()`。
 
 #### Scenario: OEN 误阻断被记录
 
 - **WHEN** 检查 `20261208_160257_COM9` 的历史日志
-- **THEN** 可见 `[MOTOR] verify TMR2 NG ... oen=0` 与 `motor_init NG`，并标注这是本次额外 OEN 预检导致的错误
+- **THEN** 可见 `[MOTOR] verify TMR2 NG ... oen=0` 与 `motor_init NG`，并标注这是旧版额外 OEN 预检导致的错误
 
-#### Scenario: CCTRL 校验生效
+#### Scenario: CCTRL 与 TMR1 OEN 校验生效
 
-- **WHEN** 检查 run ELF 的 `motor_verify_timer`
-- **THEN** 该函数读取 CCTRL（+0x20）并按 TMR2 `0x1111`、TMR4 `0x1100`、TMR9 `0x0011` 校验，且 `tmr_output_enable` 符号不存在
+- **WHEN** 检查修正后源码的 `motor_verify_timer`
+- **THEN** 该函数读取 CCTRL（+0x20）并按 TMR1 `0x41`、TMR2 `0x11`、TMR4 `0x1100`、TMR9 `0x11` 校验；TMR1 额外校验主输出 OEN，TMR2/4/9 不读取 OEN 且不调用 `tmr_output_enable`
 
 ### Requirement: 堆与串口必须满足 run 镜像运行条件
 
@@ -78,17 +78,17 @@ run 镜像 MUST 使用 `__heap_end - __heap_start` 作为堆大小，MUST NOT �
 
 ### Requirement: 电机实板结论必须按部分通过记录
 
-run 镜像已运行和串口命令存在 MUST 记录；用户观察“四轮中三轮转、一轮停” MUST 记录为实板事实；MUST NOT 写成四轮全部正常或停转根因已定位。
+run 镜像已运行和串口命令存在 MUST 记录；用户观察“四轮中三轮转、一轮停” MUST 记录为旧实板事实；2026-12-22 iCar 通道分析定位引脚根因后，MUST NOT 写成修正后已实板验证或四轮全部正常。
 
 #### Scenario: 命令在跑
 
 - **WHEN** 读取 `20261208_161243_COM9`
 - **THEN** 可见 `[MOTOR] cmd=100..500`、每步约 50 tick，说明控制线程和命令在运行
 
-#### Scenario: 一轮停转仍未解决
+#### Scenario: 一轮停转的旧事实与引脚根因
 
-- **WHEN** 用户观察四轮
-- **THEN** 记录三轮转动、一轮停转；停转根因未定位，静态检查没有找到足以解释完全停转的软件根因
+- **WHEN** 用户观察四轮并核对 iCar.bin 分析
+- **THEN** 记录旧实板事实为三轮转动、一轮停转；2026-12-22 由 iCar 通道分析定位旧 M2=PB10/PB11 引脚错误（PB10/PB11 是车头大灯 GPIO、缺少 TMR1/PE9/PE10），修正源码待重编与实板逐轮复核，MUST NOT 写成修正后已实板通过
 
 ### Requirement: M2/M3 A/B 反向与方向标定必须保留为未决
 
@@ -102,4 +102,4 @@ M2/M3 的 A/B 相接与原理图相反 MUST 被记录为会影响方向判断；
 #### Scenario: 软件状态记录
 
 - **WHEN** 总结任务 4 电机结论
-- **THEN** 写明软件状态为“三轮转动、一路停转”，停转轮、接线、驱动、电源和机械仍待排查
+- **THEN** 写明旧软件状态为“三轮转动、一路停转”；2026-12-22 由 iCar 分析定位引脚根因，修正源码仍需重编后逐轮实板确认

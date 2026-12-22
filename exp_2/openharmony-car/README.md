@@ -11,6 +11,8 @@
 | `car_motor.bin` | task4 电机转动：四路 PWM、正反转与速度递增 | 136648 | **仅编译试验，原教程通道映射存在矛盾，禁止直接烧录** |
 | `car_encoder.bin` | task4 编码器：四路外部中断、周期输出原始计数 | 137888 | **仅编译试验，同样受电机映射和计数标定阻塞** |
 
+> **2026-12-22 引脚修正：** `apps/motor.c` 与 `apps/encoder.c` 已按可工作 `iCar.bin` 的实车电机通道（TMR4/PD14–15、TMR9/PE5–6、TMR2/PA0–1、TMR1/PE9–10）和原理图编码器映射（M3=PB13/PB12 EXINT13）同步修正；仅对 TMR1 使用主输出 OEN，PB10/PB11 不再作为电机；本目录历史 `car_motor.bin`/`car_encoder.bin` 未重新构建，仍为旧映射历史产物。
+
 没有连接 Jetson，没有串口操作，没有烧录、擦除或复位。所有产物的 `flash_approved`、`hardware_tested` 均为 `false`；启动/LED 产物也尚未获实板验收。
 
 ## 文件与复现
