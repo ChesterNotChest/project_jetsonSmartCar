@@ -1,0 +1,16 @@
+{
+  "pass": true,
+  "author": "yggdts <yggdts2024@163.com>",
+  "source_commit": "960261d",
+  "timestamp_utc": "2026-12-22T03:17:07.581595+00:00",
+  "compiler": "arm-none-eabi-gcc (GNU Arm Embedded Toolchain 10.3-2021.10) 10.3.1 20210824 (release)",
+  "linker_script": "/home/chest/ohos-route-car/device/soc/artery/at32f4xx/liteos_m/startup/AT32F403AxC_FLASH.ld",
+  "linker_sha256": "ba0e9842396d07fc0dc7ed13adeb29969019e116c64021e031512b282d6cd583",
+  "test_sha256": "bc47e96eda9a62ec237414752772bdddba98fea46723f5d9372b967b02b99ee9",
+  "control_exit_code": 0,
+  "overflow_exit_code": 1,
+  "logs": {
+    "control.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "overflow.log": "bfa58b7c055ef67843bc7654db498c8531a582fc538036507a453ad4b729e32b"
+  }
+}

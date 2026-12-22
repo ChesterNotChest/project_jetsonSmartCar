@@ -131,6 +131,26 @@ static int test_board_and_heap_helpers(void)
     CHECK(stub_clock_enabled(CRM_GPIOD_PERIPH_CLOCK));
     CHECK(stub_clock_enabled(CRM_GPIOE_PERIPH_CLOCK));
     CHECK(stub_all_motor_pins_low());
+    /* PC8 startup state contributed by yggdts (origin/ls@960261d). */
+    CHECK(stub_gpio_is_configured(GPIOC, GPIO_PINS_8));
+    CHECK(stub_gpio_mode(GPIOC, GPIO_PINS_8) == GPIO_MODE_OUTPUT);
+    CHECK(stub_gpio_out_type(GPIOC, GPIO_PINS_8) == GPIO_OUTPUT_PUSH_PULL);
+    CHECK(stub_gpio_pull(GPIOC, GPIO_PINS_8) == GPIO_PULL_UP);
+    CHECK(stub_gpio_level(GPIOC, GPIO_PINS_8));
+    {
+        bool high_before_output = false;
+        for (i = 0U; i < stub_event_count(); i++) {
+            const stub_event_t *event = stub_event_at(i);
+            if (event->type == STUB_EVENT_GPIO_SET && event->a == 2U &&
+                (event->b & GPIO_PINS_8) != 0U) {
+                high_before_output = true;
+            }
+            if (event->type == STUB_EVENT_GPIO_INIT && event->a == 2U &&
+                event->b == 8U) {
+                CHECK(high_before_output);
+            }
+        }
+    }
     CHECK(stub_gpio_is_configured(GPIOC, GPIO_PINS_1));
     CHECK(stub_gpio_mode(GPIOC, GPIO_PINS_1) == GPIO_MODE_OUTPUT);
     CHECK(stub_gpio_out_type(GPIOC, GPIO_PINS_1) == GPIO_OUTPUT_PUSH_PULL);

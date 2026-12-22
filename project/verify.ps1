@@ -18,6 +18,8 @@ try {
     if (-not $SkipBuild) {
         & wsl.exe -d Ubuntu --exec bash "$linuxRoot/firmware/scripts/prepare_workspace.sh"
         if ($LASTEXITCODE -ne 0) { throw 'Firmware workspace preparation failed' }
+        & wsl.exe -d Ubuntu --exec bash "$linuxRoot/tests/build/test_ram_overflow.sh"
+        if ($LASTEXITCODE -ne 0) { throw 'ARM RAM overflow/control link tests failed' }
         & wsl.exe -d Ubuntu --exec python3 "$linuxRoot/firmware/scripts/check_stack_usage.py" --root /home/chest/ohos-route-car --project-root $linuxRoot
         if ($LASTEXITCODE -ne 0) { throw 'ARM stack usage gate failed; see evidence/build/stack_usage.json' }
         if (-not $SkipDiagnostic) {

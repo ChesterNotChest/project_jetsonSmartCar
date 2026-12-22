@@ -1,3 +1,4 @@
 # Host test executables and temporary packaging directories.
 /tests/foundation/build/
 /dist/.route_car_stage_*/
+/.obsidian/

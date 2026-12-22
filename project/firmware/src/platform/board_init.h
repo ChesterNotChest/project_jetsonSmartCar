@@ -43,7 +43,7 @@ typedef enum {
  * as push-pull outputs. Call before other motor configuration on startup. */
 void board_early_park(void);
 
-/* Full board init: early park, PC1 output low, reset-flag snapshot and LED
+/* Full board init: early park, PC8 output high, PC1 output low, reset-flag snapshot and LED
  * standby mode. Idempotent and safe to call after board_early_park(). */
 void board_init(void);
 

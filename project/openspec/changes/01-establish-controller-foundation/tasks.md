@@ -1,5 +1,7 @@
 # Tasks
 
+基础设施阶段贡献署名：**yggdts**；综合接口整合与后续修补：**chester**。来源和采用范围见 [贡献记录](../../../docs/contributions.md)。
+
 ## 1. 单一产品、启动与独立构建软件
 
 - [x] 1.1 按课程附件 `exp_2/task2/附件/vendor/hihope/HIHOPE-HH-SLHSP104/` 真实布局建立 `firmware/product/route_car/` 完整产品目录：`BUILD.gn`、`config.json`（`product_name=route_car`、board `slhsp104`、kernel `liteos_m`、`product_adapter_dir` 指向 `//vendor/hihope/route_car/hals`）、`kernel_configs/`（复制课程 `debug.config`）、`ohos.build` 与 `hals/` 适配目录；在 `firmware/src/BUILD.gn` 与 `firmware/src/app/route_car_main.c` 建立唯一 `RouteCarEntry` 入口，统一板级初始化、复位停车、PC1 状态 LED 与启动标识，排除课程 demo 静态库；用 `tests/build/test_product_sources.py` 检查产品布局文件齐全、入口唯一、BUILD.gn 仅链接 `route_car_app`、无课程 demo 源，并在交叉编译后核对 ELF 初始化段与符号进行验证。

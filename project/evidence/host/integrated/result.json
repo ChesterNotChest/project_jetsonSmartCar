@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-12-21T21:21:45.188872+00:00",
+  "timestamp_utc": "2026-12-22T03:14:27.453020+00:00",
   "gates": [
     {
       "name": "foundation",
@@ -106,7 +106,7 @@
       ],
       "exit_code": 0,
       "log": "evidence/host/integrated/interop.log",
-      "log_sha256": "03c2a33bce979b6bff0de5115f8f046ceefecf284912b7a42403d4e545cc7b68",
+      "log_sha256": "a84b11d7087187f789fac378364baf75bad133215fefb7c1d588536840ccd35d",
       "python_test_suites": [
         9,
         6
@@ -128,7 +128,7 @@
       ],
       "exit_code": 0,
       "log": "evidence/host/integrated/editor_c.log",
-      "log_sha256": "259792c992d909614ec47526ebf7f535893323d161785c7f741dd87d4a2083eb",
+      "log_sha256": "5abcc60fc9981d5d4a9bb76d1fc74d53df2c1f831436f7489377eb980349599f",
       "python_test_suites": [
         6
       ],
@@ -142,7 +142,7 @@
       ],
       "exit_code": 0,
       "log": "evidence/host/integrated/build_tools.log",
-      "log_sha256": "1571c17210091dc45c53113d7100376bb7e01a5de8c31b9f013315436d8804b4",
+      "log_sha256": "513e52067bc15be920d7543cb200bbaadc317e09f05246926767272cd7a98ebc",
       "python_test_suites": [
         8,
         37,
@@ -159,7 +159,7 @@
       ],
       "exit_code": 0,
       "log": "evidence/host/integrated/stack.log",
-      "log_sha256": "e78b5c07c7455a62240cec5a76f106ad002d5341125a2d21a8d1baf82ca6e8b6",
+      "log_sha256": "c507f053c8c3c523207b12c344d2462dea98e56fc508ef894113c12f1ff975f5",
       "python_test_suites": [
         8
       ],
@@ -168,7 +168,7 @@
   ],
   "source_sha256": {
     "firmware/src/BUILD.gn": "5dfc22a0e330997387d2c84c76b6798b57c7c660419148d12de407102c8d0189",
-    "firmware/src/app/route_car_main.c": "d59b9f6cbcac18fde146fb6800295caea8df3b708f43808a6c6262c8c24d2358",
+    "firmware/src/app/route_car_main.c": "d885b90fa5aa4d289ecc224205ccfbf662e50fd4eecede85cd8451e64a55bf5e",
     "firmware/src/app/route_car_main.h": "c222a36c59902460fddee0f8cc4705fd3da8ddbb28a3212e1c234092c5819670",
     "firmware/src/mission/mission_hal.c": "e1398283c8bb066e432172178607a3c110145538c11a58a30f0b48abade5f03f",
     "firmware/src/mission/mission_hal.h": "765723d6a64fd60fb979a613ccc02d5aece8023fddcea1b6d0183b4fd325acf3",
@@ -194,8 +194,8 @@
     "firmware/src/motion/route_car_motion_hooks.c": "b40270ef75dfa0e5bc89810f78d5c5a67b1ce1613eb206bad0871b8b7bb2b24f",
     "firmware/src/motion/wheel_map.c": "8b518f72ce8942b987ba3ab9482df439d337de9462a71825ceacafcf5da22dc0",
     "firmware/src/motion/wheel_map.h": "15ae12657e231a9655265478406577de6c36fb20ff4241427b4d50cd965c48fc",
-    "firmware/src/platform/board_init.c": "17bec8e437ba78db3e571630f76794650b2809966b0b8022be31ab00e0c17e7b",
-    "firmware/src/platform/board_init.h": "fa20248835e702f1890920cce30e1fa2312be64f48955574d7ee21a23f2e310b",
+    "firmware/src/platform/board_init.c": "f6e33b6c8c20f88f9851d891f120ef6ad4b8ab5563a7bbe23e9928c9f0ee6108",
+    "firmware/src/platform/board_init.h": "af96a42a4b7895b27024bdcd3d4353157b09acaca6543f96578200e73d940ab2",
     "firmware/src/platform/calibration_persist.c": "5eed9d0e43066afca643bcd6b960fd85a18eb2894b93013af2bfb026783c2b3d",
     "firmware/src/platform/calibration_persist.h": "6456ef0985ee269537f87b0b8a60caf8aabea756c6b548954334ba8a04d387d6",
     "firmware/src/platform/flash_store.c": "0db873cf9e6dac545c292bd63b483275d4802af2dc64d33effec0039c8bd2039",
@@ -204,7 +204,7 @@
     "firmware/src/platform/route_car_hooks.c": "0ac9ce57c35e5f375dc22fd347ed3f35a70cf728f1fb918226e7cdd7fbdb9057",
     "firmware/src/platform/route_car_hooks.h": "8918ac3cf43be21731405aa24ab02114156cc72ab8cd22a627009490396387b1",
     "firmware/src/platform/route_car_resources.c": "94598661b51a64bbdba14ccfdf884c40f9ff766fbc7a56e1643ff6cc989802fd",
-    "firmware/src/platform/route_car_resources.h": "5e62be9ec30be2f9fb67b064f3ae75c6d6d23e37d2af22c1fbc4e78bc62145af",
+    "firmware/src/platform/route_car_resources.h": "04ac2aa9e4387d5e08a8319860e6eb13bcc732fecb4a2b3542969765857612ad",
     "firmware/src/sampling/sampling.h": "fd922ca1bd6a568e3bd19b0a9ed9dbac22e65a1acce570b9b4a495058d1e591e",
     "firmware/src/sampling/sampling_service.c": "83ce63813dd044760e4baaf1eb233e2301b7ec2aacaa184e5c379e054c14564d",
     "firmware/src/sampling/sampling_service.h": "7071d8f87c329b48a3314610a8542db0a0c90ad7fe7e41cb8555367f93a56e7b",
@@ -220,8 +220,8 @@
     "firmware/src/serial/protocol_port.h": "bcb7c9a31822088368e58f027a650491276b0a3f9f5ff7fcea0fcff3ccbd5d1d",
     "firmware/src/serial/route_service.c": "ab1721418a58767bd37f753d800cc3c299b44d7112063579bbd6e897dafcc1a5",
     "firmware/src/serial/route_service.h": "b52f1f67f94c7e80b4293b2275480b3f45811e9f962264634faeecf5a4a706cb",
-    "firmware/src/serial/uart1_port.c": "65cfc6ed170213d27bfbf992b6a5056c2bdfe3bc462bda2bd0487b9011b30fc5",
-    "firmware/src/serial/uart1_port.h": "372319fe3e76859782dd74e0acd3618f8e5df34e1e623be3534e3c41f60a9a38",
+    "firmware/src/serial/uart1_port.c": "439cfc5e3126ed3e5499c5ab523697a50e3e090f7f5b064e78b4d5af6553bdf5",
+    "firmware/src/serial/uart1_port.h": "adf4c685522773d9c567bea4656ce8a705311e29b25cd931529eb17a7fe7a852",
     "firmware/scripts/build_diagnostic.py": "ef6edc0b5f6524ea6bc8ed97c23eebde106a9e25d612f213bbf1ea5f70f0ce9b",
     "firmware/scripts/build_diagnostic.sh": "780a8ff4d9085f34f0b4db35afedc92a0857ec3d5467abba4667456396ccc179",
     "firmware/scripts/build_route_car.sh": "af33c30692f6b57aa74f9f311e880aeaf6b53592a21f5af45c999878d7b8108c",
@@ -232,7 +232,7 @@
     "firmware/scripts/route_car_prepare.py": "428badff65d848cdaf238c3ecc952a9dadde6116017606901144b8f3e674e254",
     "firmware/scripts/route_car_resources.py": "94bf0cddcfff19a6134a80d2ad487d710a6695b4e15957cc9dd8208c1e8bb9f2",
     "firmware/scripts/verify_foundation.py": "c5d334ca56e08fdb4b2f65f4e6e3a73a4040039894c185fb25082818ce6cf7f8",
-    "firmware/patches/0001-heap-from-linker.patch": "3d0b195ec5895b1360577cc52c0195ada9afd94c7044f10c60671447cc855b16",
+    "firmware/patches/0001-heap-from-linker.patch": "fdcbbb2af1f384a6d0535301fc480c87735f9d8aad714fd74527bb14675368f3",
     "firmware/patches/0002-usart1-bidirectional.patch": "5b0d7c0894c9ed24d09875a54b7d8b255512d9922345e120a1bf569442d8238d",
     "firmware/patches/0003-calibration-flash-reservation.patch": "89c159ccb567d5e1c4d8fcbf4791cbb376e5bcca318817f44c9af76989c50c54",
     "tools/route_editor/__init__.py": "0b3ddebb3f50e78c95e0c77ec0a04dea45a97a3d903404f87195e68628cfead2",

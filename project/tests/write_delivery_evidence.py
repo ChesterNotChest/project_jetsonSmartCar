@@ -23,7 +23,7 @@ def main():
     if not host['passed'] or editor['exit_code'] != 0:
         raise SystemExit('Software gates must pass before delivery')
     build_checks = ['evidence/build/stack_usage.json', 'evidence/build/reproducibility.json',
-                    'evidence/build/course_integrity.json']
+                    'evidence/build/course_integrity.json', 'evidence/build/ram_overflow/result.json']
     for path in build_checks:
         if not read(path)['pass']:
             raise SystemExit(f'Delivery check failed: {path}')

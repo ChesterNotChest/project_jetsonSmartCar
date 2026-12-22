@@ -1,0 +1,19 @@
+{
+  "source_commit": "960261d11d4a00897d4a5b420ac7d2ec0cb94621",
+  "source_branch": "origin/ls",
+  "author": "yggdts <yggdts2024@163.com>",
+  "kind": "controller-foundation",
+  "artifacts": {
+    "route_car.bin": "4f90531e1b7de9d35838222b2bab7fd078838cbd1a6a8a78e120b2e0b4964ba4",
+    "route_car.elf": "f5434f9f2b989968f4e6553e8f610778f8c8517e547a1d32513bc7f1a9a45676",
+    "route_car.hex": "4775b75be44e1089533271548c409e32c8ba41323bd1b31903943fc66e20b13b",
+    "route_car.map": "415cf253f0997063a61b333ba97cb8cc54762fce1069cf92d06c0415c19fac4c",
+    "manifest.json": "40a3a9ecc6e138a00641ad4a52660d31abc2f600574a2d536cb273fb0568d51c",
+    "SHA256SUMS": "0fe5a03fcf96e785d003e1ddecbe270279a62711af62260a2a49792717f35544",
+    "foundation_check.json": "a6be50219648c6bb74c15cf428bfc42c2635740560335a47e37e314348fbb04d",
+    "resource_table.json": "40f74016f2a7d60265d3dfabedf4954dbe4f0c5605f251d0d26c9471bc49bdbb",
+    "input_tree.json": "7058aa9e837610242423ca676d9f12dc895f2df49e3dbdec3653d9ddc8a26a96",
+    "product_layout.json": "d6ceaaa6fc782d723fd6e73129c93e498382680c2fb2c595e1ac72ec8e4af70e",
+    "exp2_exp3_baseline.json": "ab68edcd2a343a9f77329096eb0b2f21d423da851da52dda83f5c0091a70402a"
+  }
+}

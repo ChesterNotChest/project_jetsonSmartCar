@@ -1,5 +1,7 @@
 # route_car 综合固件
 
+基础设施阶段贡献：**yggdts**；综合集成与后续功能：**chester**。分项署名和原始实现见 [贡献记录](../docs/contributions.md)。
+
 平台为课程 AT32F403A 适配、OpenHarmony 4.1 / LiteOS-M。单一镜像包含统一启动、固定线程与队列、四轮 PWM/编码器与速度闭环、路线任务状态机、MQ-2/PM2.5 定点采样、USART1 双向协议，以及双页 Flash 标定保存和启动加载。
 
 ## 文件组织

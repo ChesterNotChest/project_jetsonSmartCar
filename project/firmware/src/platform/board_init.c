@@ -82,6 +82,22 @@ static void board_led_hw_init(void)
     s_led_on = false;
 }
 
+/* Adapted from yggdts' PC8 startup state (origin/ls@960261d). */
+static void board_pm25_led_hw_init(void)
+{
+    gpio_init_type gpio;
+
+    gpio_default_para_init(&gpio);
+    gpio.gpio_drive_strength = GPIO_DRIVE_STRENGTH_STRONGER;
+    gpio.gpio_out_type = GPIO_OUTPUT_PUSH_PULL;
+    gpio.gpio_mode = GPIO_MODE_OUTPUT;
+    gpio.gpio_pull = GPIO_PULL_UP;
+    gpio.gpio_pins = GPIO_PINS_8;
+    /* Load the inactive level before enabling the output driver. */
+    gpio_bits_set(GPIOC, GPIO_PINS_8);
+    gpio_init(GPIOC, &gpio);
+}
+
 static void board_snapshot_reset_flags(void)
 {
     uint32_t flags = 0U;
@@ -117,6 +133,7 @@ void board_early_park(void)
 void board_init(void)
 {
     board_early_park();
+    board_pm25_led_hw_init();
     board_led_hw_init();
     board_snapshot_reset_flags();
     board_led_set_mode(BOARD_LED_MODE_STANDBY);

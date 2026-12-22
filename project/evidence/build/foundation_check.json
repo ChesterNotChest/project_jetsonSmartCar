@@ -3,29 +3,29 @@
   "product": "route_car",
   "build_variant": "release",
   "diagnostic": false,
-  "generated_at": "2026-12-22T05:24:27+08:00",
+  "generated_at": "2026-12-22T11:18:22+08:00",
   "scope": "host-side ELF/MAP/resource verification of the integrated route_car image: four strong encoder EXINT vectors, 96 KiB RAM, 252 KiB flash with LMA/calibration-reserve gate, early parking, OEN/CCTRL, USART reset and bounded console output. Hardware observations are separate.",
   "root": "/home/chest/ohos-route-car",
   "artifacts": {
     "bin": {
-      "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_n9vz86rn/route_car.bin",
-      "size": 214996,
-      "sha256": "55a7a165154146028e45bc284888fba55f5834970b3cc30ab5c896a196fb2bad"
+      "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage__ydqxge7/route_car.bin",
+      "size": 215028,
+      "sha256": "90ff522f28387397169fc0d0ea7d4b5e565a72f56da7a441b4870462f4d9911b"
     },
     "elf": {
-      "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_n9vz86rn/route_car.elf",
-      "size": 2006832,
-      "sha256": "65d86b0161c558752c9783d669a451b3ddfc805e83f0b2438f9a9de96672396f"
+      "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage__ydqxge7/route_car.elf",
+      "size": 2007044,
+      "sha256": "2f16ee5cd153466508c44cefd2b9d3b3f43b485267fd7ca72925e216d8def8b9"
     },
     "hex": {
-      "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_n9vz86rn/route_car.hex",
-      "size": 604816,
-      "sha256": "faea4a4d95b97529c1471ce8b8888cbbd474af541fb554b2528501f065ad0263"
+      "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage__ydqxge7/route_car.hex",
+      "size": 604906,
+      "sha256": "5ca1a138880f15d437fe29921bbe41c008358ec7a027e6cac1ef85452c18acb5"
     },
     "map": {
-      "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_n9vz86rn/route_car.map",
+      "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage__ydqxge7/route_car.map",
       "size": 1153199,
-      "sha256": "e373f5c3980bfc9b8fe0076841e768747929c2ba9febcf6c8d6fdb4400250a6c"
+      "sha256": "b310a518e61db32c579096b262f845f6f0912b34169f94d9782dbd5691ea44ca"
     }
   },
   "tools": {
@@ -36,7 +36,7 @@
     "gcc_version": "arm-none-eabi-gcc (GNU Arm Embedded Toolchain 10.3-2021.10) 10.3.1 20210824 (release)"
   },
   "elf": {
-    "entry_point": "0x08018e3d",
+    "entry_point": "0x08018e5d",
     "sections": {
       "NULL": {
         "type": "00000000",
@@ -58,46 +58,46 @@
         "type": "PROGBITS",
         "address": 134218128,
         "offset": 65936,
-        "size": 171508,
+        "size": 171540,
         "entry_size": "00",
         "flags": "AX"
       },
       ".zinitcall_array": {
         "type": "PROGBITS",
-        "address": 134389636,
-        "offset": 237444,
+        "address": 134389668,
+        "offset": 237476,
         "size": 36,
         "entry_size": "00",
         "flags": "A"
       },
       ".rodata": {
         "type": "PROGBITS",
-        "address": 134389672,
-        "offset": 237480,
+        "address": 134389704,
+        "offset": 237512,
         "size": 41612,
         "entry_size": "00",
         "flags": "A"
       },
       ".ARM": {
         "type": "ARM_EXIDX",
-        "address": 134431284,
-        "offset": 279092,
+        "address": 134431316,
+        "offset": 279124,
         "size": 8,
         "entry_size": "00",
         "flags": "AL"
       },
       ".init_array": {
         "type": "INIT_ARRAY",
-        "address": 134431292,
-        "offset": 279100,
+        "address": 134431324,
+        "offset": 279132,
         "size": 4,
         "entry_size": "04",
         "flags": "WA"
       },
       ".fini_array": {
         "type": "FINI_ARRAY",
-        "address": 134431296,
-        "offset": 279104,
+        "address": 134431328,
+        "offset": 279136,
         "size": 4,
         "entry_size": "04",
         "flags": "WA"
@@ -138,22 +138,22 @@
         "type": "PROGBITS",
         "address": 0,
         "offset": 329152,
-        "size": 611652,
+        "size": 611787,
         "entry_size": "00",
         "flags": "0"
       },
       ".debug_abbrev": {
         "type": "PROGBITS",
         "address": 0,
-        "offset": 940804,
-        "size": 94989,
+        "offset": 940939,
+        "size": 95013,
         "entry_size": "00",
         "flags": "0"
       },
       ".debug_aranges": {
         "type": "PROGBITS",
         "address": 0,
-        "offset": 1035800,
+        "offset": 1035952,
         "size": 18408,
         "entry_size": "00",
         "flags": "0"
@@ -161,7 +161,7 @@
       ".debug_ranges": {
         "type": "PROGBITS",
         "address": 0,
-        "offset": 1054208,
+        "offset": 1054360,
         "size": 35912,
         "entry_size": "00",
         "flags": "0"
@@ -169,23 +169,23 @@
       ".debug_line": {
         "type": "PROGBITS",
         "address": 0,
-        "offset": 1090120,
-        "size": 330492,
+        "offset": 1090272,
+        "size": 330527,
         "entry_size": "00",
         "flags": "0"
       },
       ".debug_str": {
         "type": "PROGBITS",
         "address": 0,
-        "offset": 1420612,
-        "size": 118818,
+        "offset": 1420799,
+        "size": 118841,
         "entry_size": "01",
         "flags": "MS"
       },
       ".comment": {
         "type": "PROGBITS",
         "address": 0,
-        "offset": 1539430,
+        "offset": 1539640,
         "size": 73,
         "entry_size": "01",
         "flags": "MS"
@@ -193,7 +193,7 @@
       ".debug_frame": {
         "type": "PROGBITS",
         "address": 0,
-        "offset": 1539504,
+        "offset": 1539716,
         "size": 73708,
         "entry_size": "00",
         "flags": "0"
@@ -201,7 +201,7 @@
       ".debug_loc": {
         "type": "PROGBITS",
         "address": 0,
-        "offset": 1613212,
+        "offset": 1613424,
         "size": 280471,
         "entry_size": "00",
         "flags": "0"
@@ -209,7 +209,7 @@
       ".stab": {
         "type": "PROGBITS",
         "address": 0,
-        "offset": 1893684,
+        "offset": 1893896,
         "size": 180,
         "entry_size": "0c",
         "flags": "22"
@@ -217,7 +217,7 @@
       ".stabstr": {
         "type": "STRTAB",
         "address": 0,
-        "offset": 1893864,
+        "offset": 1894076,
         "size": 489,
         "entry_size": "00",
         "flags": "0"
@@ -225,7 +225,7 @@
       ".symtab": {
         "type": "SYMTAB",
         "address": 0,
-        "offset": 1894356,
+        "offset": 1894568,
         "size": 77536,
         "entry_size": "10",
         "flags": "24"
@@ -233,7 +233,7 @@
       ".strtab": {
         "type": "STRTAB",
         "address": 0,
-        "offset": 1971892,
+        "offset": 1972104,
         "size": 33627,
         "entry_size": "00",
         "flags": "0"
@@ -241,7 +241,7 @@
       ".shstrtab": {
         "type": "STRTAB",
         "address": 0,
-        "offset": 2005519,
+        "offset": 2005731,
         "size": 270,
         "entry_size": "00",
         "flags": "0"
@@ -258,15 +258,15 @@
         "expected_estack": "0x20018000"
       },
       "reset": {
-        "word": "0x08018e3d",
-        "reset_handler": "0x08018e3c",
-        "elf_entry": "0x08018e3d"
+        "word": "0x08018e5d",
+        "reset_handler": "0x08018e5c",
+        "elf_entry": "0x08018e5d"
       },
       "handlers": {
         "USART1_IRQHandler": {
           "index": 53,
-          "word": "0x0800ebe5",
-          "address": "0x0800ebe4",
+          "word": "0x0800ec05",
+          "address": "0x0800ec04",
           "thumb_bit": true,
           "resolved_symbols": [
             "USART1_IRQHandler"
@@ -316,8 +316,8 @@
       },
       "sys_tick": {
         "index": 15,
-        "word": "0x080136cd",
-        "address": "0x080136cc",
+        "word": "0x080136ed",
+        "address": "0x080136ec",
         "thumb_bit": true,
         "resolved_symbols": [
           "OsTickHandler"
@@ -418,7 +418,7 @@
     },
     "symbols": {
       "Reset_Handler": {
-        "address": "0x08018e3c",
+        "address": "0x08018e5c",
         "type": "W"
       },
       "RouteCarEntry": {
@@ -426,19 +426,19 @@
         "type": "T"
       },
       "USART1_IRQHandler": {
-        "address": "0x0800ebe4",
+        "address": "0x0800ec04",
         "type": "T"
       },
       "OsTickHandler": {
-        "address": "0x080136cc",
+        "address": "0x080136ec",
         "type": "T"
       },
       "route_uart_board_init": {
-        "address": "0x0800e734",
+        "address": "0x0800e754",
         "type": "T"
       },
       "route_uart_putchar": {
-        "address": "0x0800ebb4",
+        "address": "0x0800ebd4",
         "type": "T"
       },
       "EXINT0_IRQHandler": {
@@ -458,7 +458,7 @@
         "type": "T"
       },
       "Default_Handler": {
-        "address": "0x08018e84",
+        "address": "0x08018ea4",
         "type": "T"
       },
       "__heap_start": {
@@ -756,8 +756,8 @@
     "usart1": {
       "vector": {
         "index": 53,
-        "word": "0x0800ebe5",
-        "address": "0x0800ebe4",
+        "word": "0x0800ec05",
+        "address": "0x0800ec04",
         "thumb_bit": true,
         "resolved_symbols": [
           "USART1_IRQHandler"
@@ -767,7 +767,7 @@
       "strong_bindings": [
         {
           "name": "USART1_IRQHandler",
-          "value": 134278117,
+          "value": 134278149,
           "size": 328,
           "type": "FUNC",
           "bind": "GLOBAL",
@@ -856,7 +856,7 @@
       "limit_bytes": 258048,
       "limit": "0x0803f000",
       "flash_end_symbol": 134434816,
-      "bin_bytes": 214996,
+      "bin_bytes": 215028,
       "flash_used_bytes": 217088,
       "calibration_region": {
         "start": "0x0803f000",
@@ -902,42 +902,42 @@
         },
         ".text": {
           "address": 134218128,
-          "size": 171508
+          "size": 171540
         },
         ".vfp11_veneer": {
-          "address": 134389636,
+          "address": 134389668,
           "size": 0
         },
         ".v4_bx": {
-          "address": 134389636,
+          "address": 134389668,
           "size": 0
         },
         ".iplt": {
-          "address": 134389636,
+          "address": 134389668,
           "size": 0
         },
         ".rodata": {
-          "address": 134389672,
+          "address": 134389704,
           "size": 41612
         },
         ".ARM": {
-          "address": 134431284,
+          "address": 134431316,
           "size": 8
         },
         ".rel.dyn": {
-          "address": 134431292,
+          "address": 134431324,
           "size": 0
         },
         ".preinit_array": {
-          "address": 134431292,
+          "address": 134431324,
           "size": 0
         },
         ".init_array": {
-          "address": 134431292,
+          "address": 134431324,
           "size": 4
         },
         ".fini_array": {
-          "address": 134431296,
+          "address": 134431328,
           "size": 4
         },
         ".data": {
@@ -970,8 +970,8 @@
     }
   },
   "map": {
-    "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_n9vz86rn/route_car.map",
-    "sha256": "e373f5c3980bfc9b8fe0076841e768747929c2ba9febcf6c8d6fdb4400250a6c",
+    "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage__ydqxge7/route_car.map",
+    "sha256": "b310a518e61db32c579096b262f845f6f0912b34169f94d9782dbd5691ea44ca",
     "sections": {
       ".isr_vector": {
         "address": 134217728,
@@ -980,77 +980,77 @@
       },
       ".text": {
         "address": 134218128,
-        "size": 171508,
+        "size": 171540,
         "load_address": null
       },
       ".vfp11_veneer": {
-        "address": 134389636,
+        "address": 134389668,
         "size": 0,
         "load_address": null
       },
       ".v4_bx": {
-        "address": 134389636,
+        "address": 134389668,
         "size": 0,
         "load_address": null
       },
       ".iplt": {
-        "address": 134389636,
+        "address": 134389668,
         "size": 0,
         "load_address": null
       },
       ".rodata": {
-        "address": 134389672,
+        "address": 134389704,
         "size": 41612,
         "load_address": null
       },
       ".ARM": {
-        "address": 134431284,
+        "address": 134431316,
         "size": 8,
         "load_address": null
       },
       ".rel.dyn": {
-        "address": 134431292,
+        "address": 134431324,
         "size": 0,
         "load_address": null
       },
       ".preinit_array": {
-        "address": 134431292,
+        "address": 134431324,
         "size": 0,
         "load_address": null
       },
       ".init_array": {
-        "address": 134431292,
+        "address": 134431324,
         "size": 4,
         "load_address": null
       },
       ".fini_array": {
-        "address": 134431296,
+        "address": 134431328,
         "size": 4,
         "load_address": null
       },
       ".data": {
         "address": 536870912,
         "size": 1424,
-        "load_address": 134431300
+        "load_address": 134431332
       },
       ".igot.plt": {
         "address": 536872336,
         "size": 0,
-        "load_address": 134432724
+        "load_address": 134432756
       },
       ".bss": {
         "address": 536872336,
         "size": 44928,
-        "load_address": 134432724
+        "load_address": 134432756
       },
       ".debug_info": {
         "address": 0,
-        "size": 611652,
+        "size": 611787,
         "load_address": null
       },
       ".debug_abbrev": {
         "address": 0,
-        "size": 94989,
+        "size": 95013,
         "load_address": null
       },
       ".debug_aranges": {
@@ -1065,12 +1065,12 @@
       },
       ".debug_line": {
         "address": 0,
-        "size": 330492,
+        "size": 330527,
         "load_address": null
       },
       ".debug_str": {
         "address": 0,
-        "size": 118818,
+        "size": 118841,
         "load_address": null
       },
       ".comment": {
@@ -1125,107 +1125,107 @@
         "expr": "."
       },
       "_hdf_drivers_start": {
-        "address": 134389608,
+        "address": 134389640,
         "expr": "."
       },
       "_hdf_drivers_end": {
-        "address": 134389612,
+        "address": 134389644,
         "expr": "."
       },
       "_etext": {
-        "address": 134389636,
+        "address": 134389668,
         "expr": "."
       },
       "__zinitcall_core_start": {
-        "address": 134389636,
+        "address": 134389668,
         "expr": ".)"
       },
       "__zinitcall_core_end": {
-        "address": 134389652,
+        "address": 134389684,
         "expr": ".)"
       },
       "__zinitcall_device_start": {
-        "address": 134389652,
+        "address": 134389684,
         "expr": ".)"
       },
       "__zinitcall_device_end": {
-        "address": 134389652,
+        "address": 134389684,
         "expr": ".)"
       },
       "__zinitcall_bsp_start": {
-        "address": 134389652,
+        "address": 134389684,
         "expr": ".)"
       },
       "__zinitcall_bsp_end": {
-        "address": 134389652,
+        "address": 134389684,
         "expr": ".)"
       },
       "__zinitcall_sys_service_start": {
-        "address": 134389652,
+        "address": 134389684,
         "expr": ".)"
       },
       "__zinitcall_sys_service_end": {
-        "address": 134389664,
+        "address": 134389696,
         "expr": ".)"
       },
       "__zinitcall_app_service_start": {
-        "address": 134389664,
+        "address": 134389696,
         "expr": ".)"
       },
       "__zinitcall_app_service_end": {
-        "address": 134389664,
+        "address": 134389696,
         "expr": ".)"
       },
       "__zinitcall_sys_feature_start": {
-        "address": 134389664,
+        "address": 134389696,
         "expr": ".)"
       },
       "__zinitcall_sys_feature_end": {
-        "address": 134389668,
+        "address": 134389700,
         "expr": ".)"
       },
       "__zinitcall_app_feature_start": {
-        "address": 134389668,
+        "address": 134389700,
         "expr": ".)"
       },
       "__zinitcall_app_feature_end": {
-        "address": 134389672,
+        "address": 134389704,
         "expr": ".)"
       },
       "__zinitcall_run_start": {
-        "address": 134389672,
+        "address": 134389704,
         "expr": ".)"
       },
       "__zinitcall_run_end": {
-        "address": 134389672,
+        "address": 134389704,
         "expr": ".)"
       },
       "__exidx_start": {
-        "address": 134431284,
+        "address": 134431316,
         "expr": "."
       },
       "__exidx_end": {
-        "address": 134431292,
+        "address": 134431324,
         "expr": "."
       },
       "__preinit_array_start": {
-        "address": 134431292,
+        "address": 134431324,
         "expr": ".)"
       },
       "__preinit_array_end": {
-        "address": 134431292,
+        "address": 134431324,
         "expr": ".)"
       },
       "__init_array_start": {
-        "address": 134431292,
+        "address": 134431324,
         "expr": ".)"
       },
       "__init_array_end": {
-        "address": 134431296,
+        "address": 134431328,
         "expr": ".)"
       },
       "_sidata": {
-        "address": 134431300,
+        "address": 134431332,
         "expr": "LOADADDR (.data)"
       },
       "_flash_end": {
@@ -1320,7 +1320,7 @@
     "pass": true
   },
   "resource_table": {
-    "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_n9vz86rn/resource_table.json",
+    "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage__ydqxge7/resource_table.json",
     "sha256": "a401947a04a575eccfc4c062bf8781d9d4995bcda89757aeb68e6a0d5dff1cfd",
     "source_export": {
       "format": "json",
@@ -2186,7 +2186,7 @@
         "flash_base": "0x08000000",
         "flash_limit": "0x0803f000",
         "flash_limit_bytes": 258048,
-        "flash_bin_bytes": 214996,
+        "flash_bin_bytes": 215028,
         "flash_used_bytes": 217088,
         "flash_end_symbol": 134434816,
         "ram_base": "0x20000000",
@@ -2200,42 +2200,42 @@
           },
           ".text": {
             "address": 134218128,
-            "size": 171508
+            "size": 171540
           },
           ".vfp11_veneer": {
-            "address": 134389636,
+            "address": 134389668,
             "size": 0
           },
           ".v4_bx": {
-            "address": 134389636,
+            "address": 134389668,
             "size": 0
           },
           ".iplt": {
-            "address": 134389636,
+            "address": 134389668,
             "size": 0
           },
           ".rodata": {
-            "address": 134389672,
+            "address": 134389704,
             "size": 41612
           },
           ".ARM": {
-            "address": 134431284,
+            "address": 134431316,
             "size": 8
           },
           ".rel.dyn": {
-            "address": 134431292,
+            "address": 134431324,
             "size": 0
           },
           ".preinit_array": {
-            "address": 134431292,
+            "address": 134431324,
             "size": 0
           },
           ".init_array": {
-            "address": 134431292,
+            "address": 134431324,
             "size": 4
           },
           ".fini_array": {
-            "address": 134431296,
+            "address": 134431328,
             "size": 4
           },
           ".data": {
@@ -2343,7 +2343,7 @@
       "flash_base": "0x08000000",
       "flash_limit": "0x0803f000",
       "flash_limit_bytes": 258048,
-      "flash_bin_bytes": 214996,
+      "flash_bin_bytes": 215028,
       "flash_used_bytes": 217088,
       "flash_end_symbol": 134434816,
       "ram_base": "0x20000000",
@@ -2357,42 +2357,42 @@
         },
         ".text": {
           "address": 134218128,
-          "size": 171508
+          "size": 171540
         },
         ".vfp11_veneer": {
-          "address": 134389636,
+          "address": 134389668,
           "size": 0
         },
         ".v4_bx": {
-          "address": 134389636,
+          "address": 134389668,
           "size": 0
         },
         ".iplt": {
-          "address": 134389636,
+          "address": 134389668,
           "size": 0
         },
         ".rodata": {
-          "address": 134389672,
+          "address": 134389704,
           "size": 41612
         },
         ".ARM": {
-          "address": 134431284,
+          "address": 134431316,
           "size": 8
         },
         ".rel.dyn": {
-          "address": 134431292,
+          "address": 134431324,
           "size": 0
         },
         ".preinit_array": {
-          "address": 134431292,
+          "address": 134431324,
           "size": 0
         },
         ".init_array": {
-          "address": 134431292,
+          "address": 134431324,
           "size": 4
         },
         ".fini_array": {
-          "address": 134431296,
+          "address": 134431328,
           "size": 4
         },
         ".data": {
@@ -2442,7 +2442,7 @@
       "flash_limit_bytes": 258048,
       "calibration_start": "0x0803f000",
       "calibration_end": "0x08040000",
-      "bin_bytes": 214996,
+      "bin_bytes": 215028,
       "symbols": {
         "__calibration_start": "0x0803f000",
         "__calibration_end": "0x08040000",
@@ -2454,8 +2454,8 @@
           "offset": 65536,
           "vaddr": 134217728,
           "paddr": 134217728,
-          "filesz": 213572,
-          "memsz": 213572,
+          "filesz": 213604,
+          "memsz": 213604,
           "flags": "RWE",
           "align": 65536
         },
@@ -2463,7 +2463,7 @@
           "type": "LOAD",
           "offset": 327680,
           "vaddr": 536870912,
-          "paddr": 134431300,
+          "paddr": 134431332,
           "filesz": 1424,
           "memsz": 46352,
           "flags": "RW",
@@ -2473,7 +2473,7 @@
           "type": "LOAD",
           "offset": 46352,
           "vaddr": 536917264,
-          "paddr": 134432724,
+          "paddr": 134432756,
           "filesz": 0,
           "memsz": 2048,
           "flags": "RW",
@@ -2501,7 +2501,7 @@
     {
       "name": "elf_entry_and_reset_vector_match_reset_handler",
       "ok": true,
-      "detail": "elf_entry=0x08018e3d reset_vector=0x08018e3d Reset_Handler=0x08018e3c"
+      "detail": "elf_entry=0x08018e5d reset_vector=0x08018e5d Reset_Handler=0x08018e5c"
     },
     {
       "name": "systick_handler_strong_unique_and_vectored",
@@ -2510,8 +2510,8 @@
         "strong_count": 1,
         "vector": {
           "index": 15,
-          "word": "0x080136cd",
-          "address": "0x080136cc",
+          "word": "0x080136ed",
+          "address": "0x080136ec",
           "thumb_bit": true,
           "resolved_symbols": [
             "OsTickHandler"
@@ -2528,7 +2528,7 @@
         "strong_definitions": [
           {
             "name": "USART1_IRQHandler",
-            "value": 134278117,
+            "value": 134278149,
             "size": 328,
             "type": "FUNC",
             "bind": "GLOBAL",
@@ -2540,8 +2540,8 @@
         "weak_definitions": [],
         "vector": {
           "index": 53,
-          "word": "0x0800ebe5",
-          "address": "0x0800ebe4",
+          "word": "0x0800ec05",
+          "address": "0x0800ec04",
           "thumb_bit": true,
           "resolved_symbols": [
             "USART1_IRQHandler"
@@ -2882,11 +2882,11 @@
       "ok": true,
       "detail": {
         "route_uart_board_init": {
-          "address": 134276916,
+          "address": 134276948,
           "type": "T"
         },
         "route_uart_putchar": {
-          "address": 134278068,
+          "address": 134278100,
           "type": "T"
         },
         "usart1_initialization_reference": true,
@@ -3074,7 +3074,7 @@
       "name": "flash_image_and_load_segments_within_252k",
       "ok": true,
       "detail": {
-        "bin_bytes": 214996,
+        "bin_bytes": 215028,
         "flash_limit_bytes": 258048,
         "flash_end_symbol": "0x08035000",
         "out_of_bounds_load_segments": [],
@@ -3116,7 +3116,7 @@
       "detail": {
         "start": "0x803f000",
         "end": "0x8040000",
-        "application_bytes": 214996
+        "application_bytes": 215028
       }
     },
     {
@@ -3164,7 +3164,7 @@
           "limit_bytes": 258048,
           "limit": "0x0803f000",
           "flash_end_symbol": 134434816,
-          "bin_bytes": 214996,
+          "bin_bytes": 215028,
           "flash_used_bytes": 217088,
           "calibration_region": {
             "start": "0x0803f000",
@@ -3295,7 +3295,7 @@
       "name": "resource_table_exported_and_valid",
       "ok": true,
       "detail": {
-        "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_n9vz86rn/resource_table.json",
+        "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage__ydqxge7/resource_table.json",
         "source_export": {
           "format": "json",
           "path": "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/platform/route_car_resources.json",
@@ -5280,7 +5280,7 @@
           "flash_base": "0x08000000",
           "flash_limit": "0x0803f000",
           "flash_limit_bytes": 258048,
-          "flash_bin_bytes": 214996,
+          "flash_bin_bytes": 215028,
           "flash_used_bytes": 217088,
           "flash_end_symbol": 134434816,
           "ram_base": "0x20000000",
@@ -5294,42 +5294,42 @@
             },
             ".text": {
               "address": 134218128,
-              "size": 171508
+              "size": 171540
             },
             ".vfp11_veneer": {
-              "address": 134389636,
+              "address": 134389668,
               "size": 0
             },
             ".v4_bx": {
-              "address": 134389636,
+              "address": 134389668,
               "size": 0
             },
             ".iplt": {
-              "address": 134389636,
+              "address": 134389668,
               "size": 0
             },
             ".rodata": {
-              "address": 134389672,
+              "address": 134389704,
               "size": 41612
             },
             ".ARM": {
-              "address": 134431284,
+              "address": 134431316,
               "size": 8
             },
             ".rel.dyn": {
-              "address": 134431292,
+              "address": 134431324,
               "size": 0
             },
             ".preinit_array": {
-              "address": 134431292,
+              "address": 134431324,
               "size": 0
             },
             ".init_array": {
-              "address": 134431292,
+              "address": 134431324,
               "size": 4
             },
             ".fini_array": {
-              "address": 134431296,
+              "address": 134431328,
               "size": 4
             },
             ".data": {

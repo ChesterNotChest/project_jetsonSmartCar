@@ -1,0 +1,112 @@
+{
+  "count": 21,
+  "files": [
+    {
+      "path": "vendor/hihope/route_car/BUILD.gn",
+      "sha256": "b624504a54704c56d9c631d599e609c7646fa42985dbca7f272204ec88293422",
+      "size": 1254
+    },
+    {
+      "path": "vendor/hihope/route_car/config.json",
+      "sha256": "49c4fd20e86db5dbb65e8d742c5555d916dfeaf5c5e06217c7175fbb2adc9e6a",
+      "size": 2658
+    },
+    {
+      "path": "vendor/hihope/route_car/ohos.build",
+      "sha256": "e565067dd512c7e89f8ab740ade44a4dc530d3dd1a2b929eacc3073974966f08",
+      "size": 167
+    },
+    {
+      "path": "vendor/hihope/route_car/demo/BUILD.gn",
+      "sha256": "aa4d168e74a2845a016d7279e549fa85f0d683a4a582b7d3d1ffe92e1d59142f",
+      "size": 304
+    },
+    {
+      "path": "vendor/hihope/route_car/demo/route_car/BUILD.gn",
+      "sha256": "b1bbefe7082cdea34d1d5d9a0ee91367657319388cd2373a0ead3764eeddcc49",
+      "size": 846
+    },
+    {
+      "path": "vendor/hihope/route_car/demo/route_car/app/route_car_main.c",
+      "sha256": "e1bcbb11b0428e4549228f3f3fa83af1abdcb61cf48bfdf4ccf20416624f29a2",
+      "size": 1193
+    },
+    {
+      "path": "vendor/hihope/route_car/demo/route_car/serial/README.md",
+      "sha256": "b1498bdb40a2c3249ddd7d8e2085acde5b6b1d8f0599e30c4c880e26ad4ebd7e",
+      "size": 2573
+    },
+    {
+      "path": "vendor/hihope/route_car/demo/route_car/serial/uart1_port.c",
+      "sha256": "d408b9eec6ecf8292bc4f725075eb594a6f21c1f6c6cb0af22ac1c8a7f12a3a8",
+      "size": 6365
+    },
+    {
+      "path": "vendor/hihope/route_car/demo/route_car/serial/uart1_port.h",
+      "sha256": "dd0e42922cff5a47a6d542c2a2319602574a42684ce4184f905edbe4de206a80",
+      "size": 2927
+    },
+    {
+      "path": "vendor/hihope/route_car/demo/route_car/platform/README.md",
+      "sha256": "51c7e2ebb80abb06d926603d748928d49c13e9c2cef1da60035f46622a10935f",
+      "size": 3765
+    },
+    {
+      "path": "vendor/hihope/route_car/demo/route_car/platform/board_init.c",
+      "sha256": "db532661991dd6f1bc4c56f8ca71ca562a36822477b0609bc5430072215ac38a",
+      "size": 6989
+    },
+    {
+      "path": "vendor/hihope/route_car/demo/route_car/platform/board_init.h",
+      "sha256": "534b7c53f16a411b6286f4babacdecb606dd423932a488ad00f4006781aa3d81",
+      "size": 2138
+    },
+    {
+      "path": "vendor/hihope/route_car/demo/route_car/platform/exint_stubs.c",
+      "sha256": "071495939f933dd3c0cef9d819b4356d3edfe3b39b4e41e303dc70462e00b9e1",
+      "size": 932
+    },
+    {
+      "path": "vendor/hihope/route_car/demo/route_car/platform/route_car_resources.c",
+      "sha256": "fa2bebe9a12fd3782c43d4e40ad1ee206f142c53011092abda4f4aa8293f6ffc",
+      "size": 12684
+    },
+    {
+      "path": "vendor/hihope/route_car/demo/route_car/platform/route_car_resources.h",
+      "sha256": "c30dfc59ef5b7d7a9183f1a65895cff00d30a6cd90ace0928562259c21e1da88",
+      "size": 7458
+    },
+    {
+      "path": "vendor/hihope/route_car/kernel_configs/debug.config",
+      "sha256": "4baf16cb2142185cefb1530a9870a6274361f981d6bda38269b6f621480f1f41",
+      "size": 253
+    },
+    {
+      "path": "vendor/hihope/route_car/hals/utils/sys_param/BUILD.gn",
+      "sha256": "a045915a2042de64b5727e3ad24363d03b22d2cb109fa919b1792787e4c94cd0",
+      "size": 1021
+    },
+    {
+      "path": "vendor/hihope/route_car/hals/utils/sys_param/hal_sys_param.c",
+      "sha256": "efb51bbeececa6a7046819d49b08fbd2f8c31704dfcc26b94dfeed4dd3bed88a",
+      "size": 791
+    },
+    {
+      "path": "vendor/hihope/route_car/hals/utils/sys_param/vendor.para",
+      "sha256": "21a83b3e6e69bdbac39ddf63c86317974bdfed4c1bd5043ec51ee1cb92be34d3",
+      "size": 1205
+    },
+    {
+      "path": "vendor/hihope/route_car/hals/utils/token/BUILD.gn",
+      "sha256": "9f959018b00ede0344b6299d1deda52aa8ef0d4c3588ca876e1ecff4d3823b66",
+      "size": 802
+    },
+    {
+      "path": "vendor/hihope/route_car/hals/utils/token/hal_token.c",
+      "sha256": "e15396500d9735a81570b030fc630c216e466d9e1f2fdf24444d0806fac246c1",
+      "size": 2393
+    }
+  ],
+  "product": "route_car",
+  "schema": "product-layout-v1"
+}

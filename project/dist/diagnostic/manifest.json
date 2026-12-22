@@ -27,10 +27,10 @@
       "declared": "OpenHarmony 4.1.7.5 (API 11, Release)",
       "liteos_m_git_describe": "OpenHarmony-v4.1.3-Release"
     },
-    "project_git_revision": "07890979377a2cd0d3f5f123de186fcb4cad874b",
-    "input_tree_sha256": "2c88c4845b7d134fec12fff41b8f9716edbdf22c906e8fb9fd9cec9f54411ee9"
+    "project_git_revision": "745d24478dffef4c9e8f1919790387aed999503a",
+    "input_tree_sha256": "d84802ff39478397239a6c79e3a5d5e8c50b92c47725d40349ef50f3d12d9215"
   },
-  "build_id": "20261221T212400Z-40b8c224",
+  "build_id": "20261222T031751Z-0ffe16c2",
   "build_variant": "diagnostic",
   "diagnostic": true,
   "flash_limit_bytes": 258048,
@@ -46,7 +46,7 @@
       "0x0803f800"
     ]
   },
-  "generated_at": "2026-12-22T05:24:00+08:00",
+  "generated_at": "2026-12-22T11:17:51+08:00",
   "build": {
     "cwd": "/home/chest/ohos-route-car",
     "command": [
@@ -59,12 +59,12 @@
       "--ccache",
       "--no-prebuilt-sdk",
       "--gn-args",
-      "ohos_build_time=1797319123000 ohos_build_datetime=2026-12-15T07:18:43Z"
+      "ohos_build_time=1797888461000 ohos_build_datetime=2026-12-21T21:27:41Z"
     ],
-    "command_line": "/home/chest/miniconda3/envs/jetson/bin/python3.10 /home/chest/ohos-route-car/build.py --python-dir /home/chest/miniconda3/envs/jetson/bin --product-name route_car --ccache --no-prebuilt-sdk --gn-args 'ohos_build_time=1797319123000 ohos_build_datetime=2026-12-15T07:18:43Z'",
+    "command_line": "/home/chest/miniconda3/envs/jetson/bin/python3.10 /home/chest/ohos-route-car/build.py --python-dir /home/chest/miniconda3/envs/jetson/bin --product-name route_car --ccache --no-prebuilt-sdk --gn-args 'ohos_build_time=1797888461000 ohos_build_datetime=2026-12-21T21:27:41Z'",
     "exit_code": 0,
     "ccache_disable": "1",
-    "source_date_epoch": 1797319123,
+    "source_date_epoch": 1797888461,
     "application_archive_policy": "recreate_before_build",
     "variant": "diagnostic",
     "diagnostic": true,
@@ -84,7 +84,7 @@
       "restored_sha256": "5dfc22a0e330997387d2c84c76b6798b57c7c660419148d12de407102c8d0189"
     },
     "log_file": "evidence/build/diagnostic/build_diagnostic.log",
-    "log_sha256": "74fcf2c059a645d040f0a780686d9895ccf672969119177b1175f69a87d22438",
+    "log_sha256": "ed9aca8ebbdeae4905bf98f46832c98cb00b69513a9839d92b15bc0547a41389",
     "flags": [
       "--ccache",
       "--no-prebuilt-sdk",
@@ -181,7 +181,7 @@
     }
   },
   "input": {
-    "input_tree_sha256": "2c88c4845b7d134fec12fff41b8f9716edbdf22c906e8fb9fd9cec9f54411ee9",
+    "input_tree_sha256": "d84802ff39478397239a6c79e3a5d5e8c50b92c47725d40349ef50f3d12d9215",
     "base_source": {
       "root": "/home/chest/ohos",
       "mode": "metadata",
@@ -201,23 +201,23 @@
       "root": "/mnt/e/project_jetsonSmartCar/project/firmware/src",
       "mode": "content",
       "file_count": 61,
-      "total_bytes": 515685,
-      "sha256": "f3f7d577f07d77189167935a124412cc2365f6e0b42c7b43e28e5fd3a8fdf152"
+      "total_bytes": 517613,
+      "sha256": "b0d98e33d290f43a792ffb1768294323b84682f17f62f09e54faf413de48ade6"
     },
     "installed_route_car": {
       "root": "/home/chest/ohos-route-car/vendor/hihope/route_car",
       "mode": "content",
       "file_count": 71,
-      "total_bytes": 528143,
-      "sha256": "f482b50ba3d781fc95e6787ad5c66879e0c8be8ab3b69b9a31b141fba224c51e"
+      "total_bytes": 530071,
+      "sha256": "1e746729ff15963b3ac7b71db65d518c88282e7d06e2febaacc4da326026a848"
     },
-    "prepare_report_sha256": "ebcb61adfb9d3f799cd88a9dc347622304c2b41f13e9933cd9c9e8e383a8e0a3",
+    "prepare_report_sha256": "c64c9a577caccd7c433b0bbe6f68f2709561c9cd38dba6fd397dcf610bfcaebd",
     "patches": [
       {
         "order": 1,
         "file": "0001-heap-from-linker.patch",
-        "sha256": "3d0b195ec5895b1360577cc52c0195ada9afd94c7044f10c60671447cc855b16",
-        "size": 1364
+        "sha256": "fdcbbb2af1f384a6d0535301fc480c87735f9d8aad714fd74527bb14675368f3",
+        "size": 1342
       },
       {
         "order": 2,
@@ -351,8 +351,8 @@
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/app/route_car_main.c",
-          "size": 1997,
-          "sha256": "d59b9f6cbcac18fde146fb6800295caea8df3b708f43808a6c6262c8c24d2358"
+          "size": 2076,
+          "sha256": "d885b90fa5aa4d289ecc224205ccfbf662e50fd4eecede85cd8451e64a55bf5e"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/app/route_car_main.h",
@@ -491,18 +491,18 @@
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/platform/README.md",
-          "size": 7783,
-          "sha256": "00720f85d055fdb6511490fff7138691011a88af57df03b43d36ef682e266acc"
+          "size": 8015,
+          "sha256": "f27421590972024b77f71447440d7299a94dfcf1e389882fc9b617cd89755428"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/platform/board_init.c",
-          "size": 5844,
-          "sha256": "17bec8e437ba78db3e571630f76794650b2809966b0b8022be31ab00e0c17e7b"
+          "size": 6631,
+          "sha256": "f6e33b6c8c20f88f9851d891f120ef6ad4b8ab5563a7bbe23e9928c9f0ee6108"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/platform/board_init.h",
-          "size": 2284,
-          "sha256": "fa20248835e702f1890920cce30e1fa2312be64f48955574d7ee21a23f2e310b"
+          "size": 2375,
+          "sha256": "af96a42a4b7895b27024bdcd3d4353157b09acaca6543f96578200e73d940ab2"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/platform/calibration_persist.c",
@@ -546,8 +546,8 @@
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/platform/route_car_resources.h",
-          "size": 7837,
-          "sha256": "5e62be9ec30be2f9fb67b064f3ae75c6d6d23e37d2af22c1fbc4e78bc62145af"
+          "size": 8059,
+          "sha256": "04ac2aa9e4387d5e08a8319860e6eb13bcc732fecb4a2b3542969765857612ad"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/platform/route_car_resources.json",
@@ -606,8 +606,8 @@
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/serial/README.md",
-          "size": 4686,
-          "sha256": "caad0b11d3690b9eace7a9eef1c1ea24cd51127bf2583ca766f831ea78428261"
+          "size": 4755,
+          "sha256": "4dbff52b2c755a192e8ec0fe2dc91859cc348ffde21f8a03660dbfa5a23b9a1c"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/serial/protocol_codec.c",
@@ -641,13 +641,13 @@
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/serial/uart1_port.c",
-          "size": 9942,
-          "sha256": "65cfc6ed170213d27bfbf992b6a5056c2bdfe3bc462bda2bd0487b9011b30fc5"
+          "size": 10315,
+          "sha256": "439cfc5e3126ed3e5499c5ab523697a50e3e090f7f5b064e78b4d5af6553bdf5"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/serial/uart1_port.h",
-          "size": 2712,
-          "sha256": "372319fe3e76859782dd74e0acd3618f8e5df34e1e623be3534e3c41f60a9a38"
+          "size": 2787,
+          "sha256": "adf4c685522773d9c567bea4656ce8a705311e29b25cd931529eb17a7fe7a852"
         },
         {
           "path": "vendor/hihope/route_car/hals/utils/sys_param/BUILD.gn",
@@ -705,9 +705,9 @@
     {
       "order": 1,
       "file": "0001-heap-from-linker.patch",
-      "sha256": "3d0b195ec5895b1360577cc52c0195ada9afd94c7044f10c60671447cc855b16",
+      "sha256": "fdcbbb2af1f384a6d0535301fc480c87735f9d8aad714fd74527bb14675368f3",
       "applied_lf_sha256": "fdcbbb2af1f384a6d0535301fc480c87735f9d8aad714fd74527bb14675368f3",
-      "size": 1364,
+      "size": 1342,
       "targets": [
         {
           "path": "device/soc/artery/at32f4xx/liteos_m/include/target_config.h",
@@ -796,26 +796,26 @@
   "artifacts": {
     "route_car.bin": {
       "file": "route_car.bin",
-      "size": 219628,
-      "sha256": "40b8c224e830a630a2f54c082b5c24733b5e3cfb1c9678c6109fc1ee098a9077",
+      "size": 219660,
+      "sha256": "0ffe16c298f1abca77e5e7e27caa8b4f31b7d2e2ec242904f870ae422ae02583",
       "source": "/home/chest/ohos-route-car/out/slhsp104/route_car/bin/route_car.bin"
     },
     "route_car.elf": {
       "file": "route_car.elf",
-      "size": 2004832,
-      "sha256": "1e6696003550c96052d18675c7dbc8a0925646fb3ef05c8bf7a5525a2b766fa4",
+      "size": 2005048,
+      "sha256": "a6869f18de63c997f00ac0a4ee87a19b76f27b1fffcd249d1e7be1a70b389a24",
       "source": "/home/chest/ohos-route-car/out/slhsp104/route_car/unstripped/bin/route_car"
     },
     "route_car.hex": {
       "file": "route_car.hex",
-      "size": 617824,
-      "sha256": "b24e41de8f87e473cb52d7011f52030446a8798dca23fbf8883dcd23caca38a4",
+      "size": 617914,
+      "sha256": "71ca23c981009b5ec6761515475518937452b318b0b3d0503b38dc9ca2683e33",
       "source": "/home/chest/ohos-route-car/out/slhsp104/route_car/bin/route_car.hex"
     },
     "route_car.map": {
       "file": "route_car.map",
       "size": 1090142,
-      "sha256": "bea3a3223c7a2ba52a712508a274e8cd962b0924905b9a82088dc27be2543dac",
+      "sha256": "5415c828d70ecbb6cee9d9d6566fab4b4fd62b0f96cc17e3bf9f5fd59e812ebe",
       "source": "/home/chest/ohos-route-car/out/slhsp104/route_car/bin/route_car.map"
     }
   },
@@ -825,7 +825,7 @@
       "limit_bytes": 258048,
       "limit": "0x0803f000",
       "flash_end_symbol": 134438912,
-      "bin_bytes": 219628,
+      "bin_bytes": 219660,
       "flash_used_bytes": 221184,
       "calibration_region": {
         "start": "0x0803f000",
@@ -885,42 +885,42 @@
         },
         ".text": {
           "address": 134218128,
-          "size": 176140
+          "size": 176172
         },
         ".vfp11_veneer": {
-          "address": 134394268,
+          "address": 134394300,
           "size": 0
         },
         ".v4_bx": {
-          "address": 134394268,
+          "address": 134394300,
           "size": 0
         },
         ".iplt": {
-          "address": 134394268,
+          "address": 134394300,
           "size": 0
         },
         ".rodata": {
-          "address": 134394304,
+          "address": 134394336,
           "size": 41612
         },
         ".ARM": {
-          "address": 134435916,
+          "address": 134435948,
           "size": 8
         },
         ".rel.dyn": {
-          "address": 134435924,
+          "address": 134435956,
           "size": 0
         },
         ".preinit_array": {
-          "address": 134435924,
+          "address": 134435956,
           "size": 0
         },
         ".init_array": {
-          "address": 134435924,
+          "address": 134435956,
           "size": 4
         },
         ".fini_array": {
-          "address": 134435928,
+          "address": 134435960,
           "size": 4
         },
         ".data": {
@@ -967,7 +967,7 @@
         "flash_base": "0x08000000",
         "flash_limit": "0x0803f000",
         "flash_limit_bytes": 258048,
-        "flash_bin_bytes": 219628,
+        "flash_bin_bytes": 219660,
         "flash_used_bytes": 221184,
         "flash_end_symbol": 134438912,
         "ram_base": "0x20000000",
@@ -981,42 +981,42 @@
           },
           ".text": {
             "address": 134218128,
-            "size": 176140
+            "size": 176172
           },
           ".vfp11_veneer": {
-            "address": 134394268,
+            "address": 134394300,
             "size": 0
           },
           ".v4_bx": {
-            "address": 134394268,
+            "address": 134394300,
             "size": 0
           },
           ".iplt": {
-            "address": 134394268,
+            "address": 134394300,
             "size": 0
           },
           ".rodata": {
-            "address": 134394304,
+            "address": 134394336,
             "size": 41612
           },
           ".ARM": {
-            "address": 134435916,
+            "address": 134435948,
             "size": 8
           },
           ".rel.dyn": {
-            "address": 134435924,
+            "address": 134435956,
             "size": 0
           },
           ".preinit_array": {
-            "address": 134435924,
+            "address": 134435956,
             "size": 0
           },
           ".init_array": {
-            "address": 134435924,
+            "address": 134435956,
             "size": 4
           },
           ".fini_array": {
-            "address": 134435928,
+            "address": 134435960,
             "size": 4
           },
           ".data": {
@@ -2513,7 +2513,7 @@
           "flash_base": "0x08000000",
           "flash_limit": "0x0803f000",
           "flash_limit_bytes": 258048,
-          "flash_bin_bytes": 219628,
+          "flash_bin_bytes": 219660,
           "flash_used_bytes": 221184,
           "flash_end_symbol": 134438912,
           "ram_base": "0x20000000",
@@ -2527,42 +2527,42 @@
             },
             ".text": {
               "address": 134218128,
-              "size": 176140
+              "size": 176172
             },
             ".vfp11_veneer": {
-              "address": 134394268,
+              "address": 134394300,
               "size": 0
             },
             ".v4_bx": {
-              "address": 134394268,
+              "address": 134394300,
               "size": 0
             },
             ".iplt": {
-              "address": 134394268,
+              "address": 134394300,
               "size": 0
             },
             ".rodata": {
-              "address": 134394304,
+              "address": 134394336,
               "size": 41612
             },
             ".ARM": {
-              "address": 134435916,
+              "address": 134435948,
               "size": 8
             },
             ".rel.dyn": {
-              "address": 134435924,
+              "address": 134435956,
               "size": 0
             },
             ".preinit_array": {
-              "address": 134435924,
+              "address": 134435956,
               "size": 0
             },
             ".init_array": {
-              "address": 134435924,
+              "address": 134435956,
               "size": 4
             },
             ".fini_array": {
-              "address": 134435928,
+              "address": 134435960,
               "size": 4
             },
             ".data": {
@@ -2670,7 +2670,7 @@
         "flash_base": "0x08000000",
         "flash_limit": "0x0803f000",
         "flash_limit_bytes": 258048,
-        "flash_bin_bytes": 219628,
+        "flash_bin_bytes": 219660,
         "flash_used_bytes": 221184,
         "flash_end_symbol": 134438912,
         "ram_base": "0x20000000",
@@ -2684,42 +2684,42 @@
           },
           ".text": {
             "address": 134218128,
-            "size": 176140
+            "size": 176172
           },
           ".vfp11_veneer": {
-            "address": 134394268,
+            "address": 134394300,
             "size": 0
           },
           ".v4_bx": {
-            "address": 134394268,
+            "address": 134394300,
             "size": 0
           },
           ".iplt": {
-            "address": 134394268,
+            "address": 134394300,
             "size": 0
           },
           ".rodata": {
-            "address": 134394304,
+            "address": 134394336,
             "size": 41612
           },
           ".ARM": {
-            "address": 134435916,
+            "address": 134435948,
             "size": 8
           },
           ".rel.dyn": {
-            "address": 134435924,
+            "address": 134435956,
             "size": 0
           },
           ".preinit_array": {
-            "address": 134435924,
+            "address": 134435956,
             "size": 0
           },
           ".init_array": {
-            "address": 134435924,
+            "address": 134435956,
             "size": 4
           },
           ".fini_array": {
-            "address": 134435928,
+            "address": 134435960,
             "size": 4
           },
           ".data": {
@@ -2813,7 +2813,7 @@
   },
   "foundation_check": {
     "file": "evidence/build/diagnostic/foundation_check.json",
-    "sha256": "fd94ee3c258c446549613524ed7aaab9d5e22567d8d78783be3201ec3e7cda30",
+    "sha256": "43aa6b35effa13b5deb7e0056aa9d4ddf19065ba58075e74d25fbd17a9cbeb17",
     "pass": true,
     "checks_total": 39,
     "failed_checks": [],
@@ -2852,7 +2852,7 @@
       "flash_base": "0x08000000",
       "flash_limit": "0x0803f000",
       "flash_limit_bytes": 258048,
-      "flash_bin_bytes": 219628,
+      "flash_bin_bytes": 219660,
       "flash_used_bytes": 221184,
       "flash_end_symbol": 134438912,
       "ram_base": "0x20000000",
@@ -2866,42 +2866,42 @@
         },
         ".text": {
           "address": 134218128,
-          "size": 176140
+          "size": 176172
         },
         ".vfp11_veneer": {
-          "address": 134394268,
+          "address": 134394300,
           "size": 0
         },
         ".v4_bx": {
-          "address": 134394268,
+          "address": 134394300,
           "size": 0
         },
         ".iplt": {
-          "address": 134394268,
+          "address": 134394300,
           "size": 0
         },
         ".rodata": {
-          "address": 134394304,
+          "address": 134394336,
           "size": 41612
         },
         ".ARM": {
-          "address": 134435916,
+          "address": 134435948,
           "size": 8
         },
         ".rel.dyn": {
-          "address": 134435924,
+          "address": 134435956,
           "size": 0
         },
         ".preinit_array": {
-          "address": 134435924,
+          "address": 134435956,
           "size": 0
         },
         ".init_array": {
-          "address": 134435924,
+          "address": 134435956,
           "size": 4
         },
         ".fini_array": {
-          "address": 134435928,
+          "address": 134435960,
           "size": 4
         },
         ".data": {
@@ -2959,10 +2959,10 @@
     "evidence_index": "evidence/index.json"
   },
   "previous_version": {
-    "version": "20261221T210644Z-1c42266a",
-    "archive_dir": "versions/20261221T210644Z-1c42266a",
-    "manifest_sha256": "2639de7c35efdc4e9752dbbf901a0d044ad2b4a965c9f4cbc6bb4deb0b64d03b",
-    "bin_sha256": "1c42266aa87cb3a55266357b7bcf4012a79b85368fbaee62382753d25ac49be1",
+    "version": "20261221T212400Z-40b8c224",
+    "archive_dir": "versions/20261221T212400Z-40b8c224",
+    "manifest_sha256": "4704c7b6a5131687b6cc1628033ce66a21d3120f78a898433e6e969d52f63864",
+    "bin_sha256": "40b8c224e830a630a2f54c082b5c24733b5e3cfb1c9678c6109fc1ee098a9077",
     "existing_files": [
       "route_car.bin",
       "route_car.elf",
@@ -2975,8 +2975,8 @@
   },
   "rollback": {
     "versions_dir": "versions",
-    "previous_archive": "versions/20261221T210644Z-1c42266a",
-    "command": "bash firmware/scripts/build_diagnostic.sh --rollback 20261221T210644Z-1c42266a"
+    "previous_archive": "versions/20261221T212400Z-40b8c224",
+    "command": "bash firmware/scripts/build_diagnostic.sh --rollback 20261221T212400Z-40b8c224"
   },
   "sha256sums": {
     "file": "SHA256SUMS",

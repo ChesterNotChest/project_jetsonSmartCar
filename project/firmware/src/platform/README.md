@@ -1,5 +1,7 @@
 # route_car 平台层
 
+阶段 01 基础设施贡献：**yggdts**；当前综合接口整合：**chester**。详见 [贡献记录](../../../docs/contributions.md)。
+
 平台层提供统一启动骨架、固定生命周期资源、板级停车与状态灯、链接堆范围校验和后续模块接入钩子。源文件位于 `firmware/src/platform/`，安装后对应 `vendor/hihope/route_car/demo/route_car/platform/`。
 
 ## 启动顺序
