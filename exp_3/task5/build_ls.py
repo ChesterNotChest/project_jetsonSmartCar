@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import argparse
 
 REPO = Path(__file__).resolve().parents[2]
 ROOT = Path(os.environ.get("LS_BUILD_ROOT", str(Path.home() / "ohos-task6-course")))
@@ -14,9 +15,31 @@ COMPILER = Path.home() / "ohos-tools/gcc-arm-none-eabi-10.3-2021.10/bin"
 PYTHON_DIR = Path.home() / "miniconda3/envs/jetson/bin"
 
 
+def prepare_console(path):
+    text = path.read_text()
+    lock = "    intSave = LOS_IntLock();"
+    restore = "    LOS_IntRestore(intSave);"
+    if (lock in text) != (restore in text):
+        raise ValueError("BSP printf interrupt-lock pair is incomplete")
+    text = text.replace(lock, "").replace(restore, "")
+    text = text.replace("unsigned int intSave = 0;", "")
+    text = text.replace("if(len > 0)", "if(len >= 0)")
+    if "LOS_IntLock(" in text or "LOS_IntRestore(" in text or "if(len >= 0)" not in text:
+        raise ValueError("unexpected BSP printf layout")
+    path.write_text(text)
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("products", nargs="*", metavar="PRODUCT")
+    args = parser.parse_args()
+    if set(args.products) - {"course_tem_hum", "course_gps"}:
+        parser.error("products: course_tem_hum, course_gps")
     if not (ROOT / "build.py").is_file():
         raise SystemExit("Prepare the task6 course workspace first: " + str(ROOT))
+    console_path = ROOT / "device/soc/artery/at32f4xx/liteos_m/system/dprintf.c"
+    console_sha = prepare_console(console_path)
     env = dict(os.environ, PATH=f"{PYTHON_DIR}:{Path.home()}/ohos-tools/hc-gen:{COMPILER}:" + os.environ["PATH"],
                PYTHONPATH=f"{ROOT}/build:{ROOT}/build/hb", CCACHE_DISABLE="1")
     template = REPO / "exp_3/task6/src-course/vendor/task6/course_bme280"
@@ -26,6 +49,8 @@ def main():
         ("course_tem_hum", DELIVERY / "tem_hum", ["main.c", "tem_hum.c", "tem_hum.h"], "MAIN_Entry"),
         ("course_gps", DELIVERY / "tem_hum/task7/uart7_gps", ["main.c", "uart7_gps.c", "uart7_gps.h"], "GpsExampleEntry"),
     ]:
+        if args.products and product not in args.products:
+            continue
         target = ROOT / "vendor/taskls" / product
         target.mkdir(parents=True, exist_ok=True)
         for name in ["config.json", "ohos.build"]:
@@ -60,7 +85,7 @@ def main():
         symbols = subprocess.check_output([str(COMPILER / "arm-none-eabi-nm"), str(dest / (product + ".elf"))], text=True)
         assert entry in symbols, "application entry missing"
         inputs = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in demo.iterdir() if p.suffix in (".c", ".h", ".gn")}
-        summary = {"product": product, "command": command, "exit_code": result.returncode, "entry": entry, "artifacts": artifacts, "source_sha256": inputs}
+        summary = {"product": product, "command": command, "exit_code": result.returncode, "entry": entry, "artifacts": artifacts, "source_sha256": inputs, "bsp_console_sha256": console_sha}
         (log_dir / (product + ".json")).write_text(json.dumps(summary, indent=2) + "\n")
         print(product + ": BUILD_OK", flush=True)
 

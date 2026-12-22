@@ -1,0 +1,40 @@
+<h3>任务七：智能小车数据采集能力实现——GPS与北斗定位数据采集</h3>
+<h4>实验任务与目标</h4>
+<p>我们通过 UART7 接收 GPS/北斗模块的 GPRMC、GNRMC 报文，解析 UTC、经纬度、南北与东西半球以及定位有效性。实验重点是接收中断、不定长帧处理、字段边界检查和采集线程接入。</p>
+<h4>实验器材与环境</h4>
+<p>AT32F403A 下位机、GPS/北斗模块和天线。程序使用 PE8 作为 UART7 TX、PE7 作为 UART7 RX，模块 TX 接 PE7、模块 RX 接 PE8，双方共地。Windows、VS Code、WSL2 Ubuntu 24.04、OpenHarmony 4.1 / LiteOS-M、Miniconda jetson 环境 Python 3.10.20、ARM GCC 10.3-2021.10、GN、Ninja 和 build.py。 UART7 配置为 115200、8N1、无流控，主机日志通过 USART1 输出。</p>
+<h4>实验内容与步骤</h4>
+<h5>（一）整理 UART7 与应用入口</h5>
+<p>我们补齐 CRM、GPIO、USART 和中断相关声明，定义 Save_Data，将 GPS_TASK 线程入口改为 void GPS_TASK(void *argument)。线程循环解析并打印，每轮 osDelay(100)。入口打印 GPS START!，创建 4 KB 栈、普通优先级的线程。</p>
+<h5>（二）修补收帧与字段解析</h5>
+<p>接收缓冲长度改为 80 字节，每次写入前检查容量并补字符串结束符；遇到 $ 重新开始收帧，超长帧在换行后恢复。解析线程在短临界区复制完整帧，再按逗号提取字段。字段过长、状态为空或报文缺少分隔符时退出本次解析，下一帧继续处理。</p>
+<h5>（三）构建独立 GPS 产品</h5>
+<p>course_gps 产品链接 UART7 驱动和应用入口，生成 exp_3/task5/firmware/course_gps.bin、ELF 与 HEX。构建结果记录在 exp_3/task5/logs/course_gps.json。</p>
+<p>TODO 图片：在 PowerShell 中执行构建，截取 course_gps: BUILD_OK，并查看日志末尾的 course_gps build success。</p>
+<pre lang="powershell"><code>cd E:\project_jetsonSmartCar<br/>wsl -d Ubuntu --exec python3 /mnt/e/project_jetsonSmartCar/exp_3/task5/build_ls.py<br/>Get-Content .\exp_3\task5\logs\course_gps.log -Tail 12</code></pre>
+<table><colgroup><col width="700"/></colgroup><tbody><tr><td><p></p><p></p><p></p></td></tr></tbody></table>
+<h4>核心程序代码</h4>
+<p>UART7 接收中断完成边界检查、RMC 筛选与换行提交：</p>
+<pre lang="c"><code>void UART7_IRQHandler(void)<br/>{<br/>	uint8_t Res;<br/>	if (usart_flag_get(UART7, USART_RDBF_FLAG) != RESET)<br/>	{<br/>		usart_flag_clear(UART7, USART_RDBF_FLAG);<br/>		// 获取寄存器里的数据<br/>		Res = (uint8_t)usart_data_receive(UART7);<br/><br/>		if (Res == &#x27;$&#x27;)<br/>		{<br/>			GPSRX_LEN = 0;<br/>			GPSRX_OVERFLOW = 0;<br/>		}<br/>		if (GPSRX_LEN &lt; (GPSRX_LEN_MAX - 1))<br/>		{<br/>			GPSRX_BUFF[GPSRX_LEN++] = Res;<br/>			GPSRX_BUFF[GPSRX_LEN] = &#x27;\0&#x27;;<br/>		}<br/>		else<br/>		{<br/>			GPSRX_OVERFLOW = 1;<br/>		}<br/><br/>		if (Res == &#x27;\n&#x27;)<br/>		{<br/>			if (!GPSRX_OVERFLOW &amp;&amp; GPSRX_LEN &gt; 5 &amp;&amp;<br/>				GPSRX_BUFF[0] == &#x27;$&#x27; &amp;&amp;<br/>				GPSRX_BUFF[4] == &#x27;M&#x27; &amp;&amp; GPSRX_BUFF[5] == &#x27;C&#x27; &amp;&amp;<br/>				GPSRX_LEN &lt; GPS_Buffer_Length)<br/>			{<br/>				memset(Save_Data.GPS_Buffer, 0, GPS_Buffer_Length);<br/>				memcpy(Save_Data.GPS_Buffer, GPSRX_BUFF, GPSRX_LEN);<br/>				Save_Data.isGetData = 1;<br/>			}<br/>			GPSRX_LEN = 0;<br/>			GPSRX_OVERFLOW = 0;<br/>			memset(GPSRX_BUFF, 0, GPSRX_LEN_MAX);<br/>		}<br/>#if (recv_view == 1)<br/>		usart_data_transmit(UART7, Res);<br/>#endif<br/>	}<br/>}</code></pre>
+<p>字段复制使用目标缓冲大小进行检查：</p>
+<pre lang="c"><code>static int copyField(char *dst, size_t dstSize, const char *src, size_t len)<br/>{<br/>    if (dst == NULL || src == NULL || dstSize == 0 || len &gt;= dstSize)<br/>    {<br/>        return -1;<br/>    }<br/>    memcpy(dst, src, len);<br/>    dst[len] = &#x27;\0&#x27;;<br/>    return 0;<br/>}</code></pre>
+<p>采集线程周期性解析与输出：</p>
+<pre lang="c"><code>static void GPS_TASK(void *argument)<br/>{<br/>    (void)argument;<br/><br/>    while (1)<br/>    {<br/>        parseGpsBuffer();<br/>        printGpsBuffer();<br/>        osDelay(100);<br/>    }<br/>}</code></pre>
+<h4>实验结果与分析</h4>
+<p>course_gps 完成交叉编译，构建退出码为 0，BIN 大小为 150148 字节。主机测试通过 6 项行为用例，覆盖有效定位帧、状态 V、短帧或缺字段、超长帧恢复、超长字段处理以及缓存辅助接口。测试核对了原始帧与解析字段，并检查解析快照的临界区调用。</p>
+<p>TODO 图片：运行主机测试，截取 GPS 的有效帧解析、异常帧恢复 [PASS] 行和 ALL GPS TESTS PASSED。测试帧来源写为主机测试输入。</p>
+<pre lang="powershell"><code>cd E:\project_jetsonSmartCar<br/>wsl -d Ubuntu --exec bash /mnt/e/project_jetsonSmartCar/exp_3/task5/tests/run_host_tests.sh</code></pre>
+<table><colgroup><col width="700"/></colgroup><tbody><tr><td><p></p><p></p><p></p></td></tr></tbody></table>
+<p>TODO 工作：烧录 course_gps.bin。在烧录工具中选择本机实际识别的串口，将启动开关拨到 VDD 并复位，下载起始地址按该固件的主 Flash 配置使用 0x08000000，执行下载和校验。完成后拨回 GND 并复位，关闭烧录工具的串口连接，再打开 115200、8N1、无流控的串口监视器。 将天线放到窗边或室外，采集至少 5 帧定位报文，成对保留原始 $GNRMC/$GPRMC 与解析输出。填写：采集地点____；首次有效定位等待时间____；UTC____；纬度____；经度____；N/S____；E/W____；定位状态 A/V____。</p>
+<p>TODO 图片：在烧录工具中选择 exp_3/task5/firmware/course_gps.bin，截取串口、下载地址及校验成功信息。</p>
+<table><colgroup><col width="700"/></colgroup><tbody><tr><td><p></p><p></p><p></p></td></tr></tbody></table>
+<p>TODO 图片：在串口监视器中截取 GPS START!、一帧完整 RMC 原始报文，以及对应的 Save_Data.UTCTime、latitude、N_S、longitude、E_W 输出；保留采集时间。</p>
+<table><colgroup><col width="700"/></colgroup><tbody><tr><td><p></p><p></p><p></p></td></tr></tbody></table>
+<h4>问题与解决方法</h4>
+<p>1. 接收缓冲与目标帧缓冲长度不一致。统一为 80 字节并在写入前检查上限，超长帧丢弃后恢复接收。</p>
+<p>2. 中断写入与线程解析并发。在线程中用短临界区获取帧快照，后续字段解析在本地副本进行。</p>
+<p>3. 字段复制越界与状态变量未初始化。使用 copyField 检查长度，分别保存 UTC、经纬度、半球与状态，成功解析后提交结果。</p>
+<p>4. 错误日志持续循环。改为打印一次并返回；采集线程增加周期等待，继续处理后续报文。</p>
+<p>5. Save_Data 缺少定义。补充结构体实例和函数声明，完成 UART7_IRQHandler 与应用入口的链接。</p>
+<h4>实验结论</h4>
+<p>我们完成了 UART7 采集代码、接收边界与字段解析修补，通过 6 项主机行为验证，并生成 GPS 独立固件。报文记录采用原始 RMC 帧与解析字段配对的方式，便于逐项核对 UTC、经纬度和定位有效性。</p>

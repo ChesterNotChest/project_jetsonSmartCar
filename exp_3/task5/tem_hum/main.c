@@ -19,7 +19,9 @@ static void TEM_HUM_TASK(void *argument)
         ret = tem_hum_get_data(&tem_value, &hum_value);
         if (ret != 0)
         {
-            printf("TEM_HUM_TASK ERROR\n");
+            printf("TEM_HUM_TASK ERROR rc=%ld\n", (long)ret);
+            /* A reset releases MCU state; clock out any incomplete sensor byte. */
+            tem_hum_init();
         }
         else
         {
@@ -31,6 +33,7 @@ static void TEM_HUM_TASK(void *argument)
 
 static void MAIN_Entry(void)
 {
+    printf("[TEM_HUM] build=i2c-diag-4 I2C1 PB6/SCL PB7/SDA addr=0x38 CRC8\n");
     /********sensor init*******/
     // Tem&Hum
     tem_hum_init();

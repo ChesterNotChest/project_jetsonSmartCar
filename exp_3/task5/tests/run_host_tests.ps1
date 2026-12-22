@@ -45,4 +45,10 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & $gcc.Source @common -I $gpsDir -c (Join-Path $gpsDir "main.c") -o (Join-Path $outDir "gps_main.o")
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+& $gcc.Source @common (Join-Path $tests "test_i2c_polling.c") -o (Join-Path $outDir "test_i2c_polling.exe")
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+& (Join-Path $outDir "test_i2c_polling.exe")
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+python (Join-Path $tests "test_console.py")
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Write-Host "HOST TESTS PASSED"

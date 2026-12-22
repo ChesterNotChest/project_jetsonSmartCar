@@ -1,0 +1,37 @@
+{
+  "host_tests": {
+    "command": "bash exp_3/task5/tests/run_host_tests.sh",
+    "exit_code": 0,
+    "log_sha256": "0eda0c9c55239c0ffe8ba88c7cae35eb7c56b68d231011dbd0ae541490edd03a"
+  },
+  "artifacts": {
+    "course_tem_hum": {
+      "sha256": "b933d544f5b2f629722e166e5b7791d8472c9c9931ade20ac49749d4e5c01fab",
+      "build": "i2c-diag-4",
+      "size": 154116,
+      "stack": "0x20018000",
+      "reset": "0x800d6ad"
+    },
+    "course_gps": {
+      "sha256": "4d34874e5ffa38bbbb231e04eee76e3cbd6a790a95543ea2da9217030265a0a2",
+      "build": "rx-diag-4",
+      "size": 152540,
+      "stack": "0x20018000",
+      "reset": "0x800d1d5"
+    }
+  },
+  "board_observations": {
+    "gps": {
+      "session": "20261215_163720_COM9",
+      "timestamp": "2026-12-15T08:37:47.601Z",
+      "baud": 9600,
+      "bytes": 9310,
+      "valid": 9310,
+      "errors": 0,
+      "overflow": 0,
+      "rmc": 35,
+      "status": "V"
+    },
+    "temperature": "diag4 pending board observation"
+  }
+}

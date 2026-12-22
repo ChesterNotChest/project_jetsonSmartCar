@@ -14,22 +14,23 @@
   "entry": "GpsExampleEntry",
   "artifacts": {
     "course_gps.bin": {
-      "size": 150148,
-      "sha256": "48e2849ea86bdf36cb37d890c51068d3b53f77198c051789f8cca84bed7dc529"
+      "size": 152540,
+      "sha256": "4d34874e5ffa38bbbb231e04eee76e3cbd6a790a95543ea2da9217030265a0a2"
     },
     "course_gps.hex": {
-      "size": 422401,
-      "sha256": "658fb67b6bcae0cb2c07c7e9f9ac2a51a039c39840af416de1594dca6ec74507"
+      "size": 429122,
+      "sha256": "c02ee5452e5c301e9f760015ab0012a85fe421bb143ca79ca91a6f8aebe730a8"
     },
     "course_gps.elf": {
-      "size": 1442028,
-      "sha256": "9ba02e42a1b9a469808a8a29f52059ac0bf949824a8ef92087c8fd203c19520d"
+      "size": 1448784,
+      "sha256": "856bcb07c310be5bdcbbe8b3e821ba65376ad821d68db92bb49a441da5bad413"
     }
   },
   "source_sha256": {
-    "main.c": "09fedf17225c526334b28d4ab5aa251a72e44fc489f42ec860e0d26f9236d688",
-    "uart7_gps.h": "08c04bc5b60f444940a66dfecf3c4b9cf465439f386157588620ec299fbaa9bc",
+    "main.c": "570ea9fe766ff2d10bf7771bafb883e42df4ee428294cc75577ef31a806c109b",
+    "uart7_gps.h": "b5ec02dcd2b5a20fb4a415ec8ab4f207c4411c280995c27f447896393d3f5d70",
     "BUILD.gn": "57c0fcfa2f0bf5a89c9ab708df119673fa712b6e5b6da02b6bcd0c735c75332b",
-    "uart7_gps.c": "f77c97c51d259e00553dd6a7be8044bb90e1d9345b0733cbbaa93ddb94bfe10c"
-  }
+    "uart7_gps.c": "81ed2f440bfba798b0df5d5ab04dc5bd4c283e76888c50a5bdd9035d176dc1be"
+  },
+  "bsp_console_sha256": "b7d25a4d781e3e8df5fdeb35a5e0ca555247a0e508cfc67ad28bcba97c25b251"
 }

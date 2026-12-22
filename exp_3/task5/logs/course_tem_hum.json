@@ -14,24 +14,25 @@
   "entry": "MAIN_Entry",
   "artifacts": {
     "course_tem_hum.bin": {
-      "size": 152436,
-      "sha256": "f2faf1c04fd70dcb3334989d4966d883d48cc88ef669132e9c455c169d38a879"
+      "size": 154116,
+      "sha256": "b933d544f5b2f629722e166e5b7791d8472c9c9931ade20ac49749d4e5c01fab"
     },
     "course_tem_hum.hex": {
-      "size": 428849,
-      "sha256": "81f4b5262060707b7ce32f915eb8d3dea62cd2fb1a957d065715550136848784"
+      "size": 433574,
+      "sha256": "2bb19e0b24fe6a49ac797f9a26dca94194b419af999eeef2a0f6893ef02b731f"
     },
     "course_tem_hum.elf": {
-      "size": 1460692,
-      "sha256": "8ee134ee32466af7a48f115d6333b2de0627c016b115004402e6d00c79fd82fe"
+      "size": 1465000,
+      "sha256": "1ea0282eb95b05a72404b22d060ad484c0a506ae27945ac165abff3633324711"
     }
   },
   "source_sha256": {
     "i2c_application.h": "f55f9b47666e1aeaaf0f2ded62b399d0bc5a3ecac6f977f38d99cb7e831699ea",
     "tem_hum.h": "1c7d4aa95b600b16b95642c113a10c6d102ac88ceb4ce9a3fb8265523837dd32",
-    "main.c": "3654866eca4fc1a1a4236b86205b69bfa61888abcea444a83bfaa7e9c735d3c3",
-    "i2c_application.c": "82798ee07663a9239a61364c062dcb0dfab276081970254262c151cd09e4c1b9",
+    "main.c": "5cb1f95a1574ad37dbd6d44b91752f9797745b07bc46435e5bf0ee47dc15b2ca",
+    "i2c_application.c": "8d6a033cdf409ee349ee98106a7f5fb6b95f5c64784905613188d7fc6647c5ef",
     "BUILD.gn": "fa90c334236c3837972bf6bbfeabd8c058893c90dab6878ef773c4886451134b",
-    "tem_hum.c": "7943e618165356213ed3b086ba41f375663b05621960779b755e7ebf4c0565ae"
-  }
+    "tem_hum.c": "4c4dc25fb1747f127f28f8317d78e447e62fa0e3fc5f87e4e9e6e39cefadae63"
+  },
+  "bsp_console_sha256": "b7d25a4d781e3e8df5fdeb35a5e0ca555247a0e508cfc67ad28bcba97c25b251"
 }

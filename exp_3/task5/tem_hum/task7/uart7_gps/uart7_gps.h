@@ -36,6 +36,20 @@ typedef struct SaveData
 
 extern _SaveData Save_Data;
 
+typedef struct {
+    uint32_t interrupts, bytes, valid_bytes, error_bytes, lines, rmc_frames, overflows;
+    uint32_t framing_errors, overrun_errors, parity_errors, noise_errors;
+    uint32_t checksum_frames;
+    uint8_t sample[16];
+    uint32_t sample_length;
+} gps_rx_stats_t;
+void gps_get_rx_stats(gps_rx_stats_t *stats);
+void gps_print_rx_status(void);
+void gps_probe_start(void);
+void gps_probe_step(uint32_t elapsed_ms);
+uint32_t gps_probe_baud(void);
+int gps_probe_locked(void);
+
 //uart7初始化
 void uart7_init(uint32_t bound);
 // 发送1个byte数据

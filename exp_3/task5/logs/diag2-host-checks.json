@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-15",
+  "command": "bash exp_3/task5/tests/run_host_tests.sh",
+  "exit_code": 0,
+  "i2c_recovery_cases": ["idle bus", "SDA released after 3 clocks", "SDA held low after 9 clocks", "SCL held low"],
+  "i2c_polling_cases": ["busy timeout", "START timeout", "address NACK with original register snapshot", "normal write"],
+  "gps_cases": ["normal RMC parsing and bounds", "IDLE interrupt disabled", "STS before DT", "framing/overrun/parity/noise injection", "100 framing-error zero bytes", "valid frame after errors", "spurious interrupt does not consume data"],
+  "board_observations": {"i2c-diag-1": "bus-idle timeout; SCL=1 SDA=0 after full power cycle", "rx-diag-1": "received repeated 00 bytes; lines=0 rmc=0"},
+  "diag2_board_validation": "pending"
+}

@@ -20,6 +20,9 @@
 #define I2C_TDBE_FLAG 0x20U
 #define I2C_TDC_FLAG 0x40U
 #define I2C_RDBF_FLAG 0x80U
+#define I2C_BUSERR_FLAG 0x100U
+#define I2C_ARLOST_FLAG 0x200U
+#define I2C_OUF_FLAG 0x800U
 
 typedef struct
 {

@@ -1,4 +1,7 @@
 #include "i2c_application.h"
+#include <stdio.h>
+#include "at32f403a_407_i2c.h"
+#include "at32f403a_407_gpio.h"
 
 /*
  * Reduced polling implementation of the AT32F403A/407 i2c_application
@@ -12,19 +15,51 @@ static void i2c_address_flag_clear(i2c_handle_type *hi2c)
     (void)hi2c->i2cx->sts2;
 }
 
+static i2c_status_type i2c_wait_failed(i2c_handle_type *hi2c, uint32_t flag,
+                                    i2c_status_type error)
+{
+    /* Capture status before STOP/flag clearing changes the failure evidence. */
+    uint32_t sts1 = hi2c->i2cx->sts1;
+    uint32_t sts2 = hi2c->i2cx->sts2;
+    const char *stage = flag == I2C_BUSYF_FLAG ? "bus-idle" :
+                        flag == I2C_STARTF_FLAG ? "start" :
+                        flag == I2C_ADDR7F_FLAG ? "address-ack" :
+                        flag == I2C_TDBE_FLAG ? "tx-empty" :
+                        flag == I2C_TDC_FLAG ? "transfer-done" : "rx-data";
+    hi2c->error_code = error;
+    printf("[I2C1] stage=%s cause=%s sts1=0x%04lX sts2=0x%04lX SCL=%u SDA=%u\n",
+           stage, error == I2C_ERR_INTERRUPT ? "arbitration-or-bus-error" :
+           error == I2C_ERR_ACKFAIL ? "nack" :
+           error == I2C_ERR_TIMEOUT ? "timeout" : "stop",
+           (unsigned long)sts1, (unsigned long)sts2,
+           (unsigned int)gpio_input_data_bit_read(GPIOB, GPIO_PINS_6),
+           (unsigned int)gpio_input_data_bit_read(GPIOB, GPIO_PINS_7));
+    return error;
+}
+
+static i2c_status_type i2c_check_bus_error(i2c_handle_type *hi2c, uint32_t flag)
+{
+    uint32_t errors = hi2c->i2cx->sts1 & (I2C_ARLOST_FLAG | I2C_BUSERR_FLAG | I2C_OUF_FLAG);
+    if (!errors) return I2C_OK;
+    i2c_wait_failed(hi2c, flag, I2C_ERR_INTERRUPT);
+    i2c_flag_clear(hi2c->i2cx, errors);
+    return I2C_ERR_INTERRUPT;
+}
+
 static i2c_status_type i2c_wait_flag(i2c_handle_type *hi2c,
                                      uint32_t flag,
                                      uint32_t event_check,
                                      uint32_t timeout)
 {
+    if (i2c_check_bus_error(hi2c, flag) != I2C_OK) return I2C_ERR_INTERRUPT;
     if (flag == I2C_BUSYF_FLAG)
     {
         while (i2c_flag_get(hi2c->i2cx, flag) != RESET)
         {
+            if (i2c_check_bus_error(hi2c, flag) != I2C_OK) return I2C_ERR_INTERRUPT;
             if ((timeout--) == 0)
             {
-                hi2c->error_code = I2C_ERR_TIMEOUT;
-                return I2C_ERR_TIMEOUT;
+                return i2c_wait_failed(hi2c, flag, I2C_ERR_TIMEOUT);
             }
         }
     }
@@ -32,10 +67,12 @@ static i2c_status_type i2c_wait_flag(i2c_handle_type *hi2c,
     {
         while (i2c_flag_get(hi2c->i2cx, flag) == RESET)
         {
+            if (i2c_check_bus_error(hi2c, flag) != I2C_OK) return I2C_ERR_INTERRUPT;
             if (event_check & I2C_EVENT_CHECK_ACKFAIL)
             {
                 if (i2c_flag_get(hi2c->i2cx, I2C_ACKFAIL_FLAG) != RESET)
                 {
+                    i2c_wait_failed(hi2c, flag, I2C_ERR_ACKFAIL);
                     i2c_stop_generate(hi2c->i2cx);
                     i2c_flag_clear(hi2c->i2cx, I2C_ACKFAIL_FLAG);
                     hi2c->error_code = I2C_ERR_ACKFAIL;
@@ -47,6 +84,7 @@ static i2c_status_type i2c_wait_flag(i2c_handle_type *hi2c,
             {
                 if (i2c_flag_get(hi2c->i2cx, I2C_STOPF_FLAG) != RESET)
                 {
+                    i2c_wait_failed(hi2c, flag, I2C_ERR_STOP);
                     i2c_flag_clear(hi2c->i2cx, I2C_STOPF_FLAG);
                     hi2c->error_code = I2C_ERR_STOP;
                     return I2C_ERR_STOP;
@@ -55,8 +93,7 @@ static i2c_status_type i2c_wait_flag(i2c_handle_type *hi2c,
 
             if ((timeout--) == 0)
             {
-                hi2c->error_code = I2C_ERR_TIMEOUT;
-                return I2C_ERR_TIMEOUT;
+                return i2c_wait_failed(hi2c, flag, I2C_ERR_TIMEOUT);
             }
         }
     }

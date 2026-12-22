@@ -10,6 +10,8 @@
 #define GPIO_PULL_NONE 0x22U
 #define GPIO_MODE_MUX 0x31U
 #define GPIO_MODE_INPUT 0x32U
+#define GPIO_MODE_OUTPUT 0x33U
+#define I2C1_MUX 0x45U
 #define GPIO_DRIVE_STRENGTH_MODERATE 0x41U
 #define GPIO_DRIVE_STRENGTH_STRONGER 0x42U
 #define GPIO_PINS_6 0x0040U
@@ -38,5 +40,9 @@ extern gpio_type *GPIOE;
 
 void gpio_default_para_init(gpio_init_type *gpio_init_struct);
 void gpio_init(gpio_type *gpio_x, gpio_init_type *gpio_init_struct);
+flag_status gpio_input_data_bit_read(gpio_type *gpio_x, uint16_t pins);
+void gpio_bits_set(gpio_type *gpio_x, uint16_t pins);
+void gpio_bits_reset(gpio_type *gpio_x, uint16_t pins);
+void gpio_pin_remap_config(uint32_t remap, confirm_state enable);
 
 #endif
