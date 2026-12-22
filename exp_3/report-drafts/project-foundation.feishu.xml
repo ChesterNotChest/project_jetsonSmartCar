@@ -1,0 +1,38 @@
+<h3>综合项目：下位机基础设施构建</h3>
+<h4>实验任务与目标</h4>
+<p>我们以 AT32F403A 和 OpenHarmony LiteOS-M 为基础，建立统一的 route_car 产品、启动入口、固定生命周期资源和串口字节通道，为路线执行与定点采样提供公共代码。</p>
+<h4>实验器材与环境</h4>
+<p>目标为 AT32F403A 下位机，构建使用课程 slhsp104 板级适配和 96 KiB RAM 链接配置。Windows、VS Code、WSL2 Ubuntu 24.04、OpenHarmony 4.1 / LiteOS-M、Miniconda jetson 环境 Python 3.10.20、ARM GCC 10.3-2021.10、GN、Ninja 和 build.py。 基础源码为 ~/ohos，综合项目使用独立的 ~/ohos-route-car 构建目录。</p>
+<h4>实验内容与步骤</h4>
+<h5>（一）建立产品与隔离构建</h5>
+<p>我们在 project/firmware/product/route_car 建立产品配置、内核配置与 HAL 适配，使用准备脚本安装课程 vendor/device 和项目源码，并依次应用堆边界、USART1 桥接补丁。应用通过 RouteCarEntry 挂入启动流程。</p>
+<h5>（二）初始化停车状态与资源</h5>
+<p>BSP 在内核初始化之前将电机 GPIO 输出拉低。应用初始化时检查堆边界与资源预算，创建 4 个线程、5 个队列和 4 个互斥锁；模块初始化成功后打印启动摘要，打开线程启动闸门。失败路径保持停车并设置 PC1 故障指示。</p>
+<h5>（三）接入双向串口与内存检查</h5>
+<p>USART1 使用 PA9 TX、PA10 RX、115200 8N1。接收采用 1024 字节环形缓冲，发送采用 512 字节有界缓冲，记录溢出、丢弃和发送完成计数。内核堆大小从链接符号计算，构建后检查 ELF、MAP、向量和资源表。</p>
+<p>TODO 图片：在 PowerShell 中构建基础固件，截取 BUILD_OK、BIN 路径与 BIN_SHA256。</p>
+<pre lang="powershell"><code>cd E:\project_jetsonSmartCar<br/>wsl -d Ubuntu --exec bash -lc &quot;cd /mnt/e/project_jetsonSmartCar/project &amp;&amp; bash firmware/scripts/build_route_car.sh&quot;</code></pre>
+<table><colgroup><col width="700"/></colgroup><tbody><tr><td><p></p><p></p><p></p></td></tr></tbody></table>
+<h4>核心程序代码</h4>
+<p>应用入口按堆检查、资源创建和模块初始化的顺序启动，成功后统一放行工作线程：</p>
+<pre lang="c"><code>void RouteCarEntry(void)<br/>{<br/>    if (s_entry_called) {<br/>        if (!s_startup_ok) {<br/>            route_car_fail_safe();<br/>        }<br/>        return;<br/>    }<br/>    s_entry_called = true;<br/>    s_startup_ok = false;<br/><br/>    board_init();<br/>    if (!board_check_linker_heap() ||<br/>        !route_car_budget_check(0U)) {<br/>        route_car_fail_safe();<br/>        return;<br/>    }<br/>    if (route_car_resources_init() != 0) {<br/>        route_car_fail_safe();<br/>        return;<br/>    }<br/>    if (route_car_modules_init() != 0) {<br/>        route_car_fail_safe();<br/>        return;<br/>    }<br/><br/>    board_led_set_mode(BOARD_LED_MODE_STANDBY);<br/>    route_car_print_banner();<br/>    s_startup_ok = true;<br/>    route_car_resources_start();<br/>}</code></pre>
+<h4>实验结果与分析</h4>
+<p>route_car 完成交叉编译并交付 BIN、ELF、HEX、MAP、manifest 和 SHA256SUMS。基础代码与构建脚本共通过 80 项主机测试，固件通过 27 项 ELF/MAP/资源核验，SHA256SUMS 中的 6 个文件逐项匹配。BIN 大小为 156692 字节，链接静态 RAM 为 15256 字节，内核堆空间为 73832 字节。</p>
+<p>TODO 图片：运行两组基础测试，分别截取 ALL FOUNDATION HOST TESTS PASSED 和 Python unittest 的 Ran/OK 汇总。</p>
+<pre lang="powershell"><code>wsl -d Ubuntu --exec bash -lc &quot;cd /mnt/e/project_jetsonSmartCar/project &amp;&amp; bash tests/foundation/run_tests.sh &amp;&amp; bash tests/build/run_tests.sh&quot;</code></pre>
+<table><colgroup><col width="700"/></colgroup><tbody><tr><td><p></p><p></p><p></p></td></tr></tbody></table>
+<p>TODO 图片：显示固件检查摘要及校验和结果，截取 pass=True、checks=27 和逐项 OK。</p>
+<pre lang="powershell"><code>$r = Get-Content .\project\evidence\build\foundation_check.json -Raw | ConvertFrom-Json<br/>[pscustomobject]@{pass=$r.pass; checks=$r.checks.Count; failed=$r.failed_checks.Count}<br/>wsl -d Ubuntu --exec bash -lc &quot;cd /mnt/e/project_jetsonSmartCar/project/dist/firmware &amp;&amp; sha256sum -c SHA256SUMS&quot;</code></pre>
+<table><colgroup><col width="700"/></colgroup><tbody><tr><td><p></p><p></p><p></p></td></tr></tbody></table>
+<p>TODO 工作：烧录 project/dist/firmware/route_car.bin。在烧录工具中选择本机实际识别的串口，将启动开关拨到 VDD 并复位，下载起始地址按该固件的主 Flash 配置使用 0x08000000，执行下载和校验。完成后拨回 GND 并复位，关闭烧录工具的串口连接，再打开 115200、8N1、无流控的串口监视器。 核对 foundation ready、threads=4、queues=5、mutexes=4 和堆摘要，观察 PC1 待机心跳及四轮初始停车。填写：MCU 完整料号____；供电方式____；启动日志时间____；PC1 现象____；四轮初始输出____。</p>
+<p>TODO 图片：烧录工具中截取 route_car.bin 的下载与校验成功信息。</p>
+<table><colgroup><col width="700"/></colgroup><tbody><tr><td><p></p><p></p><p></p></td></tr></tbody></table>
+<p>TODO 图片：串口监视器中截取 [ROUTE_CAR] foundation ready 及线程、队列、互斥锁和堆摘要；另补 PC1 待机指示与车轮初始状态的现场照片。</p>
+<table><colgroup><col width="700"/></colgroup><tbody><tr><td><p></p><p></p><p></p></td></tr></tbody></table>
+<h4>问题与解决方法</h4>
+<p>1. 内核中间 ELF 缺少 UART 桥接接口。补齐 BSP 对应用库的链接依赖，统一使用 route_uart_board_init 和 route_uart_putchar。</p>
+<p>2. 内核中间目标与最终固件共用 MAP 文件。为 route_car 单独生成 MAP，按最终 ELF 与对应 MAP 核对内存边界。</p>
+<p>3. 旧打印逻辑在整段输出期间关闭中断。移除整串关中断区，串口发送采用有界缓冲和寄存器、游标级短临界区。</p>
+<p>4. 版本采集把 hc-gen 目录当作程序。按实际目录解析 hc-gen 可执行文件，完成工具版本记录和交付打包。</p>
+<h4>实验结论</h4>
+<p>我们完成了综合项目基础产品、统一启动、固定生命周期资源、双向串口底层和构建验证工具，生成 route_car 基础固件。构建交付包含源码输入记录、补丁、资源表、内存检查和 SHA-256 清单，便于后续复现与实板核对。</p>

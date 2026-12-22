@@ -1,0 +1,12 @@
+﻿{
+    "date":  "2026-12-15",
+    "command":  "bash exp_3/task5/tests/run_host_tests.sh",
+    "exit_code":  0,
+    "temperature_humidity_cases":  8,
+    "gps_cases":  6,
+    "firmware_products":  [
+                              "course_tem_hum",
+                              "course_gps"
+                          ],
+    "hardware_validation":  "pending"
+}

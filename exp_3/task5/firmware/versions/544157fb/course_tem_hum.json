@@ -1,0 +1,37 @@
+{
+  "product": "course_tem_hum",
+  "command": [
+    "/home/chest/miniconda3/envs/jetson/bin/python",
+    "build.py",
+    "--python-dir",
+    "/home/chest/miniconda3/envs/jetson/bin",
+    "--product-name",
+    "course_tem_hum",
+    "--ccache",
+    "--no-prebuilt-sdk"
+  ],
+  "exit_code": 0,
+  "entry": "MAIN_Entry",
+  "artifacts": {
+    "course_tem_hum.bin": {
+      "size": 153948,
+      "sha256": "544157fb822eab41a977d0ba61c931e3a18e57d46609d2225311f481467f1a35"
+    },
+    "course_tem_hum.hex": {
+      "size": 433095,
+      "sha256": "848fe00b15cd2a8c086c65efa480d4bb22882385d79dd44e21000a446c3c2971"
+    },
+    "course_tem_hum.elf": {
+      "size": 1465632,
+      "sha256": "accee92d44f7a9ef5c311ce83bda71ec9c8ea6c27f2fa05d401fa45becb5848b"
+    }
+  },
+  "source_sha256": {
+    "i2c_application.h": "f55f9b47666e1aeaaf0f2ded62b399d0bc5a3ecac6f977f38d99cb7e831699ea",
+    "tem_hum.h": "1c7d4aa95b600b16b95642c113a10c6d102ac88ceb4ce9a3fb8265523837dd32",
+    "main.c": "714b4f00d23e5f9e9884170b10abf4bc9231ef640220e5fdcb0f1ad790325253",
+    "i2c_application.c": "8d6a033cdf409ee349ee98106a7f5fb6b95f5c64784905613188d7fc6647c5ef",
+    "BUILD.gn": "fa90c334236c3837972bf6bbfeabd8c058893c90dab6878ef773c4886451134b",
+    "tem_hum.c": "cf60dd3e6965790e06b1a9fbf8c9e42c24dd114db81c782ff4ec64332ec1083a"
+  }
+}

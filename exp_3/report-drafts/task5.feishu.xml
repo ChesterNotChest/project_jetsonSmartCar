@@ -1,0 +1,38 @@
+<h3>任务五：智能小车数据采集能力实现——温湿度数据采集</h3>
+<h4>实验任务与目标</h4>
+<p>我们通过 I2C1 读取 AHT20 的温度和相对湿度，将传感器驱动接入 OpenHarmony 的线程启动流程。实验重点是掌握校准、触发测量、等待转换、读取状态和原始数据换算的完整过程，并通过测试检查通信失败与传感器忙状态的处理。</p>
+<h4>实验器材与环境</h4>
+<p>实验对象为 AT32F403A 下位机与 AHT20 温湿度模块。驱动使用 I2C1，PB6 为 SCL，PB7 为 SDA，模块与主板共地。Windows、VS Code、WSL2 Ubuntu 24.04、OpenHarmony 4.1 / LiteOS-M、Miniconda jetson 环境 Python 3.10.20、ARM GCC 10.3-2021.10、GN、Ninja 和 build.py。</p>
+<p>TODO 图片：在 PowerShell 中显示 jetson 环境的 Python 版本和 ARM 编译器版本，保留命令与版本号。</p>
+<pre lang="powershell"><code>wsl -d Ubuntu --exec /home/chest/miniconda3/envs/jetson/bin/python --version<br/>wsl -d Ubuntu --exec /home/chest/ohos-tools/gcc-arm-none-eabi-10.3-2021.10/bin/arm-none-eabi-gcc --version</code></pre>
+<table><colgroup><col width="700"/></colgroup><tbody><tr><td><p></p><p></p><p></p></td></tr></tbody></table>
+<h4>实验内容与步骤</h4>
+<h5>（一）接入驱动与采集线程</h5>
+<p>我们整理 tem_hum.c、tem_hum.h 和 main.c，补齐头文件与函数声明，修复地址宏，并把线程入口统一为 void 函数和 void * 参数。I2C 主机轮询接口从任务六的修补实现派生，采用 AHT20 原始字节读写事务。</p>
+<h5>（二）检查测量时序和错误处理</h5>
+<p>读取前先检查校准状态，状态查询读取 1 字节。发送 0xAC、0x33、0x00 后等待 75 ms，再读取 6 字节状态与测量数据；遇到忙状态继续等待并重试。校准、触发和读取失败时返回错误，成功后更新温湿度输出。</p>
+<h5>（三）建立独立产品并编译</h5>
+<p>我们使用 course_tem_hum 产品编译，生成 BIN、ELF 和 HEX，并记录构建退出码、入口符号和文件 SHA-256。构建脚本为 exp_3/task5/build_ls.py，温湿度固件为 exp_3/task5/firmware/course_tem_hum.bin。</p>
+<p>TODO 图片：在 PowerShell 中执行构建命令，截取 course_tem_hum: BUILD_OK；随后查看日志末尾的 course_tem_hum build success。</p>
+<pre lang="powershell"><code>cd E:\project_jetsonSmartCar<br/>wsl -d Ubuntu --exec python3 /mnt/e/project_jetsonSmartCar/exp_3/task5/build_ls.py<br/>Get-Content .\exp_3\task5\logs\course_tem_hum.log -Tail 12</code></pre>
+<table><colgroup><col width="700"/></colgroup><tbody><tr><td><p></p><p></p><p></p></td></tr></tbody></table>
+<h4>核心程序代码</h4>
+<p>tem_hum_get_data 统一处理错误传播、转换等待和数据换算：</p>
+<pre lang="c"><code>int32_t tem_hum_get_data(float *temp, float *humi)<br/>{<br/>    uint32_t ret = 0;<br/>    uint32_t i = 0;<br/>    uint32_t humiRaw = 0;<br/>    uint32_t tempRaw = 0;<br/>    uint8_t buffer[AHT20_STATUS_RESPONSE_MAX]; // 6<br/><br/>    if (temp == NULL || humi == NULL)<br/>    {<br/>        return AHT20_ERR_INVALID_ARG;<br/>    }<br/><br/>    ret = AHT20_Calibrate();<br/>    if (ret != 0)<br/>    {<br/>        return (int32_t)ret;<br/>    }<br/><br/>    ret = AHT20_StartMeasure();<br/>    if (ret != 0)<br/>    {<br/>        return (int32_t)ret;<br/>    }<br/><br/>    usleep(AHT20_MEASURE_TIME);<br/><br/>    memset(buffer, 0, sizeof(buffer));<br/>    ret = AHT20_Read(buffer, sizeof(buffer)); // recv status command result<br/>    if (ret != 0)<br/>    {<br/>        return (int32_t)ret;<br/>    }<br/><br/>    for (i = 0; aht20_status_busy(buffer[0]) &amp;&amp; i &lt; AHT20_MAX_RETRY; i++)<br/>    {<br/>        // printf(&quot;AHT20 device busy, retry %d/%d!\r\n&quot;, i, AHT20_MAX_RETRY);<br/>        usleep(AHT20_MEASURE_TIME);<br/>        ret = AHT20_Read(buffer, sizeof(buffer)); // recv status command result<br/>        if (ret != 0)<br/>        {<br/>            return (int32_t)ret;<br/>        }<br/>    }<br/>    if (aht20_status_busy(buffer[0]))<br/>    {<br/>        printf(&quot;AHT20 device always busy!\r\n&quot;);<br/>        return AHT20_ERR_BUSY;<br/>    }<br/>    // printf(&quot;AHT20_GetMeasureResult: AHT20_Read[0x%02X][0x%02X][0x%02X][0x%02X][0x%02X][0x%02X]\n&quot;,<br/>    // buffer[0],buffer[1],buffer[2],buffer[3],buffer[4],buffer[5]);<br/><br/>    humiRaw = ((uint32_t)buffer[1] &lt;&lt; 12) | ((uint32_t)buffer[2] &lt;&lt; 4) | ((uint32_t)buffer[3] &gt;&gt; 4);<br/>    tempRaw = (((uint32_t)buffer[3] &amp; 0x0F) &lt;&lt; 16) | ((uint32_t)buffer[4] &lt;&lt; 8) | (uint32_t)buffer[5];<br/><br/>    *humi = humiRaw / (float)AHT20_RESOLUTION * 100;<br/>    *temp = tempRaw / (float)AHT20_RESOLUTION * 200 - 50;<br/><br/>    // printf(&quot;AHT20_GetMeasureResult: humi[0x%05X][%d]-&gt;[%f], temp[0x%05X][%d]-&gt;[%f]\n&quot;,<br/>    //         humiRaw, humiRaw, *humi, tempRaw, tempRaw, *temp);<br/>    return 0;<br/>}</code></pre>
+<h4>实验结果与分析</h4>
+<p>course_tem_hum 完成交叉编译，构建退出码为 0，BIN 大小为 152436 字节。主机测试通过 8 项行为用例，覆盖温湿度换算、75 ms 等待、空参数、校准错误、触发错误、读取错误、忙状态重试恢复及重试耗尽处理。失败路径保留调用方原有输出值。</p>
+<p>TODO 图片：运行主机测试，截取温湿度的 [PASS] 各行和 ALL TEM_HUM TESTS PASSED。</p>
+<pre lang="powershell"><code>cd E:\project_jetsonSmartCar<br/>wsl -d Ubuntu --exec bash /mnt/e/project_jetsonSmartCar/exp_3/task5/tests/run_host_tests.sh</code></pre>
+<table><colgroup><col width="700"/></colgroup><tbody><tr><td><p></p><p></p><p></p></td></tr></tbody></table>
+<p>TODO 工作：烧录 course_tem_hum.bin，并按以下流程采集实板数据。在烧录工具中选择本机实际识别的串口，将启动开关拨到 VDD 并复位，下载起始地址按该固件的主 Flash 配置使用 0x08000000，执行下载和校验。完成后拨回 GND 并复位，关闭烧录工具的串口连接，再打开 115200、8N1、无流控的串口监视器。 连续记录至少 5 组 tem: 与 hum: 输出及采集时间，观察读数变化，填写测量记录：环境____；采集时间____；温度范围____ ℃；相对湿度范围____ %RH。</p>
+<p>TODO 图片：在烧录工具中选择 exp_3/task5/firmware/course_tem_hum.bin，截取文件名、串口、地址与下载校验成功结果。</p>
+<table><colgroup><col width="700"/></colgroup><tbody><tr><td><p></p><p></p><p></p></td></tr></tbody></table>
+<p>TODO 图片：在串口监视器中截取线程创建成功信息及至少 5 组 tem:、hum: 输出，保留串口参数和日志时间。</p>
+<table><colgroup><col width="700"/></colgroup><tbody><tr><td><p></p><p></p><p></p></td></tr></tbody></table>
+<h4>问题与解决方法</h4>
+<p>1. 源码头文件与宏定义不完整。补齐标准库、CMSIS 和 AT32 头文件，修复 I2C 地址宏中的斜杠，并统一接口返回类型。</p>
+<p>2. 校准和触发失败被忽略。逐步检查返回值，将错误传给采集线程，避免把通信失败当作新测量结果。</p>
+<p>3. 触发后立即读取。增加 75 ms 转换等待和有次数上限的忙状态重试，重试耗尽返回 AHT20_ERR_BUSY。</p>
+<p>4. 任务六的 I2C 接口采用寄存器事务。整理直接收发字节的主机接口，匹配 AHT20 命令与数据帧。</p>
+<h4>实验结论</h4>
+<p>我们完成了 AHT20 驱动修补、线程接入、独立产品构建和 8 项主机行为验证，生成了可交付的温湿度固件，并建立了按命令、状态和换算结果逐步核对的采集流程。</p>

@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-15",
+  "command": "bash exp_3/task5/tests/run_host_tests.sh",
+  "exit_code": 0,
+  "i2c": ["read and write direction arguments", "receive 1,2,3,6 bytes and restore ACK", "ARLOST and BUSERR clear immediately", "ARLOST after fourth received byte returns and next transfer succeeds", "bounded GPIO recovery paths"],
+  "gps": ["all FERR stream advances probe", "baud switch discards partial frame", "two checksum-valid V frames lock", "invalid checksum cannot lock", "bounded no-lock result stays at final candidate"],
+  "pending": ["diag3 firmware board observations"]
+}
