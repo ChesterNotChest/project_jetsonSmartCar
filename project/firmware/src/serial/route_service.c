@@ -11,6 +11,15 @@
 #include "serial/protocol_codec.h"
 #include "serial/protocol_port.h"
 
+#define ROUTE_CAR_DEBUG_WEAK_SYSTEM_GET 1
+#include "platform/route_car_debug.h"
+#undef ROUTE_CAR_DEBUG_WEAK_SYSTEM_GET
+
+#if ROUTE_CAR_DEBUG
+#include "serial/uart1_port.h"
+#pragma weak uart1_rx_stats
+#endif
+
 #define ROUTE_MAX_TOKENS 20U
 #define ROUTE_CACHE_ENTRIES 8U
 #define ROUTE_DEFERRED_LINES 4U
@@ -111,6 +120,27 @@ static uint32_t s_result_replace_run_id;
 /* TX-thread private formatting buffers. */
 static char s_tx_payload[240];
 static char s_tx_frame[PROTOCOL_FRAME_MAX_BYTES + 1U];
+
+typedef struct {
+    bool enabled;
+    bool health_have_time;
+    bool tx_is_debug;
+    uint8_t reserved;
+    uint32_t last_health_ms;
+    uint32_t rx_loops;
+    uint32_t tx_loops;
+    uint32_t tx_frames;
+    uint32_t tx_done;
+    uint32_t tx_timeouts;
+    uint32_t health_sent;
+    uint32_t health_dropped;
+} route_protocol_debug_state_t;
+
+static route_protocol_debug_state_t s_protocol_debug;
+
+/* Fixed small protocol debug state budget: <= 48 bytes. */
+typedef char route_protocol_debug_state_budget[
+    (sizeof(route_protocol_debug_state_t) <= 48U) ? 1 : -1];
 
 /* ------------------------------------------------------------------------- */
 /* Small helpers                                                              */
@@ -297,6 +327,20 @@ static void send_error(uint64_t session, uint32_t request, const char *verb,
         enqueue_control_line(s_frame, (uint32_t)len);
     }
 }
+
+#if !ROUTE_CAR_DEBUG
+static void send_debug_disabled(uint64_t session, uint32_t request)
+{
+    int written;
+
+    (void)snprintf(s_payload, sizeof(s_payload), "ERR|DEBUG|DEBUG_DISABLED");
+    written = (int)protocol_encode_frame(s_frame, sizeof(s_frame), session,
+                                         request, s_payload);
+    if (written > 0) {
+        enqueue_control_line(s_frame, (uint32_t)written);
+    }
+}
+#endif
 
 static void cache_insert(const char *verb, uint32_t request,
                          uint32_t input_len, const char *frame,
@@ -1097,6 +1141,237 @@ static protocol_error_t handle_result(char **args, uint32_t argc,
 }
 
 /* ------------------------------------------------------------------------- */
+/* Bounded runtime debug queries and health helpers                           */
+/* ------------------------------------------------------------------------- */
+
+#if ROUTE_CAR_DEBUG
+static bool debug_runtime_enabled(void)
+{
+    uint32_t key = mission_lock();
+    bool enabled = s_protocol_debug.enabled;
+    mission_unlock(key);
+    return enabled;
+}
+
+static void debug_runtime_set_enabled(bool enabled)
+{
+    uint32_t key = mission_lock();
+    s_protocol_debug.enabled = enabled;
+    s_protocol_debug.health_have_time = false;
+    s_protocol_debug.last_health_ms = 0U;
+    mission_unlock(key);
+}
+
+static void debug_read_uart_stats(uart1_port_stats_t *out)
+{
+    memset(out, 0, sizeof(*out));
+    if (uart1_rx_stats != NULL) {
+        uart1_rx_stats(out);
+    } else {
+        uint32_t rx_overflow = 0U;
+        uint32_t tx_dropped = 0U;
+
+        route_port_get_uart_counters(&rx_overflow, &tx_dropped);
+        out->rx_overflow = rx_overflow;
+        out->tx_dropped = tx_dropped;
+    }
+}
+
+static void debug_read_system(route_car_debug_system_t *out)
+{
+    memset(out, 0, sizeof(*out));
+    out->debug_build = (uint32_t)(ROUTE_CAR_DEBUG != 0 ? 1U : 0U);
+    (void)snprintf(out->reset_reason, sizeof(out->reset_reason), "%s",
+                   "UNKNOWN");
+    (void)snprintf(out->boot_stage, sizeof(out->boot_stage), "%s", "UNKNOWN");
+    (void)snprintf(out->boot_error, sizeof(out->boot_error), "%s", "UNKNOWN");
+    if (route_car_debug_get_system != NULL) {
+        (void)route_car_debug_get_system(out);
+    }
+    out->debug_build = (uint32_t)(ROUTE_CAR_DEBUG != 0 ? 1U : 0U);
+    if (out->reset_reason[0] == '\0') {
+        (void)snprintf(out->reset_reason, sizeof(out->reset_reason), "%s",
+                       "UNKNOWN");
+    }
+    if (out->boot_stage[0] == '\0') {
+        (void)snprintf(out->boot_stage, sizeof(out->boot_stage), "%s",
+                       "UNKNOWN");
+    }
+    if (out->boot_error[0] == '\0') {
+        (void)snprintf(out->boot_error, sizeof(out->boot_error), "%s",
+                       "NONE");
+    }
+}
+
+static protocol_error_t debug_build_query(const char *section, uint32_t now_ms)
+{
+    if (section == NULL) {
+        return PROTO_ERR_BAD_FRAME;
+    }
+    if (strcmp(section, "UART") == 0) {
+        uart1_port_stats_t uart;
+
+        debug_read_uart_stats(&uart);
+        (void)snprintf(
+            s_fields, sizeof(s_fields),
+            "GET|UART|irx=%lu|iovf=%lu|iovr=%lu|ife=%lu|ine=%lu|ipe=%lu|"
+            "txa=%lu|txc=%lu|txdrop=%lu|txerr=%lu",
+            (unsigned long)uart.rx_accepted,
+            (unsigned long)uart.rx_overflow,
+            (unsigned long)uart.rx_overrun,
+            (unsigned long)uart.rx_framing_error,
+            (unsigned long)uart.rx_noise_error,
+            (unsigned long)uart.rx_parity_error,
+            (unsigned long)uart.tx_accepted,
+            (unsigned long)uart.tx_completed,
+            (unsigned long)uart.tx_dropped,
+            (unsigned long)uart.tx_errors);
+        return PROTO_OK;
+    }
+    if (strcmp(section, "THREADS") == 0) {
+        route_car_debug_system_t sys;
+
+        debug_read_system(&sys);
+        (void)snprintf(
+            s_fields, sizeof(s_fields),
+            "GET|THREADS|threads=%lu|queues=%lu|mutexes=%lu|init=%u|"
+            "started=%u|failed=%u|mask=0x%08lX|rx_ring=%lu|tx_ring=%lu",
+            (unsigned long)sys.threads, (unsigned long)sys.queues,
+            (unsigned long)sys.mutexes,
+            (unsigned)sys.resources_initialized,
+            (unsigned)sys.resources_started,
+            (unsigned)sys.resources_failed,
+            (unsigned long)sys.resources_failed_mask,
+            (unsigned long)sys.rx_ring_bytes,
+            (unsigned long)sys.tx_ring_bytes);
+        return PROTO_OK;
+    }
+    if (strcmp(section, "PROTOCOL") == 0) {
+        route_service_stats_t st;
+        uint32_t rxl;
+        uint32_t txl;
+        uint32_t txf;
+        uint32_t txd;
+        uint32_t txt;
+        uint32_t key;
+        bool telemetry;
+        bool debug_on;
+        uint32_t rx_bad;
+
+        key = mission_lock();
+        st = s_stats;
+        rxl = s_protocol_debug.rx_loops;
+        txl = s_protocol_debug.tx_loops;
+        txf = s_protocol_debug.tx_frames;
+        txd = s_protocol_debug.tx_done;
+        txt = s_protocol_debug.tx_timeouts;
+        telemetry = s_telemetry_enabled;
+        debug_on = s_protocol_debug.enabled;
+        mission_unlock(key);
+        rx_bad = st.rx_bad_frame + st.rx_bad_version +
+                 st.rx_overflow_frames;
+        (void)snprintf(
+            s_fields, sizeof(s_fields),
+            "GET|PROTOCOL|ms=%lu|tel=%u|dbg=%u|rxl=%lu|txl=%lu|rxb=%lu|"
+            "rxo=%lu|rxc=%lu|rxbf=%lu|txf=%lu|txd=%lu|txt=%lu|txdr=%lu",
+            (unsigned long)now_ms, telemetry ? 1U : 0U,
+            debug_on ? 1U : 0U, (unsigned long)rxl, (unsigned long)txl,
+            (unsigned long)st.rx_bytes, (unsigned long)st.rx_frames_ok,
+            (unsigned long)st.rx_bad_crc, (unsigned long)rx_bad,
+            (unsigned long)txf, (unsigned long)txd, (unsigned long)txt,
+            (unsigned long)st.tx_control_dropped);
+        return PROTO_OK;
+    }
+    if (strcmp(section, "MEMORY") == 0) {
+        route_car_debug_system_t sys;
+
+        debug_read_system(&sys);
+        (void)snprintf(
+            s_fields, sizeof(s_fields),
+            "GET|MEMORY|heap_valid=%u|heap_total=%lu|heap_used=%lu|"
+            "heap_free=%lu|heap_max=%lu|static_buf=%lu|ram_limit=%lu",
+            sys.heap_valid ? 1U : 0U,
+            (unsigned long)sys.heap_total_bytes,
+            (unsigned long)sys.heap_used_bytes,
+            (unsigned long)sys.heap_free_bytes,
+            (unsigned long)sys.heap_max_free_node,
+            (unsigned long)sys.static_buffer_bytes,
+            (unsigned long)sys.ram_limit_bytes);
+        return PROTO_OK;
+    }
+    if (strcmp(section, "BOOT") == 0) {
+        route_car_debug_system_t sys;
+        const char *boot;
+
+        debug_read_system(&sys);
+        boot = sys.boot_ok ? "ok" : (sys.boot_failed ? "fail" : "init");
+        (void)snprintf(
+            s_fields, sizeof(s_fields),
+            "GET|BOOT|build=%lu|debug_on=%u|reset_flags=0x%08lX|"
+            "reset_reason=%s|boot=%s|stage=%s|error=%s|rc=%ld|mask=0x%08lX",
+            (unsigned long)sys.debug_build,
+            debug_runtime_enabled() ? 1U : 0U,
+            (unsigned long)sys.reset_flags, sys.reset_reason, boot,
+            sys.boot_stage, sys.boot_error, (long)sys.boot_rc,
+            (unsigned long)sys.boot_resource_mask);
+        return PROTO_OK;
+    }
+    return PROTO_ERR_BAD_ACTION;
+}
+
+static void handle_debug(char **args, uint32_t argc, uint64_t active,
+                         uint64_t session, uint32_t request, uint32_t body_len,
+                         uint32_t now_ms)
+{
+    if (argc < 1U) {
+        send_error(error_response_session(session), request, "DEBUG",
+                   PROTO_ERR_BAD_FRAME);
+        return;
+    }
+    if (strcmp(args[0], "ON") == 0) {
+        if (argc != 1U) {
+            send_error(active, request, "DEBUG", PROTO_ERR_BAD_FRAME);
+            return;
+        }
+        debug_runtime_set_enabled(true);
+        send_ok(active, request, "DEBUG", "ON|1", false, body_len, false, 0U,
+                0U);
+        ++s_stats.rx_frames_ok;
+        return;
+    }
+    if (strcmp(args[0], "OFF") == 0) {
+        if (argc != 1U) {
+            send_error(active, request, "DEBUG", PROTO_ERR_BAD_FRAME);
+            return;
+        }
+        debug_runtime_set_enabled(false);
+        send_ok(active, request, "DEBUG", "OFF|0", false, body_len, false, 0U,
+                0U);
+        ++s_stats.rx_frames_ok;
+        return;
+    }
+    if (strcmp(args[0], "GET") == 0) {
+        protocol_error_t err;
+
+        if (argc != 2U) {
+            send_error(active, request, "DEBUG", PROTO_ERR_BAD_FRAME);
+            return;
+        }
+        err = debug_build_query(args[1], now_ms);
+        if (err != PROTO_OK) {
+            send_error(active, request, "DEBUG", err);
+            return;
+        }
+        send_ok(active, request, "DEBUG", s_fields, false, body_len, false, 0U,
+                0U);
+        ++s_stats.rx_frames_ok;
+        return;
+    }
+    send_error(active, request, "DEBUG", PROTO_ERR_BAD_ACTION);
+}
+#endif /* ROUTE_CAR_DEBUG */
+
+/* ------------------------------------------------------------------------- */
 /* Frame dispatch                                                             */
 /* ------------------------------------------------------------------------- */
 
@@ -1298,6 +1573,42 @@ static void process_frame(char *line, uint32_t len, uint32_t now_ms)
                 0U);
         ++s_stats.rx_frames_ok;
         return;
+    }
+
+    if (strcmp(verb, "DEBUG") == 0) {
+#if !ROUTE_CAR_DEBUG
+        send_debug_disabled(error_response_session(session), request);
+        return;
+#else
+        uint64_t active_session = get_active_session();
+        route_cache_entry_t *ce;
+
+        if (session != 0U &&
+            (active_session == 0U || session != active_session)) {
+            send_error(error_response_session(session), request, verb,
+                       PROTO_ERR_BAD_SESSION);
+            return;
+        }
+        ce = cache_find(request);
+        if (ce != NULL) {
+            if (!input_matches(ce, body_len)) {
+                ++s_stats.request_conflicts;
+                send_error(error_response_session(session), request, verb,
+                           PROTO_ERR_REQUEST_CONFLICT);
+                return;
+            }
+            ++s_stats.request_conflicts;
+            send_error(active_session, request, verb,
+                       PROTO_ERR_REQUEST_CONFLICT);
+            return;
+        }
+        if (request > s_high_water) {
+            s_high_water = request;
+        }
+        handle_debug(args, argc, active_session, session, request, body_len,
+                     now_ms);
+        return;
+#endif
     }
 
     active = get_active_session();
@@ -1641,6 +1952,7 @@ void route_service_poll(uint32_t now_ms)
     uint8_t byte;
     uint32_t drained = 0U;
 
+    ++s_protocol_debug.rx_loops;
     while (drained < 128U && route_port_rx_read(&byte)) {
         route_service_feed_byte(byte, now_ms);
         ++drained;
@@ -1701,7 +2013,7 @@ static void handle_tx_done(const char *line, uint32_t len, bool control,
 }
 
 static void tx_begin_line(const uint8_t *line, uint32_t len, bool control,
-                          uint32_t now_ms)
+                          bool debug_frame, uint32_t now_ms)
 {
     memcpy(s_tx.line, line, len);
     if (len < sizeof(s_tx.line)) {
@@ -1713,12 +2025,86 @@ static void tx_begin_line(const uint8_t *line, uint32_t len, bool control,
     s_tx.written = 0U;
     s_tx.start_ms = now_ms;
     s_tx.active = true;
+    s_protocol_debug.tx_is_debug = debug_frame;
     if (len > 0U) {
         uint32_t accepted =
             route_port_uart_write((const uint8_t *)s_tx.line, len);
         s_tx.written = accepted;
+        ++s_protocol_debug.tx_frames;
     }
 }
+
+#if ROUTE_CAR_DEBUG
+static bool debug_health_due(uint32_t now_ms)
+{
+    uint32_t key;
+    bool due = false;
+
+    key = mission_lock();
+    if (s_protocol_debug.enabled &&
+        (!s_protocol_debug.health_have_time ||
+         (uint32_t)(now_ms - s_protocol_debug.last_health_ms) >=
+             ROUTE_CAR_DEBUG_HEALTH_PERIOD_MS)) {
+        s_protocol_debug.health_have_time = true;
+        s_protocol_debug.last_health_ms = now_ms;
+        due = true;
+    }
+    mission_unlock(key);
+    return due;
+}
+
+static void debug_emit_health(uint32_t now_ms)
+{
+    uart1_port_stats_t uart;
+    route_service_stats_t st;
+    uint32_t rxl;
+    uint32_t txl;
+    uint32_t txf;
+    uint32_t txd;
+    uint32_t txt;
+    uint64_t session;
+    uint32_t key;
+    uint32_t irq_err;
+    uint32_t tx_drop;
+    uint32_t rx_bad;
+    int written;
+
+    debug_read_uart_stats(&uart);
+    key = mission_lock();
+    st = s_stats;
+    rxl = s_protocol_debug.rx_loops;
+    txl = s_protocol_debug.tx_loops;
+    txf = s_protocol_debug.tx_frames;
+    txd = s_protocol_debug.tx_done;
+    txt = s_protocol_debug.tx_timeouts;
+    session = s_session;
+    mission_unlock(key);
+
+    irq_err = uart.rx_overflow + uart.rx_overrun + uart.rx_framing_error +
+              uart.rx_noise_error + uart.rx_parity_error;
+    tx_drop = uart.tx_dropped + st.tx_control_dropped;
+    rx_bad = st.rx_bad_frame + st.rx_bad_version + st.rx_overflow_frames;
+    (void)snprintf(
+        s_tx_payload, sizeof(s_tx_payload),
+        "EVENT|DEBUG|HEALTH|ms=%lu|irx=%lu|ierr=%lu|rxl=%lu|txl=%lu|"
+        "rxb=%lu|rxo=%lu|rxc=%lu|rxbf=%lu|txf=%lu|txd=%lu|txt=%lu|txdr=%lu",
+        (unsigned long)now_ms, (unsigned long)uart.rx_accepted,
+        (unsigned long)irq_err, (unsigned long)rxl, (unsigned long)txl,
+        (unsigned long)st.rx_bytes, (unsigned long)st.rx_frames_ok,
+        (unsigned long)st.rx_bad_crc, (unsigned long)rx_bad,
+        (unsigned long)txf, (unsigned long)txd, (unsigned long)txt,
+        (unsigned long)tx_drop);
+    written = (int)protocol_encode_frame(s_tx_frame, sizeof(s_tx_frame),
+                                         session, 0U, s_tx_payload);
+    if (written <= 0) {
+        ++s_protocol_debug.health_dropped;
+        return;
+    }
+    tx_begin_line((const uint8_t *)s_tx_frame, (uint32_t)written, false, true,
+                  now_ms);
+    ++s_protocol_debug.health_sent;
+}
+#endif /* ROUTE_CAR_DEBUG */
 
 static void maybe_emit_telemetry(uint32_t now_ms)
 {
@@ -1775,21 +2161,28 @@ void route_service_tx_poll(uint32_t now_ms)
     uint8_t line[ROUTE_PORT_LINE_MAX];
     uint32_t len = 0U;
 
+    ++s_protocol_debug.tx_loops;
     if (s_tx.active) {
         uint32_t completed =
             route_port_tx_completed() - s_tx.start_completed;
         if (s_tx.written >= s_tx.len && completed >= s_tx.len) {
             handle_tx_done(s_tx.line, s_tx.len, s_tx.is_control, true, now_ms);
             s_tx.active = false;
+            s_protocol_debug.tx_is_debug = false;
+            ++s_protocol_debug.tx_done;
             return;
         }
         if ((int32_t)(now_ms - s_tx.start_ms) >=
             (int32_t)ROUTE_SERVICE_ACK_TIMEOUT_MS) {
-            if (!s_tx.is_control) {
+            if (s_protocol_debug.tx_is_debug) {
+                ++s_protocol_debug.health_dropped;
+            } else if (!s_tx.is_control) {
                 ++s_stats.telemetry_dropped;
             }
             handle_tx_done(s_tx.line, s_tx.len, s_tx.is_control, false, now_ms);
             s_tx.active = false;
+            s_protocol_debug.tx_is_debug = false;
+            ++s_protocol_debug.tx_timeouts;
             return;
         }
         if (s_tx.written < s_tx.len) {
@@ -1801,21 +2194,27 @@ void route_service_tx_poll(uint32_t now_ms)
         return;
     }
     if (priority_take_line(line, &len)) {
-        tx_begin_line(line, len, true, now_ms);
+        tx_begin_line(line, len, true, false, now_ms);
         return;
     }
     if (route_port_tx_control_get(line, &len)) {
-        tx_begin_line(line, len, true, now_ms);
+        tx_begin_line(line, len, true, false, now_ms);
         return;
     }
     if (route_port_tx_telemetry_get(line, &len)) {
-        tx_begin_line(line, len, false, now_ms);
+        tx_begin_line(line, len, false, false, now_ms);
         return;
     }
     maybe_emit_telemetry(now_ms);
     if (route_port_tx_telemetry_get(line, &len)) {
-        tx_begin_line(line, len, false, now_ms);
+        tx_begin_line(line, len, false, false, now_ms);
+        return;
     }
+#if ROUTE_CAR_DEBUG
+    if (debug_health_due(now_ms)) {
+        debug_emit_health(now_ms);
+    }
+#endif
 }
 
 void route_service_init(void)
@@ -1833,6 +2232,7 @@ void route_service_init(void)
     s_priority_len = 0U;
     s_priority_state = (uint8_t)ROUTE_PRIORITY_FREE;
     memset(&s_stats, 0, sizeof(s_stats));
+    memset(&s_protocol_debug, 0, sizeof(s_protocol_debug));
     s_cache_next = 0U;
     s_deferred_count = 0U;
     s_high_water = 0U;
@@ -1845,6 +2245,7 @@ void route_service_init(void)
     key = mission_lock();
     s_session = 0U;
     s_telemetry_enabled = true;
+    s_protocol_debug.enabled = (ROUTE_CAR_DEBUG != 0);
     mission_unlock(key);
     route_store_init();
     mission_init();
@@ -1861,6 +2262,26 @@ void route_service_get_stats(route_service_stats_t *out)
     *out = s_stats;
     mission_unlock(key);
 }
+
+#ifdef ROUTE_CAR_HOST_TEST
+void route_service_test_set_debug_stats(const route_service_stats_t *stats,
+                                        uint32_t rx_loops, uint32_t tx_loops,
+                                        uint32_t tx_frames, uint32_t tx_done,
+                                        uint32_t tx_timeouts)
+{
+    uint32_t key = mission_lock();
+
+    if (stats != NULL) {
+        s_stats = *stats;
+    }
+    s_protocol_debug.rx_loops = rx_loops;
+    s_protocol_debug.tx_loops = tx_loops;
+    s_protocol_debug.tx_frames = tx_frames;
+    s_protocol_debug.tx_done = tx_done;
+    s_protocol_debug.tx_timeouts = tx_timeouts;
+    mission_unlock(key);
+}
+#endif
 
 void route_service_set_telemetry_enabled(bool enabled)
 {

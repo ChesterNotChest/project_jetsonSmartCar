@@ -6,7 +6,7 @@
 
 ## What Changes
 
-- 将 `motor_oen_fix.patch` 的 TMR2/4/9 CCTRL 通道使能校验与 OEN 删除落入 `route_car` 电机驱动，初始化失败保持四轮停车且不创建驱动线程。
+- 将 `motor_oen_fix.patch` 的通用定时器 CCTRL 通道校验与 OEN 修正落入 `route_car` 电机驱动，并按 `iCar.bin` MMIO 分析把物理通道按 iCar id0..id3 修正为 TMR4/PD14-15、TMR9/PE5-6、TMR2/PA0-1、TMR1/CH1+CH2C PE9-10；TMR1 高级定时器启用并校验主输出 OEN，TMR2/4/9 不加 OEN，移除 PB10/PB11 与 `TMR2_MUX_10`，初始化失败保持四轮停车且不创建驱动线程。
 - 建立 FL/FR/RL/RR 到 M1..M4 的映射表、独立 `motor_sign` 与 `encoder_sign`，复用四路 EXINT 强向量与 32 位带符号增量短临界区读清，逐轮排查历史停轮并验证四轮响应。
 - 在 01 的运动线程中实现 10 ms 初值周期的四轮速度闭环与编码器里程计，按 MCU 单调时间先按 tick 频率换算毫秒再计算实际 dt；`motion_cmd_straight` 接收目标朝向并加入限幅航向误差修正，PI 反馈使用正确单位并保留余数或采用浮点累计，暴露最大控制间隔与过载状态。
 - 实现麦轮前进与原地转向等效几何标定：逐轮 `counts_per_m`、前进比例、转向等效轨距与转向比例系数；按尺量和角标完成 1 米直线与 90° 转角各五次实测，最终基准采用 04 任务路线，参数迭代使用 02 闭环距离/角度标定动作。

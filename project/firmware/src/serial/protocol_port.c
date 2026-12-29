@@ -8,6 +8,7 @@
 
 #include "cmsis_os2.h"
 #include "motion/calibration.h"
+#include "motion/motion_control.h"
 #include "platform/calibration_persist.h"
 #include "platform/route_car_resources.h"
 #include "serial/uart1_port.h"
@@ -206,6 +207,21 @@ int route_port_calibration_dispatch(const char *action,
     }
     memset(out, 0, sizeof(*out));
     memset(&cr, 0, sizeof(cr));
+    if (strcmp(action, "GET") == 0 && arg_count == 1U && args && args[0] &&
+        strcmp(args[0], "STALL") == 0) {
+        motion_wheel_state_t wheels[MOTION_WHEEL_COUNT];
+        unsigned mask = 0U;
+        motion_get_wheel_state(wheels);
+        for (unsigned i = 0; i < MOTION_WHEEL_COUNT; ++i) {
+            if (wheels[i].no_count) {
+                mask |= 1U << i;
+            }
+        }
+        out->ok = true;
+        (void)snprintf(out->action_name, sizeof(out->action_name), "GET");
+        (void)snprintf(out->payload, sizeof(out->payload), "STALL|%u", mask);
+        return 0;
+    }
     if (strcmp(action, "SAVE") == 0 || strcmp(action, "LOAD") == 0 ||
         strcmp(action, "DEFAULTS") == 0) {
         /* Write persistence is executed only on the motion thread through

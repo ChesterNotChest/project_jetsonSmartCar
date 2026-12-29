@@ -53,6 +53,13 @@ class InteropBase(unittest.TestCase):
 
 
 class HandshakeAndCalibrationTests(InteropBase):
+    def test_stall_mask_is_read_only(self) -> None:
+        session = self.start()
+        before = session.must_ok("STATUS").response.fields
+        reply = session.must_ok("CALIBRATE", ["GET", "STALL"]).response
+        self.assertEqual(reply.fields, ("CALIBRATE", "GET", "STALL", "0"))
+        self.assertEqual(session.must_ok("STATUS").response.fields, before)
+
     def test_handshake_status_open_and_request_idempotency(self) -> None:
         session = self.start(handshake=False)
         zero_rid = session.alloc_request()

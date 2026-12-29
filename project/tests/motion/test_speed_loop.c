@@ -296,9 +296,65 @@ static int test_stop_coast_and_settle_threshold(void)
     return 0;
 }
 
+static int test_low_speed_breakaway(void)
+{
+    motion_wheel_state_t w[4];
+    const int32_t moving[4] = {-2, 2, -2, 2};
+    const int32_t partial[4] = {-2, 2, 0, 2};
+    motion_calibration_summary_t summary;
+    int first_motion = 0;
+    CHECK(setup_motion() == 0);
+    motion_cmd_turn(20000);
+    /* Test plant: static friction holds the wheels until PWM reaches 1900. */
+    for (int ms = 10; ms <= 500; ms += 10) {
+        test_step_ms(10U);
+        motion_get_wheel_state(w);
+        if (w[1].pwm_out >= 1900) {
+            first_motion = ms;
+            break;
+        }
+    }
+    printf("20 deg/s breakaway at %d ms (0 = stalled)\n", first_motion);
+    CHECK(first_motion > 80 && first_motion <= 280);
+    CHECK(w[0].pwm_out <= -1900 && w[1].pwm_out <= 2200);
+    test_inject_logical(partial);
+    test_step_ms(10U);
+    motion_get_wheel_state(w);
+    CHECK(w[1].pwm_out < 1900 && w[1].nonzero_request_ms == 0U);
+    CHECK(w[2].pwm_out <= -1900 && w[2].nonzero_request_ms > 0U);
+    test_inject_logical(moving);
+    test_step_ms(10U);
+    motion_get_wheel_state(w);
+    CHECK(w[2].pwm_out > -1900 && w[2].nonzero_request_ms == 0U);
+    motion_cmd_turn(-20000);
+    test_step_ms(10U);
+    motion_get_wheel_state(w);
+    CHECK(w[0].pwm_out > 850 && w[1].pwm_out < -850);
+    motion_cmd_stop();
+    test_step_ms(10U);
+    CHECK(all_outputs_low());
+
+    CHECK(setup_motion() == 0);
+    motion_cmd_turn(20000);
+    for (int i = 0; i < 50; i++) {
+        test_inject_logical(partial);
+        test_step_ms(10U);
+        motion_get_calibration_summary(&summary);
+        if (i < 49) {
+            CHECK(summary.fault == MOTION_FAULT_NONE);
+        }
+    }
+    CHECK(summary.fault == MOTION_FAULT_WHEEL_NO_COUNT);
+    CHECK(all_outputs_low());
+    motion_get_wheel_state(w);
+    CHECK(w[2].no_count && !w[0].no_count && !w[1].no_count && !w[3].no_count);
+    return 0;
+}
+
 int main(void)
 {
-    if (test_straight_clamp_and_stop() != 0 ||
+    if (test_low_speed_breakaway() != 0 ||
+        test_straight_clamp_and_stop() != 0 ||
         test_turn_geometry_and_stop() != 0 ||
         test_heading_correction_limit() != 0 ||
         test_speed_deadzone() != 0 ||

@@ -1775,9 +1775,10 @@ def verify(args: argparse.Namespace) -> dict[str, Any]:
         },
     )
 
-    # ---- motor OEN misuse / CCTRL mask gate --------------------------------
+    # ---- motor TMR1 OEN / CCTRL mask / iCar pin mapping gate ----------------
     motor_c_path = installed_src / "motion/motor_driver.c"
     motor_h_path = installed_src / "motion/motor_driver.h"
+    board_c_path = installed_src / "platform/board_init.c"
     motor_source_text = ""
     for motor_path in (motor_c_path, motor_h_path):
         if motor_path.is_file():
@@ -1785,19 +1786,37 @@ def verify(args: argparse.Namespace) -> dict[str, Any]:
                 motor_path.read_text(encoding="utf-8", errors="replace")
             )
             motor_source_text += "\n"
-    oen_source_tokens = [
+    board_source_text = ""
+    if board_c_path.is_file():
+        board_source_text = strip_c_comments(
+            board_c_path.read_text(encoding="utf-8", errors="replace")
+        )
+    motor_legacy_tokens = [
         token
-        for token in ("tmr_output_enable", "brk_bit", "->oen", ".oen")
-        if token in motor_source_text.lower()
+        for token in ("TMR2_MUX_10", "PB10", "PB11")
+        if token in motor_source_text
     ]
-    if re.search(r"\bOEN\b", motor_source_text):
-        oen_source_tokens.append("OEN")
+    board_legacy_tokens = [
+        token for token in ("PB10", "PB11") if token in board_source_text
+    ]
+    required_tmr1_tokens = (
+        "TMR1_MUX_11",
+        "CRM_TMR1_PERIPH_CLOCK",
+        "tmr_output_enable(TMR1",
+        "brk_bit.oen",
+    )
+    missing_tmr1_tokens = [
+        token for token in required_tmr1_tokens if token not in motor_source_text
+    ]
+    general_timer_oen_calls = [
+        tmr
+        for tmr in ("TMR2", "TMR4", "TMR9")
+        if f"tmr_output_enable({tmr}" in motor_source_text
+    ]
     motor_symbol_names = set(nm_symbols) | {
         s["name"] for s in elf_symbols if s["ndx"] != "UND"
     }
-    oen_elf_symbols = sorted(
-        name for name in motor_symbol_names if "tmr_output_enable" in name.lower()
-    )
+    has_tmr1_oen_symbol = "tmr_output_enable" in motor_symbol_names
     motor_func_names = sorted(
         {
             name
@@ -1819,9 +1838,9 @@ def verify(args: argparse.Namespace) -> dict[str, Any]:
     for match in re.finditer(r"#(\d+)\b", motor_disasm):
         motor_numeric_constants.add(int(match.group(1), 10))
     required_cctrl_masks = {
-        "0x1111": 0x1111,
-        "0x1100": 0x1100,
-        "0x0011": 0x0011,
+        "0x00c3": 0x00C3,
+        "0x0033": 0x0033,
+        "0x3300": 0x3300,
     }
     missing_cctrl_masks = [
         label
@@ -1830,10 +1849,18 @@ def verify(args: argparse.Namespace) -> dict[str, Any]:
     ]
     add_check(
         "motor_driver_uses_cctrl_masks_and_no_oen_misuse",
-        not oen_source_tokens and not oen_elf_symbols and not missing_cctrl_masks,
+        not motor_legacy_tokens
+        and not board_legacy_tokens
+        and not missing_tmr1_tokens
+        and not general_timer_oen_calls
+        and has_tmr1_oen_symbol
+        and not missing_cctrl_masks,
         {
-            "source_oen_tokens": oen_source_tokens,
-            "elf_oen_symbols": oen_elf_symbols,
+            "source_legacy_tokens": motor_legacy_tokens,
+            "board_legacy_tokens": board_legacy_tokens,
+            "missing_tmr1_tokens": missing_tmr1_tokens,
+            "general_timer_oen_calls": general_timer_oen_calls,
+            "has_tmr1_oen_symbol": has_tmr1_oen_symbol,
             "motor_functions": motor_func_names,
             "required_cctrl_masks": sorted(required_cctrl_masks),
             "missing_cctrl_masks": missing_cctrl_masks,

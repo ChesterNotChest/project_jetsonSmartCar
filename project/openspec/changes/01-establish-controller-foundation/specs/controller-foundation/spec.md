@@ -113,12 +113,12 @@
 
 ### Requirement: 资源冲突表与引脚归属
 
-系统 SHALL 在资源表中登记每个外设、定时器、中断向量、GPIO 引脚与 RTOS 对象的唯一所有者，覆盖 TMR2/4/9 电机 PWM、四路 EXINT 编码器、USART1、ADC2 通道与 PC8、TMR3 脉冲定时、PC1 状态 LED 和 SysTick；构建检查 SHALL 验证不存在重复初始化与重复中断处理。
+系统 SHALL 在资源表中登记每个外设、定时器、中断向量、GPIO 引脚与 RTOS 对象的唯一所有者，覆盖 TMR1/2/4/9 电机 PWM（TMR1 为高级定时器，仅其使用主输出 OEN）、四路 EXINT 编码器、USART1、ADC2 通道与 PC8、TMR3 脉冲定时、PC1 状态 LED 和 SysTick；构建检查 SHALL 验证不存在重复初始化与重复中断处理。
 
 #### Scenario: 资源表覆盖全部外设
 
 - **WHEN** 核对资源表与 `route_car` 源码
-- **THEN** TMR2 CH1/2 PA0/PA1、TMR2 CH3/4 PB10/PB11、TMR4 CH3/4 PD14/PD15、TMR9 CH1/2 PE5/PE6、PA2/PA3、PB0/PB1、PB13/PB12、PB9/PB8、USART1 PA9/PA10、ADC2 CH4 PA4、ADC2 CH6 PA6、PC8、PC1、TMR3 与 SysTick 各有唯一归属和初始化入口
+- **THEN** TMR4 CH3/4 PD14/PD15（M1/id0）、TMR9 CH1/2 PE5/PE6（M2/id1）、TMR2 CH1/2 PA0/PA1（M3/id2，默认映射且无 `TMR2_MUX_10`）、TMR1 CH1/CH2C PE9/PE10（M4/id3，`TMR1_MUX_11` 与 OEN）、M1/id0 PB14/PB15、M2/id1 PB8/PB9、M3/id2 PA2/PA3、M4/id3 PB0/PB1（对应 EXINT15_10 line14、EXINT9_5 line8、EXINT2 line2、EXINT0 line0，按 iCar.bin id0..id3 通道对）、USART1 PA9/PA10、ADC2 CH4 PA4、ADC2 CH6 PA6、PC8、PC1、TMR3 与 SysTick 各有唯一归属和初始化入口，PB10/PB11 与旧编码器 PB13/PB12 不登记为当前占用
 
 #### Scenario: 中断向量唯一
 
@@ -128,7 +128,7 @@
 #### Scenario: 引脚与定时器复用无冲突
 
 - **WHEN** 汇总 GPIO 复用与定时器使用配置
-- **THEN** 电机、编码器、串口、ADC、LED 与脉冲定时所用引脚和定时器互不重叠，TMR2/4/9 使用 CCTRL 通道使能位校验，TMR3 保留给 PM2.5 脉冲时序
+- **THEN** 电机、编码器、串口、ADC、LED 与脉冲定时所用引脚和定时器互不重叠，TMR2/4/9 使用 CCTRL 通道使能/极性位校验且不调用 `tmr_output_enable`，TMR1 使用 `TMR1_MUX_11`、CH1+CH2C 配置、CCTRL 与主输出 OEN 校验，TMR3 保留给 PM2.5 脉冲时序
 
 ### Requirement: 独立可复现构建
 

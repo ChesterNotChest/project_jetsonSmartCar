@@ -5,9 +5,9 @@
   "ground": "室内平整地砖，约 2x2 米场地",
   "load": "整车含电池与传感器，满电",
   "firmware_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
-  "wheel_map": {"fl": 1, "fr": 2, "rl": 3, "rr": 4},
-  "encoder_sign": {"fl": 1, "fr": 1, "rl": 1, "rr": 1},
-  "motor_sign": {"fl": 1, "fr": 1, "rl": 1, "rr": 1},
+  "wheel_map": {"fl": 1, "fr": 3, "rl": 2, "rr": 4},
+  "encoder_sign": {"fl": -1, "fr": 1, "rl": 1, "rr": 1},
+  "motor_sign": {"fl": -1, "fr": -1, "rl": 1, "rr": -1},
   "wheels": {
     "fl": {"counts_per_m": 5000, "pwm_start": 200, "pwm_deadzone": 0, "speed_deadzone_mm_s": 0},
     "fr": {"counts_per_m": 5000, "pwm_start": 200, "pwm_deadzone": 0, "speed_deadzone_mm_s": 0},

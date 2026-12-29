@@ -116,6 +116,22 @@ static inline void test_inject_physical(uint8_t channel, int32_t steps)
 
     switch (channel) {
         case 0U:
+            port_a = GPIOB;
+            port_b = GPIOB;
+            pin_a = GPIO_PINS_14;
+            pin_b = GPIO_PINS_15;
+            line = EXINT_LINE_14;
+            handler = EXINT15_10_IRQHandler;
+            break;
+        case 1U:
+            port_a = GPIOB;
+            port_b = GPIOB;
+            pin_a = GPIO_PINS_8;
+            pin_b = GPIO_PINS_9;
+            line = EXINT_LINE_8;
+            handler = EXINT9_5_IRQHandler;
+            break;
+        case 2U:
             port_a = GPIOA;
             port_b = GPIOA;
             pin_a = GPIO_PINS_2;
@@ -123,29 +139,13 @@ static inline void test_inject_physical(uint8_t channel, int32_t steps)
             line = EXINT_LINE_2;
             handler = EXINT2_IRQHandler;
             break;
-        case 1U:
+        default:
             port_a = GPIOB;
             port_b = GPIOB;
             pin_a = GPIO_PINS_0;
             pin_b = GPIO_PINS_1;
             line = EXINT_LINE_0;
             handler = EXINT0_IRQHandler;
-            break;
-        case 2U:
-            port_a = GPIOB;
-            port_b = GPIOB;
-            pin_a = GPIO_PINS_13;
-            pin_b = GPIO_PINS_12;
-            line = EXINT_LINE_13;
-            handler = EXINT15_10_IRQHandler;
-            break;
-        default:
-            port_a = GPIOB;
-            port_b = GPIOB;
-            pin_a = GPIO_PINS_9;
-            pin_b = GPIO_PINS_8;
-            line = EXINT_LINE_9;
-            handler = EXINT9_5_IRQHandler;
             break;
     }
     if (positive) {

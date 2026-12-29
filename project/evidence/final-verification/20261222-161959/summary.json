@@ -1,0 +1,104 @@
+﻿{
+    "project_root":  "E:\\project_jetsonSmartCar\\project",
+    "linux_root":  "/mnt/e/project_jetsonSmartCar/project",
+    "completed_at":  "2026-12-22T16:25:59.8946551+08:00",
+    "passed":  false,
+    "steps":  [
+                  {
+                      "name":  "00-openspec-validate-strict.log",
+                      "command":  "openspec validate --all --strict",
+                      "exit_code":  0,
+                      "log":  "00-openspec-validate-strict.log",
+                      "started":  "2026-12-22T16:20:48.4237211+08:00",
+                      "finished":  "2026-12-22T16:20:49.9247797+08:00"
+                  },
+                  {
+                      "name":  "02-course-integrity-record.log",
+                      "command":  "E:\\project_jetsonSmartCar\\project\\.venv\\Scripts\\python.exe tests/check_course_integrity.py record",
+                      "exit_code":  0,
+                      "log":  "02-course-integrity-record.log",
+                      "started":  "2026-12-22T16:20:49.9354526+08:00",
+                      "finished":  "2026-12-22T16:20:50.6459847+08:00"
+                  },
+                  {
+                      "name":  "03-wsl-host-all.log",
+                      "command":  "wsl.exe -d Ubuntu --exec python3 /mnt/e/project_jetsonSmartCar/project/tests/run_all.py",
+                      "exit_code":  0,
+                      "log":  "03-wsl-host-all.log",
+                      "started":  "2026-12-22T16:20:50.6547674+08:00",
+                      "finished":  "2026-12-22T16:22:59.1903808+08:00"
+                  },
+                  {
+                      "name":  "04-windows-editor-tests.log",
+                      "command":  "E:\\project_jetsonSmartCar\\project\\.venv\\Scripts\\python.exe tests/editor/run_host_tests.py --evidence-dir evidence/host/editor",
+                      "exit_code":  0,
+                      "log":  "04-windows-editor-tests.log",
+                      "started":  "2026-12-22T16:22:59.1975698+08:00",
+                      "finished":  "2026-12-22T16:23:57.5231107+08:00"
+                  },
+                  {
+                      "name":  "05-wsl-prepare-workspace.log",
+                      "command":  "wsl.exe -d Ubuntu --exec bash /mnt/e/project_jetsonSmartCar/project/firmware/scripts/prepare_workspace.sh",
+                      "exit_code":  0,
+                      "log":  "05-wsl-prepare-workspace.log",
+                      "started":  "2026-12-22T16:23:57.5291887+08:00",
+                      "finished":  "2026-12-22T16:24:58.5115458+08:00"
+                  },
+                  {
+                      "name":  "06-wsl-ram-overflow.log",
+                      "command":  "wsl.exe -d Ubuntu --exec bash /mnt/e/project_jetsonSmartCar/project/tests/build/test_ram_overflow.sh",
+                      "exit_code":  0,
+                      "log":  "06-wsl-ram-overflow.log",
+                      "started":  "2026-12-22T16:24:58.5202652+08:00",
+                      "finished":  "2026-12-22T16:25:00.5532964+08:00"
+                  },
+                  {
+                      "name":  "07-wsl-stack-usage.log",
+                      "command":  "wsl.exe -d Ubuntu --exec python3 /mnt/e/project_jetsonSmartCar/project/firmware/scripts/check_stack_usage.py --root /home/chest/ohos-route-car --project-root /mnt/e/project_jetsonSmartCar/project",
+                      "exit_code":  0,
+                      "log":  "07-wsl-stack-usage.log",
+                      "started":  "2026-12-22T16:25:00.5665912+08:00",
+                      "finished":  "2026-12-22T16:25:04.4329725+08:00"
+                  },
+                  {
+                      "name":  "08-wsl-diagnostic-build.log",
+                      "command":  "wsl.exe -d Ubuntu --exec bash /mnt/e/project_jetsonSmartCar/project/firmware/scripts/build_diagnostic.sh",
+                      "exit_code":  0,
+                      "log":  "08-wsl-diagnostic-build.log",
+                      "started":  "2026-12-22T16:25:04.4381371+08:00",
+                      "finished":  "2026-12-22T16:25:27.5974393+08:00"
+                  },
+                  {
+                      "name":  "09-wsl-release-build.log",
+                      "command":  "wsl.exe -d Ubuntu --exec bash /mnt/e/project_jetsonSmartCar/project/firmware/scripts/build_route_car.sh",
+                      "exit_code":  0,
+                      "log":  "09-wsl-release-build.log",
+                      "started":  "2026-12-22T16:25:27.6037281+08:00",
+                      "finished":  "2026-12-22T16:25:38.0526605+08:00"
+                  },
+                  {
+                      "name":  "10-wsl-reproducibility.log",
+                      "command":  "wsl.exe -d Ubuntu --exec python3 /mnt/e/project_jetsonSmartCar/project/tests/check_reproducible_build.py",
+                      "exit_code":  0,
+                      "log":  "10-wsl-reproducibility.log",
+                      "started":  "2026-12-22T16:25:38.0588071+08:00",
+                      "finished":  "2026-12-22T16:25:59.0244148+08:00"
+                  },
+                  {
+                      "name":  "11-course-integrity-verify.log",
+                      "command":  "E:\\project_jetsonSmartCar\\project\\.venv\\Scripts\\python.exe tests/check_course_integrity.py verify",
+                      "exit_code":  1,
+                      "log":  "11-course-integrity-verify.log",
+                      "started":  "2026-12-22T16:25:59.0292196+08:00",
+                      "finished":  "2026-12-22T16:25:59.7746530+08:00"
+                  },
+                  {
+                      "name":  "12-write-delivery-evidence.log",
+                      "command":  "E:\\project_jetsonSmartCar\\project\\.venv\\Scripts\\python.exe tests/write_delivery_evidence.py",
+                      "exit_code":  1,
+                      "log":  "12-write-delivery-evidence.log",
+                      "started":  "2026-12-22T16:25:59.7793302+08:00",
+                      "finished":  "2026-12-22T16:25:59.8926212+08:00"
+                  }
+              ]
+}

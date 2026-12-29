@@ -30,6 +30,18 @@ uint16_t protocol_crc16(const uint8_t *data, size_t len)
     return crc;
 }
 
+static void format_session_hex(char out[17], uint64_t session)
+{
+    static const char digits[] = "0123456789ABCDEF";
+    int i;
+
+    for (i = 15; i >= 0; --i) {
+        out[i] = digits[(uint32_t)(session & 0x0FULL)];
+        session >>= 4;
+    }
+    out[16] = '\0';
+}
+
 const char *protocol_error_name(protocol_error_t error)
 {
     switch (error) {
@@ -217,6 +229,7 @@ size_t protocol_encode_frame(char *out, size_t cap, uint64_t session,
                              uint32_t request, const char *payload)
 {
     char body[250];
+    char session_hex[17];
     int prefix_len;
     size_t payload_len;
     size_t body_len;
@@ -227,8 +240,8 @@ size_t protocol_encode_frame(char *out, size_t cap, uint64_t session,
         return 0U;
     }
     payload_len = strlen(payload);
-    prefix_len = snprintf(body, sizeof(body), "1|%016llX|%lu|",
-                          (unsigned long long)session,
+    format_session_hex(session_hex, session);
+    prefix_len = snprintf(body, sizeof(body), "1|%s|%lu|", session_hex,
                           (unsigned long)request);
     if (prefix_len <= 0 || (size_t)prefix_len >= sizeof(body)) {
         return 0U;

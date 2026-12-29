@@ -72,9 +72,22 @@ python tools\route_editor\route_editor.py --mock --route examples\routes\l_route
 - 连接时先读取板上 `calibrated`：`calibrated=1` 时直接使用板上校准并读取状态/参数快照与 `CALIBRATE DIAG`，不执行 RESET/SET 或重复上传；`calibrated=0`（如旧固件未开机自动加载）时自动尝试 `CALIBRATE LOAD` 从 Flash 恢复（`fault=NONE` 时），Flash 无有效数据（`NO_SAVED`）则提示导入 JSON、加载或首次标定。
 - 标定面板提供“读取板载标定状态”“读取Flash诊断(DIAG)”“从 Flash 加载”“保存到 Flash”“恢复默认 DEFAULTS”“清除故障并 CHECK”；上传 CHECK 成功后按复选框默认通过 `CALIBRATE SAVE` 写入 Flash（响应 `SAVE|generation|calibrated`，要求待机停在 `idle`/`ready`、`calibrated=1` 且无故障；失败错误码 `BUSY`/`FAULT`/`INCOMPLETE`/`RANGE`/`FLASH_IO` 明确显示）。`LOAD` 返回 `LOAD|generation|calibrated`，无有效记录为 `NO_SAVED`，读失败为 `FLASH_IO`。`DEFAULTS` 仅将 RAM 恢复内置默认值并返回 `DEFAULTS|0`，不写入也不擦除 Flash。
 - 台架/闭环动作：`RAW`、`WHEEL`、`STRAIGHT`、`TURN`、`STRAIGHT_DISTANCE`、`TURN_ANGLE` 与 `STOP`，受理后轮询 `GET TEST` 显示状态、四轮计数、距离/角度估计与故障；支持 `WHEEL_NO_COUNT`/`TEST_TIMEOUT` 故障后 `CLEAR_FAULT` 并重新 `CHECK`。
-- 首次标定向导字段覆盖四轮 `map`、`encoder_sign`、`motor_sign`、`counts_per_m`、`pwm_start`、`pwm_deadzone`、`speed_deadzone_mm_s`、转向几何与限幅；流程为应用参数（RESET+SET+GET 读回）→ 逐轮 RAW/WHEEL、直行 `STRAIGHT_DISTANCE`、转角 `TURN_ANGLE` 试验并显示 `verified_mask` → 按实测更新 `counts_per_m`/`turn_scale` 建议值（`counts_per_m=old*estimated/measured`，`turn_scale=old*estimated/measured`，欠转增大、过转减小）→ 直接点击完成向导。完成时若最终参数与板卡不一致，会在不发 RESET 的前提下用 `SET_VERSION/SET_MAP/SET_SIGNS/SET_WHEEL×4/SET_TURN/SET_LIMITS` 显式写回最终值，再逐节 `GET STATUS/MAP/SIGNS/WHEEL×4/TURN/LIMITS` 校验、`CHECK` 确认 `calibrated=1`、显式 `CALIBRATE SAVE` 写入 Flash，并在 RAM/Flash 均一致后原子保存本地验收 JSON；用户无需再手动点“应用向导参数”。参数无变化时跳过 `SET_*` 保留原 `verified_mask` 与台架测试记录；参数写回按固件合同清零 `verified_mask`，`CHECK` 按完整有效参数判定 `calibrated=1`，首次向导每次尺量/角标测量与修改前后值保留在向导测量记录和日志中，最近一次台架测试记录随 RAM/Flash 快照保留。
+- 架空四轮，点击「自动基础标定与四轮自检」。默认 FL 左前 M1、FR 右前 M3、RL 左后 M2、RR 右后 M4。每轮目标 100 mm/s，持续 800 ms。核对表中轮位、正向计数与估计均速。若左右两侧的前后轮都对调，在「高级台架测试」勾选「同侧前后轮互换」后再次自动标定。
+- 四轮通过后执行 CHECK、Flash SAVE、本地 JSON 保存。遇到 SAVE BUSY 时每 200 ms 重试，最多 10 次。连接日志自动存入 %LOCALAPPDATA%\RouteEditor\logs，每轮完成后可查 TEST_RESULT。
+- 看到「自动基础标定完成，已保存」后，将车头朝 +Y，对准起点。先画一段 300 mm 直线，点击「保存并执行」。保持 USB 连接，任务结束后在「结果与轨迹」页读取 SUMMARY 和 TRACE。
+- 首次标定向导字段覆盖四轮 `map`、`encoder_sign`、`motor_sign`、`counts_per_m`、`pwm_start`、`pwm_deadzone`、`speed_deadzone_mm_s`、转向几何与限幅；流程为应用参数（RESET+SET+GET 读回）→ 逐轮 WHEEL（RAW 仅在高级台架区）、直行 `STRAIGHT_DISTANCE`、转角 `TURN_ANGLE` 试验并显示 `verified_mask` → 按实测更新 `counts_per_m`/`turn_scale` 建议值（`counts_per_m=old*estimated/measured`，`turn_scale=old*estimated/measured`，欠转增大、过转减小）→ 直接点击完成向导。完成时若最终参数与板卡不一致，会在不发 RESET 的前提下用 `SET_VERSION/SET_MAP/SET_SIGNS/SET_WHEEL×4/SET_TURN/SET_LIMITS` 显式写回最终值，再逐节 `GET STATUS/MAP/SIGNS/WHEEL×4/TURN/LIMITS` 校验、`CHECK` 确认 `calibrated=1`、显式 `CALIBRATE SAVE` 写入 Flash，并在 RAM/Flash 均一致后原子保存本地验收 JSON；用户无需再手动点“应用向导参数”。参数无变化时跳过 `SET_*` 保留原 `verified_mask` 与台架测试记录；参数写回按固件合同清零 `verified_mask`，`CHECK` 按完整有效参数判定 `calibrated=1`，首次向导每次尺量/角标测量与修改前后值保留在向导测量记录和日志中，最近一次台架测试记录随 RAM/Flash 快照保留。
+
+### USB 重连与故障恢复
+
+- 首次选择 COM 口并连接。意外断开后，窗口等待原 COM 号与硬件标识再次出现，最多尝试连接三次。手动断开会结束自动重连。
+- 任务出现故障时，将车停稳，点击路线页的「清故障并检查」。窗口发送 CLEAR_FAULT 和 CHECK，再读取 STATUS。确认车辆起点与朝向后，点击「保存并执行」。
+- R3 新建路线默认直行 150 mm/s、转向 30000 mdeg/s。已有路线沿用文件中的速度。
+- Windows 短暂占用状态文件时，窗口会重试原子替换。持续失败时保留原文件并中止发车。
 
 ### 4.4 诊断与日志
+
+R3 固件位于 `dist/firmware-r3/route_car.bin`。读取任务结果后，会话日志旁生成 `*.run<编号>.json`，包含轨迹、采样、结果摘要和 `stall_wheels`。遇到 WHEEL_NO_COUNT 时先读取结果，再清除故障。`CALIBRATE GET STALL` 按低四位依次返回 FL、FR、RL、RR 的无计数标志。
+
 
 - 诊断页分别显示连接/会话、控制与任务状态、轮计数（GET TEST）、输出限幅与各轮 `pwm_start`/`counts_per_m`、控制最大间隔、Flash 持久化 `CALIBRATE DIAG`（`schema/length/generation/slot/crc32/slot0_valid/slot1_valid` 与 RAM 标定状态）、串口收发/坏 CRC/溢出/重试/断线统计、采样质量与公式/标定状态、异步 `EVENT` 帧。
 - 所有错误以明确错误码/字段路径/阶段写入日志区并同步到底部状态栏；日志可保存为文本文件（包含日志与诊断 JSON 快照），也可清空界面显示后再次保存完整历史。

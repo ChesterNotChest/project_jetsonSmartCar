@@ -8,12 +8,12 @@
 
 ### Requirement: 电机 OEN 修复与初始化安全
 
-电机驱动 SHALL 按 TMR2/4/9 通用定时器的 CCTRL 通道使能位校验输出通道，移除 TMR2/4/9 的 BRK.OEN 判断与 `tmr_output_enable` 调用，并校验 PR、DIV 与 TMREN；初始化失败时四轮输出保持停车且不创建驱动线程。
+电机驱动 SHALL 按 iCar id0..id3 顺序将 M1..M4 映射为 TMR4 CH3/CH4（PD14/PD15）、TMR9 CH1/CH2（PE5/PE6）、TMR2 CH1/CH2（PA0/PA1）与 TMR1 CH1/CH2C（PE9/PE10），TMR2/4/9 用 CCTRL 通道使能/极性位校验且不调用 `tmr_output_enable`，TMR1 高级定时器启用主输出并校验 `BRK.OEN=1` 与 CCTRL，移除 PB10/PB11 占用与 `TMR2_MUX_10`，并校验 PR、DIV 与 TMREN；初始化失败时四轮输出保持停车且不创建驱动线程。
 
-#### Scenario: OEN 阻断消除
+#### Scenario: OEN 阻断与 TMR1 主输出
 
 - **WHEN** 检查 `route_car` 电机初始化源码与反汇编
-- **THEN** TMR2 CH1–CH4、TMR4 CH3–CH4、TMR9 CH1–CH2 按 CCTRL 掩码 `0x1111`、`0x1100`、`0x0011` 校验，代码不含 TMR2/4/9 的 `brk_bit.oen` 读取与 `tmr_output_enable` 调用
+- **THEN** TMR4 CH3–CH4、TMR9 CH1–CH2、TMR2 CH1–CH2 按 CCTRL 掩码 `0x3300`、`0x0033`、`0x0033` 校验且不含 OEN 调用或 `BRK.OEN` 读取；TMR1 CH1 主输出与 CH2C 互补输出按 CCTRL 掩码 `0x00C3`、`TMR1_MUX_11`、CRM TMR1 时钟与 `tmr_output_enable(TMR1, TRUE)`/`BRK.OEN=1` 校验；代码不含 PB10/PB11 与 `TMR2_MUX_10`
 
 #### Scenario: 初始化失败停车
 
@@ -27,7 +27,7 @@
 #### Scenario: 四轮逐一轮询
 
 - **WHEN** 对 FL、FR、RL、RR 依次施加低占空比原始 PWM 或单轮速度测试
-- **THEN** 对应物理 M 通道车轮转动，其余车轮保持停车，对应编码器产生非零计数
+- **THEN** 对应物理 M 通道车轮转动（M1=PD14/15、M2=PE5/6、M3=PA0/1、M4=PE9/10），其余车轮保持停车，对应编码器产生非零计数
 
 #### Scenario: 映射表可配置
 

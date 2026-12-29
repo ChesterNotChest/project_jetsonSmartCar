@@ -17,7 +17,7 @@
 - 串口客户端实现 v1 帧、CRC、会话绑定、请求号重试、STATUS/RESULT 分页、RESULT_CHANGED 重查、`CALIBRATE SAVE/LOAD/DEFAULTS/DIAG` 字段解析、DTR/RTS 禁用与端口释放。
 - 正确处理 ACK 丢失、MCU 2000 ms 倒计时、默认 USB 保持连接与可选脱线倒计时拔线、同会话重连读取同 run_id 结果以及 MCU 复位识别；复位后路线需重传，标定由 Flash 自动加载使 `calibrated=1`，窗口显示 `DIAG` 并避免无条件重传标定。
 - 在米制网格叠绘计划路线与编码器估计轨迹并分别标注，展示摘要、采样表、质量、公式、标定状态与轨迹。
-- 集成首次标定向导、`SAVE/LOAD/DEFAULTS/DIAG` 持久化/诊断控制与标定 JSON 校验/可选导入恢复；仅显式 `SAVE` 写 Flash，仅待机停车可保存，写失败保留旧页；未校准时阻止执行。
+- 集成首次标定向导、自动基础标定与四轮自检、`SAVE/LOAD/DEFAULTS/DIAG` 持久化/诊断控制与标定 JSON 校验/可选导入恢复；仅显式 `SAVE` 写 Flash，仅待机停车可保存，写失败保留旧页；未校准时阻止执行。
 - 以可推进时钟的模拟下位机覆盖主机端到端、持久化双页模型、首次向导/启动/诊断与历史 USB 回归测试，并完成集中烧录后的 Windows 实板联调记录。
 
 **Non-Goals:**
@@ -90,15 +90,18 @@
 ### 7. 首次标定向导、启动自动加载、持久化控制与诊断
 
 - 启动与会话：窗口连接后以零 session STATUS 发现会话并 OPEN，随后发送 `CALIBRATE GET STATUS` 与 `CALIBRATE DIAG`，显示 `cal_ver`、`complete`、`calibrated`、`verified_mask`、`fault`、Flash `schema/length/generation/slot/crc32`、`slot0_valid/slot1_valid`。未保存记录时显示无有效页并进入首次向导；已保存有效记录时显示自动加载结果与参数版本，`calibrated=1` 且无故障时可直接进入绘制/执行流程。复位后路线清空需重传，标定保持可用，窗口不无条件重传标定；非零异 token 显示 `SESSION_BUSY`。
-- 首次向导步骤：第一步架空测轮，逐轮提示手转检查编码器计数与方向，再按轮发送 `RAW`（从 200 脉冲起、时长 50–2000 ms、上限 `pwm_max`）与 `WHEEL`，记录四轮映射/符号/`pwm_start`/`pwm_deadzone`；第二步设置 `SET_VERSION`、`SET_MAP`、`SET_SIGNS`、`SET_WHEEL`×4、`SET_TURN`、`SET_LIMITS`；第三步引导测距离与角：提示摆车到原点朝 +Y，发送 `STRAIGHT_DISTANCE`（50–1000 mm、有界速度）与 `TURN_ANGLE`（±3000–±180000 mdeg、有界速率），按 `ACCEPTED` 的 `duration_ms`/`timeout_ms` 轮询 `GET TEST`，显示目标值、编码器估计与用户输入的尺量距离/角标角度，记录测量表并提示调整 `counts_per_m`、`forward_scale_permille`、`turn_effective_track_mm`、`turn_scale_permille` 后用 `SET_*`/`GET` 核对；第四步发送 `CHECK` 确认 `calibrated=1`，启用“保存标定”按钮发送 `CALIBRATE SAVE`。向导全程经既有 `CALIBRATE` verb 与 USB 串口发送，默认 USB 保持连接。
+- 首次向导步骤：第一步架空测轮，逐轮提示手转检查编码器计数与方向，再按轮发送 `WHEEL`（固定安全参数 `speed=100 mm/s`、`duration=800 ms`）读取计数与故障，记录四轮映射/符号/`pwm_start`/`pwm_deadzone`；RAW（`pulse=200`、`duration=500 ms`）保持为收起的高级台架区独立入口；第二步设置 `SET_VERSION`、`SET_MAP`、`SET_SIGNS`、`SET_WHEEL`×4、`SET_TURN`、`SET_LIMITS`；第三步引导测距离与角：提示摆车到原点朝 +Y，发送 `STRAIGHT_DISTANCE`（50–1000 mm、有界速度）与 `TURN_ANGLE`（±3000–±180000 mdeg、有界速率），按 `ACCEPTED` 的 `duration_ms`/`timeout_ms` 轮询 `GET TEST`，显示目标值、编码器估计与用户输入的尺量距离/角标角度，记录测量表并提示调整 `counts_per_m`、`forward_scale_permille`、`turn_effective_track_mm`、`turn_scale_permille` 后用 `SET_*`/`GET` 核对；第四步发送 `CHECK` 确认 `calibrated=1`，启用“保存标定”按钮发送 `CALIBRATE SAVE`。向导全程经既有 `CALIBRATE` verb 与 USB 串口发送，默认 USB 保持连接。
 - 持久化与诊断控制：`SAVE` 仅在任务 `idle`/`ready`、无活动任务/标定测试、四轮停车且轮速停稳、`calibrated=1` 时可用；按钮显式触发并显示返回的 `generation/calibrated`（`SAVE|generation|calibrated`），并刷新 `DIAG` 显示 schema/len/generation/slot/CRC，失败返回 `FLASH_IO`/`INCOMPLETE`/`FAULT`/`BUSY` 时显示错误且保留旧页与当前 RAM 参数。`LOAD` 读取最新有效页恢复 RAM 并刷新参数与状态，返回 `LOAD|generation|calibrated`，无记录返回 `NO_SAVED`，校验/读取失败返回 `FLASH_IO`，任务故障返回 `FAULT`；`DEFAULTS` 仅将 RAM 恢复内置默认值并在确认后执行，返回 `DEFAULTS|0`，不改写 Flash；`DIAG` 面板可随时刷新两页有效标志、schema/len/generation/slot/CRC 与当前 RAM 状态；`CHECK` 重新判定 `calibrated`。`calibrated=0` 时“保存并执行”在执行前提示并停止，引导进入向导、`LOAD` 或可选 JSON 导入。
 - 标定 JSON 与台架测试：保留 02 标定 JSON 校验、字段路径错误提示、`RESET`/各 `SET_*`/`GET`/`CHECK` 导入序列与 `RAW/WHEEL/STRAIGHT/TURN/STRAIGHT_DISTANCE/TURN_ANGLE/STOP` 手动测试；JSON 作为记录、备份与可选恢复路径，导入并 `CHECK` 通过后可按需 `SAVE`。`verified_mask` 显示最近台架诊断证据，`CHECK` 按完整有效参数判定 `calibrated`，启动自动加载/`LOAD` 恢复已保存证据；初次标定通过向导完成轮/距离/角实测并保存验收 JSON 与 Flash 记录。
+- 自动标定采用 iCar 顺序 M1 左前、M2 左后、M3 右前、M4 右后。逻辑 FL/FR/RL/RR 依次下发 MAP 1/3/2/4、编码器符号 −/+/+/+、电机符号 −/−/+/−。前后互换选项将 MAP 改为 2/4/1/3，符号跟随物理通道。原有 JSON 按文件值加载。
+- 两份镜像的对照依据为 iCar.bin（7c914aa1）的混控 0x0800BD88、PWM 0x08008B40 和编码器累加 0x080084D0，以及 route_car.bin（e602b22e）的 PWM 0x08009860 与轮位映射 0x08009DE0。左转目标按 M1..M4 分为 −/−/+/+，左移分为 −/+/+/−。同侧前后按常用麦轮布局设定，单轮自检用于核对装配。
+- 自动标定先 RESET、SET、GET，再逐轮 WHEEL 100 mm/s、800 ms。轮测间隔 200 ms，反馈反向、零计数、超出最高均速或轮位不符时停止。四轮通过后 CHECK、SAVE、写入本地 JSON。SAVE BUSY 每隔 200 ms 重试一次，最多 10 次。
 - 模拟与测试共享 02/03 的 schema 常量、CAL1 载荷字段、Flash 记录布局、响应字段顺序与固定向量；窗口测试覆盖启动自动加载、无有效页、`SAVE`/`LOAD`/`DEFAULTS`/`DIAG`、待机停车约束、写失败保留旧页、首次向导轮/距离/角、可选 JSON 导入与未校准阻止执行。
 
 ### 8. 模拟下位机与主机测试
 
 - `mock_mcu.py` 提供内存字节流传输层：`write(bytes)` 入队待读字节、`read()` 按可配置分片大小返回、可注入坏 CRC、超长帧、丢响应、断开与重连；内置虚拟时钟 `advance(ms)` 推进 MCU 倒计时与任务执行，实现 v1 帧解析、CRC、会话/OPEN/STATUS、请求去重、BEGIN/POINT/COMMIT、EXECUTE 受理与 ACK 后 2000 ms 倒计时、任务状态到 completed、`RESULT` 的 `SUMMARY`/`SAMPLES`/`TRACE` 分页与 `RESULT_CHANGED`、`CALIBRATE` 全部动作（含 `STRAIGHT_DISTANCE`/`TURN_ANGLE`、`SAVE/LOAD/DEFAULTS/DIAG`）与 `GET TEST`；模拟双页 Flash 持久化（schema/len/generation/CRC/commit、两页有效标志、写失败保留旧页、启动自动加载、`DEFAULTS` 不写 Flash），支持模拟 MCU 复位后保留保存页并清空路线/结果/会话；策略字段按小写 JSON 与大写协议编码校验。模拟器与 01–05 的固定向量、字段表和 CRC 测试向量保持一致。
-- 主机测试使用标准库 `unittest`，目录 `tests/editor/`：`test_route_model.py`（坐标转换、范围/段长/CRC、小写策略与协议大写编码）、`test_file_store.py`（合法保存、非法拒绝、临时文件/替换失败回退、JSON 往返、EXECUTE 前状态持久化失败阻断）、`test_protocol_retry.py`（分包/粘包/坏 CRC/超长/ACK 丢失重试与 STATUS 兜底、`Serial(port=None)` 打开顺序）、`test_app_flow.py`（点击加点、采样点、保存与保存并执行分离、保存失败阻断上传）、`test_reconnect_result.py`（2000 ms 倒计时显示、默认 USB 连接与可选拔线重连、空 token 复位、`SUMMARY`/`SAMPLES`/`TRACE` 分页与 `RESULT_CHANGED`、轨迹叠图数据）、`test_calibration_editor.py`（向导轮/距离/角、启动自动加载、`SAVE/LOAD/DEFAULTS/DIAG`、写失败旧页、读回不一致、已验收文件 `CHECK`、可选 JSON 导入）与 `test_mock_e2e.py`（完整模拟串口端到端、持久化与故障注入）；另设历史 USB 回归测试覆盖 DTR/RTS 电平组合、端口打开/关闭、USB 插拔、复位后 `calibrated=1` 自动加载与默认连接/可选脱线分支。Tk 界面测试在可用显示环境下创建隐藏窗口并调用事件回调，测试结束销毁窗口；模型/协议/模拟测试可在无界面方式运行。
+- 主机测试使用标准库 `unittest`，目录 `tests/editor/`：`test_route_model.py`（坐标转换、范围/段长/CRC、小写策略与协议大写编码）、`test_file_store.py`（合法保存、非法拒绝、临时文件/替换失败回退、JSON 往返、EXECUTE 前状态持久化失败阻断）、`test_protocol_retry.py`（分包/粘包/坏 CRC/超长/ACK 丢失重试与 STATUS 兜底、`Serial(port=None)` 打开顺序）、`test_app_flow.py`（点击加点、采样点、保存与保存并执行分离、保存失败阻断上传）、`test_reconnect_result.py`（2000 ms 倒计时显示、默认 USB 连接与可选拔线重连、空 token 复位、`SUMMARY`/`SAMPLES`/`TRACE` 分页与 `RESULT_CHANGED`、轨迹叠图数据）、`test_calibration_editor.py`（向导轮/距离/角、启动自动加载、`SAVE/LOAD/DEFAULTS/DIAG`、写失败旧页、读回不一致、已验收文件 `CHECK`、可选 JSON 导入）、`test_raw_wheel_buttons.py`（主轮测区仅四个独立 WHEEL 按钮固定 100/800、完成状态/四路计数展示、RAW 仅在收起高级台架区并保持独立 200/500 语义、折叠与 JSON 入口保留）、`test_auto_calibration_flow.py`（自动基础参数写入/GET 回读、四轮 WHEEL 轮询与协议范围/500 ms 故障阈值校验、无编码器响应/故障停止、CHECK/SAVE/JSON 失败不得报告成功、成功时四轮计数+CHECK+SAVE+默认目录 JSON、UI 简短帮助、FR 大灯提示与诊断汇总）与 `test_mock_e2e.py`（完整模拟串口端到端、持久化与故障注入）；另设历史 USB 回归测试覆盖 DTR/RTS 电平组合、端口打开/关闭、USB 插拔、复位后 `calibrated=1` 自动加载与默认连接/可选脱线分支。Tk 界面测试在可用显示环境下创建隐藏窗口并调用事件回调，测试结束销毁窗口；模型/协议/模拟测试可在无界面方式运行。
 - 测试命令：`python -m unittest discover -s tests/editor -p "test_*.py" -v`；结果写入 `evidence/host/editor/`（命令、退出码、用例数、日志）。`route_editor.py --mock` 可直接用模拟下位机手工操作窗口，用于无硬件演示与界面检查，包含首次向导、保存/复位自动加载、诊断、默认 USB 连接与可选脱线流程。
 
 ## Risks / Trade-offs
@@ -112,6 +115,7 @@
 - [分页期间结果变化或页面过长] → 每页 1–8 条、跨页校验版本，收到 `RESULT_CHANGED` 从首页重读并限制重试次数；结果刷新在后台线程执行。
 - [首次向导或持久化面板与固件字段范围不一致] → 02/06 共用 schema 常量、CAL1 布局（126 字节）与示例，校验失败在发送前阻止；向导仅在待机停车且运动停稳时可 `SAVE`，写失败显示 `FLASH_IO` 并确认旧 generation 仍有效；启动自动加载与 `DIAG` 显示实际保存页状态。
 - [首次向导漏项导致执行被拒绝] → 未校准或保存缺失时窗口显示缺失字段与下一步骤，`CHECK` 未返回 `calibrated=1` 时禁用 `SAVE` 与执行按钮；`LOAD` 可从旧有效页恢复。
+- 自检页以四行结果表显示轮位、计数、耗时、估计均速与状态。详细事件存入会话日志，RAW 测试位于高级台架区。
 
 ## Migration Plan
 

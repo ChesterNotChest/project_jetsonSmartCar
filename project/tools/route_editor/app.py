@@ -10,6 +10,7 @@ from pathlib import Path
 import queue
 import threading
 import time
+from datetime import datetime, timezone
 from typing import Any, Callable, Optional, Sequence, Union
 
 import tkinter as tk
@@ -20,6 +21,7 @@ from .calibration import (
     Calibration,
     CalibrationValidationError,
     CalibrationWizard,
+    WHEEL_INDEX,
     WHEEL_LABELS,
     WHEEL_NAMES,
     default_wizard_dict,
@@ -62,13 +64,21 @@ from .route_model import (
     round_half_away,
 )
 from .run_state import default_state_path
+from .protocol import ZERO_SESSION, encode_frame
 
 try:  # pyserial is optional for --mock mode
     from serial.tools import list_ports as _list_ports  # type: ignore
 except Exception:  # pragma: no cover
     _list_ports = None
 
-APP_TITLE = "AT32F403A 路线小车控制台"
+APP_TITLE = "AT32F403A 路线小车控制台 · iCar 12.28 R3.1"
+RAW_TEST_ACTION = "RAW"
+RAW_TEST_PULSE = 200
+RAW_TEST_DURATION_MS = 500
+WHEEL_TEST_ACTION = AUTO_WHEEL_TEST_ACTION = "WHEEL"
+WHEEL_TEST_SPEED_MM_S = AUTO_WHEEL_SPEED_MM_S = 100
+WHEEL_TEST_DURATION_MS = AUTO_WHEEL_DURATION_MS = 800
+FR_HEADLIGHT_HINT = "若车头大灯闪烁，请停止测试。"
 FONT = ("Microsoft YaHei UI", 9)
 FONT_BOLD = ("Microsoft YaHei UI", 9, "bold")
 FONT_SMALL = ("Consolas", 8)
@@ -108,6 +118,24 @@ def list_com_ports() -> list[dict[str, str]]:
         return ports
     ports.sort(key=lambda p: p["device"])
     return ports
+
+
+def default_calibration_dir() -> Path:
+    """Default local directory for automatically saved calibration JSON."""
+    override = os.environ.get("ROUTE_EDITOR_CALIBRATION_DIR")
+    if override:
+        return Path(override)
+    local = os.environ.get("LOCALAPPDATA")
+    if local:
+        return Path(local) / "RouteEditor" / "calibrations"
+    return Path.home() / ".local" / "share" / "RouteEditor" / "calibrations"
+
+
+class _AutoCalFlowError(Exception):
+    def __init__(self, code: str, message: str) -> None:
+        self.code = code
+        self.message = message
+        super().__init__(f"{code}: {message}")
 
 
 class MetricCanvas(tk.Canvas):
@@ -460,11 +488,21 @@ class RouteEditorApp:
         self.auto_connect_mock = auto_connect_mock
         self.initial_calibration_path = initial_calibration_path
         self._closing = False
+        self._reconnect_target: Optional[tuple[str, str]] = None
+        self._reconnect_attempt = 0
         self._busy_count = 0
         self._task_queue: "queue.Queue[Any]" = queue.Queue()
         self._ui_queue: "queue.Queue[tuple[Any, ...]]" = queue.Queue()
         self._test_poll_generation = 0
         self._test_poll_inflight = False
+        self._turn_test_active = False
+        self._auto_cancel = threading.Event()
+        self._auto_cal_generation = 0
+        self._auto_cal_active = False
+        self._auto_cal_progress: str = "未运行"
+        self._auto_cal_stage: str = "IDLE"
+        self._auto_cal_result: Optional[dict[str, Any]] = None
+        self.auto_cal_poll_interval_s = 0.15
         self._last_poll_ms = time.monotonic()
         self._last_mock_advance_ms = time.monotonic()
         self._last_status_poll_ms = time.monotonic()
@@ -480,12 +518,16 @@ class RouteEditorApp:
             controller._on_log = self._on_controller_log
             controller._on_notification = self._on_controller_notification
 
-        self.route: Route = initial_route.copy() if initial_route else Route(name="route")
+        self.route: Route = initial_route.copy() if initial_route else Route(name="route", speed_mm_s=150, turn_rate_mdeg_s=30000)
         self.controller.set_route(self.route)
         self.route_path: Optional[str] = None
         self.last_result: Optional[ResultSnapshot] = None
         self.calibration_wizard = CalibrationWizard()
-        firmware = Path(__file__).resolve().parents[2] / "dist/firmware/route_car.bin"
+        dist = Path(__file__).resolve().parents[2] / "dist"
+        self.firmware_dir = dist / "firmware-r3"
+        if not (self.firmware_dir / "route_car.bin").is_file():
+            self.firmware_dir = dist / "firmware"
+        firmware = self.firmware_dir / "route_car.bin"
         if firmware.is_file():
             try:
                 self.calibration_wizard.data["firmware_sha256"] = hashlib.sha256(firmware.read_bytes()).hexdigest()
@@ -580,6 +622,8 @@ class RouteEditorApp:
                     self._append_log_line(entry.format())
                 elif kind == "notify":
                     self._handle_notification(item[1], item[2])
+                elif kind == "auto_progress":
+                    self._handle_auto_progress(item[1], item[2], item[3])
                 elif kind == "task_done":
                     _, name, result, error, on_done = item
                     self._busy_count = max(0, self._busy_count - 1)
@@ -598,6 +642,11 @@ class RouteEditorApp:
             self.root.after(50, self._poll_ui_queue)
         except Exception:
             pass
+        if hasattr(self, "debug_enabled_var") and self.debug_enabled_var.get():
+            now = time.monotonic()
+            if now - getattr(self, "_debug_last_refresh", 0.0) >= 0.5:
+                self._debug_last_refresh = now
+                self.update_serial_trace()
 
     def _handle_notification(self, event: str, data: dict[str, Any]) -> None:
         if event == "status":
@@ -625,9 +674,9 @@ class RouteEditorApp:
         elif event == "calibration_diag":
             self._update_flash_diag_note(data.get("diag") or {})
         elif event == "calibration_test":
-            test = self.controller.last_test
-            self.update_test_ui(test)
+            self.update_test_ui(TestStatus(**data["test"]))
         elif event == "calibration_upload":
+            self._show_board_track(self.controller.board_calibration.get("turn"))
             self.update_calibration_ui(self.controller.calibration_status)
             self._update_mismatch_text(self.controller.last_calibration_upload)
         elif event == "progress":
@@ -641,8 +690,19 @@ class RouteEditorApp:
                 )
             )
         elif event == "disconnected":
+            if self._turn_test_active:
+                self._turn_test_active = False
+                self._test_poll_generation += 1
+                self.turn_result_var.set("连接中断，重连后读取测试状态")
             self._apply_disconnected(data.get("message"))
         elif event == "connected":
+            self._turn_test_active = False
+            self.turn_result_var.set("20°/s · 点击即转动")
+            self._auto_cal_result = None
+            self.auto_cal_label.configure(style="TLabel")
+            self.auto_cal_status_var.set("架空四轮后开始，完成后自动保存。")
+            for name in WHEEL_NAMES:
+                self.wheel_table.item(name, values=(WHEEL_LABELS[name], "—", "—", "—", "—"))
             self.set_status_message(f"已连接 {data.get('port')}")
         self.update_diagnostics()
 
@@ -672,11 +732,10 @@ class RouteEditorApp:
         self.update_diagnostics()
 
     def _apply_disconnected(self, message: Optional[str] = None) -> None:
-        self._log_local(
-            f"串口连接断开：{message or self.controller.disconnect_reason or ''}",
-            level="ERROR",
-        )
-        self.set_status_message("连接已断开，本地状态与 run_id 已保留；可重新连接恢复")
+        if message and self._reconnect_target and not self._closing:
+            self.set_status_message(f"等待 {self._reconnect_target[0]} 接回 USB…")
+        else:
+            self.set_status_message("串口已断开")
         self.update_status_bar()
         self.update_diagnostics()
 
@@ -954,7 +1013,7 @@ class RouteEditorApp:
         inner.columnconfigure(0, weight=1)
         # --- File / Flash section ---
         file_frame = ttk.LabelFrame(inner, text="标定 JSON、读回与 Flash", padding=6)
-        file_frame.grid(row=0, column=0, sticky="ew", pady=(0, 6))
+        file_frame.grid(row=1, column=0, sticky="ew", pady=(0, 6))
         file_frame.columnconfigure(1, weight=1)
         ttk.Label(file_frame, text="标定 JSON:").grid(row=0, column=0, sticky="w")
         self.cal_path_var = tk.StringVar(value="")
@@ -991,7 +1050,7 @@ class RouteEditorApp:
                 row=0, column=idx * 2 + 1, sticky="w", padx=(0, 12)
             )
         self.cal_status_note_var = tk.StringVar(
-            value="连接后先读取板上 calibrated；已有效时直接使用，不重复上传。"
+            value="等待 Flash 诊断"
         )
         ttk.Label(file_frame, textvariable=self.cal_status_note_var, wraplength=1180, style="Warn.TLabel").grid(
             row=3, column=0, columnspan=5, sticky="w", pady=(2, 0)
@@ -1001,12 +1060,92 @@ class RouteEditorApp:
         self.cal_mismatch_text.insert("end", "读回不一致与缺失字段将显示在这里。")
         self.cal_mismatch_text.configure(state="disabled")
 
-        # --- Bench / closed-loop test section ---
-        test_frame = ttk.LabelFrame(inner, text="台架与闭环标定试验（RAW / WHEEL / STRAIGHT / TURN / STRAIGHT_DISTANCE / TURN_ANGLE）", padding=6)
-        test_frame.grid(row=1, column=0, sticky="ew", pady=(0, 6))
-        row1 = ttk.Frame(test_frame)
+        test_frame = ttk.LabelFrame(inner, text="转角与四轮自检", padding=6)
+        test_frame.grid(row=0, column=0, sticky="ew", pady=(0, 6))
+        turn_row = ttk.Frame(test_frame)
+        turn_row.pack(fill="x", pady=(0, 6))
+        self.btn_turn_left = ttk.Button(turn_row, text="原地左转 90°", command=self.wizard_test_turn)
+        self.btn_turn_right = ttk.Button(
+            turn_row, text="原地右转 90°", command=lambda: self.start_calibration_test("TURN_ANGLE", [-90000, 20000])
+        )
+        self.btn_stop_turn = ttk.Button(turn_row, text="停止转动", command=self.on_stop_test_clicked)
+        for button in (self.btn_turn_left, self.btn_turn_right, self.btn_stop_turn):
+            button.pack(side="left", padx=2)
+        self.turn_result_var = tk.StringVar(value="20°/s · 点击即转动")
+        self.turn_result_label = ttk.Label(turn_row, textvariable=self.turn_result_var)
+        self.turn_result_label.pack(side="left", padx=8)
+        track_row = ttk.Frame(test_frame)
+        track_row.pack(fill="x", pady=(0, 6))
+        self.track_current_var = tk.StringVar(value="板上等效轮距 —")
+        ttk.Label(track_row, textvariable=self.track_current_var).pack(side="left", padx=(2, 12))
+        self.track_trial_var = tk.StringVar(value="680")
+        ttk.Entry(track_row, textvariable=self.track_trial_var, width=6).pack(side="left")
+        ttk.Label(track_row, text="mm").pack(side="left", padx=3)
+        self.btn_trial_track = ttk.Button(track_row, text="试用轮距", command=self.on_trial_track)
+        self.btn_trial_track.pack(side="left", padx=4)
+        ttk.Label(track_row, text="实测转角").pack(side="left", padx=(14, 3))
+        self.turn_measured_deg = tk.StringVar()
+        ttk.Entry(track_row, textvariable=self.turn_measured_deg, width=6).pack(side="left")
+        ttk.Label(track_row, text="°").pack(side="left")
+        self.btn_correct_turn = ttk.Button(track_row, text="按实测修正", command=self.on_correct_turn)
+        self.btn_correct_turn.pack(side="left", padx=4)
+        ttk.Label(track_row, text="复测后再保存到 Flash").pack(side="left", padx=6)
+        auto_row = ttk.Frame(test_frame)
+        auto_row.pack(fill="x")
+        self.btn_auto_calibration = ttk.Button(
+            auto_row, text="自动基础标定与四轮自检", command=self.start_auto_calibration
+        )
+        self.btn_auto_calibration.pack(side="left", padx=2)
+        self.auto_cal_status_var = tk.StringVar(value="架空四轮后开始，完成后自动保存。")
+        self.auto_cal_label = ttk.Label(auto_row, textvariable=self.auto_cal_status_var, wraplength=800)
+        self.auto_cal_label.pack(side="left", padx=10)
+        wheel_row = ttk.Frame(test_frame)
+        wheel_row.pack(fill="x", pady=(4, 0))
+        ttk.Label(wheel_row, text="单轮测试").pack(side="left", padx=(0, 6))
+        self.wheel_test_buttons: dict[str, ttk.Button] = {}
+        for wheel_name in WHEEL_NAMES:
+            btn = ttk.Button(
+                wheel_row,
+                text=f"{wheel_name.upper()} WHEEL · {WHEEL_LABELS[wheel_name].split()[-1]}",
+                command=lambda w=wheel_name: self.on_quick_wheel_clicked(w),
+            )
+            btn.pack(side="left", padx=2)
+            self.wheel_test_buttons[wheel_name] = btn
+        ttk.Label(wheel_row, text=f"{WHEEL_TEST_SPEED_MM_S} mm/s · {WHEEL_TEST_DURATION_MS} ms").pack(side="left", padx=8)
+        self.wheel_table = ttk.Treeview(
+            test_frame, columns=("wheel", "count", "elapsed", "mean", "result"), show="headings", height=4
+        )
+        for col, title in zip(self.wheel_table["columns"], ("轮位", "编码器计数", "耗时 (ms)", "估计均速 (mm/s)", "状态")):
+            self.wheel_table.heading(col, text=title)
+            self.wheel_table.column(col, width=150, anchor="center")
+        for name in WHEEL_NAMES:
+            self.wheel_table.insert("", "end", iid=name, values=(WHEEL_LABELS[name], "—", "—", "—", "—"))
+        self.wheel_table.pack(fill="x", pady=4)
+        quick_actions = ttk.Frame(test_frame)
+        quick_actions.pack(fill="x", pady=(4, 0))
+        ttk.Button(quick_actions, text="读取测试状态", command=self.on_read_test_clicked).pack(side="left", padx=2)
+        ttk.Button(quick_actions, text="停止标定测试", command=self.on_stop_test_clicked).pack(side="left", padx=2)
+        ttk.Button(quick_actions, text="CHECK", command=self.on_check_clicked).pack(side="left", padx=2)
+        self.btn_toggle_advanced_test = ttk.Button(
+            quick_actions,
+            text="展开高级台架测试 ▾",
+            command=self.toggle_advanced_test,
+        )
+        self.btn_toggle_advanced_test.pack(side="left", padx=(12, 2))
+        self.raw_test_summary_var = tk.StringVar(
+            value="尚无测试数据"
+        )
+        self._advanced_test_visible = False
+        self.advanced_test_frame = ttk.Frame(test_frame)
+        self.swap_axles_var = tk.BooleanVar(value=False)
+        self.swap_axles_button = ttk.Checkbutton(
+            self.advanced_test_frame, text="同侧前后轮互换（下次自动标定生效）",
+            variable=self.swap_axles_var,
+        )
+        self.swap_axles_button.pack(anchor="w")
+        row1 = ttk.Frame(self.advanced_test_frame)
         row1.pack(fill="x")
-        ttk.Label(row1, text="轮位").pack(side="left")
+        ttk.Label(row1, text="高级台架测试：轮位").pack(side="left")
         self.test_wheel_var = tk.StringVar(value="fl")
         self.test_wheel_combo = ttk.Combobox(
             row1, textvariable=self.test_wheel_var, values=list(WHEEL_NAMES),
@@ -1014,7 +1153,7 @@ class RouteEditorApp:
         )
         self.test_wheel_combo.pack(side="left", padx=(2, 8))
         ttk.Label(row1, text="动作").pack(side="left")
-        self.test_action_var = tk.StringVar(value="RAW")
+        self.test_action_var = tk.StringVar(value=RAW_TEST_ACTION)
         self.test_action_combo = ttk.Combobox(
             row1,
             textvariable=self.test_action_var,
@@ -1023,9 +1162,9 @@ class RouteEditorApp:
         )
         self.test_action_combo.pack(side="left", padx=(2, 8))
         fields = [
-            ("pulse", "pulse", "200"),
+            ("pulse", "pulse", str(RAW_TEST_PULSE)),
             ("speed", "speed mm/s", "100"),
-            ("duration", "duration ms", "500"),
+            ("duration", "duration ms", str(RAW_TEST_DURATION_MS)),
             ("rate", "turn rate mdeg/s", "20000"),
             ("angle", "angle mdeg", "90000"),
             ("distance", "distance mm", "500"),
@@ -1036,14 +1175,27 @@ class RouteEditorApp:
             var = tk.StringVar(value=default)
             self.test_field_vars[key] = var
             ttk.Entry(row1, textvariable=var, width=7).pack(side="left", padx=(2, 6))
-        row2 = ttk.Frame(test_frame)
+        row2 = ttk.Frame(self.advanced_test_frame)
         row2.pack(fill="x", pady=(4, 0))
-        self.btn_start_test = ttk.Button(row2, text="启动测试", command=self.on_start_test_clicked)
+        self.btn_start_test = ttk.Button(row2, text="启动高级测试", command=self.on_start_test_clicked)
         self.btn_start_test.pack(side="left", padx=2)
-        ttk.Button(row2, text="读取测试状态", command=self.on_read_test_clicked).pack(side="left", padx=2)
-        ttk.Button(row2, text="停止标定测试", command=self.on_stop_test_clicked).pack(side="left", padx=2)
-        ttk.Button(row2, text="CHECK", command=self.on_check_clicked).pack(side="left", padx=2)
-        test_status = ttk.Frame(test_frame)
+        raw_bench_row = ttk.Frame(self.advanced_test_frame)
+        raw_bench_row.pack(fill="x", pady=(4, 0))
+        ttk.Label(raw_bench_row, text="独立 RAW 台架一键测试（保持原单测意义）:").pack(side="left")
+        self.raw_test_buttons: dict[str, ttk.Button] = {}
+        for wheel_name in WHEEL_NAMES:
+            btn = ttk.Button(
+                raw_bench_row,
+                text=f"{wheel_name.upper()} RAW",
+                command=lambda w=wheel_name: self.on_quick_raw_clicked(w),
+            )
+            btn.pack(side="left", padx=2)
+            self.raw_test_buttons[wheel_name] = btn
+        ttk.Label(
+            raw_bench_row,
+            text=f"pulse={RAW_TEST_PULSE}, duration={RAW_TEST_DURATION_MS} ms",
+        ).pack(side="left", padx=(8, 0))
+        test_status = ttk.Frame(self.advanced_test_frame)
         test_status.pack(fill="x", pady=(4, 0))
         test_fields = [
             ("state", "状态"), ("test_action", "动作"), ("wheel", "轮位"),
@@ -1062,7 +1214,7 @@ class RouteEditorApp:
             )
 
         # --- First-time wizard section ---
-        wiz = ttk.LabelFrame(inner, text="首次标定向导（四轮映射/符号/counts_per_m/PWM 与直行/转角试验）", padding=6)
+        wiz = ttk.LabelFrame(inner, text="手动标定与参数微调", padding=6)
         wiz.grid(row=2, column=0, sticky="ew", pady=(0, 6))
         wiz.columnconfigure(1, weight=1)
         default_data = self.calibration_wizard.to_dict()
@@ -1127,45 +1279,50 @@ class RouteEditorApp:
         wiz_buttons2 = ttk.Frame(wiz)
         wiz_buttons2.grid(row=3, column=0, sticky="ew", pady=(4, 0))
         ttk.Button(
-            wiz_buttons2, text="逐轮 RAW 200 测试（所选轮位）", command=self.wizard_test_raw_wheel
+            wiz_buttons2, text="逐轮 WHEEL 测试（所选轮位）", command=self.wizard_test_wheel
         ).pack(side="left", padx=2)
         ttk.Button(
             wiz_buttons2, text="直行距离试验 STRAIGHT_DISTANCE 500mm", command=self.wizard_test_straight
         ).pack(side="left", padx=2)
         ttk.Button(
-            wiz_buttons2, text="转角试验 TURN_ANGLE 90000mdeg", command=self.wizard_test_turn
+            wiz_buttons2, text="原地左转 90°", command=self.wizard_test_turn
         ).pack(side="left", padx=2)
         ttk.Button(
             wiz_buttons2,
             text="完成向导：写回最终参数+GET校验+CHECK+保存JSON/Flash",
             command=self.wizard_finish,
         ).pack(side="left", padx=2)
-        self.wizard_note_var = tk.StringVar(
-            value="首次标定向导：① 架空手转核对四轮编码器计数与方向，逐轮 RAW/WHEEL 读取计数与故障；"
-            "② 填写四轮 map/sign/counts_per_m/pwm 并“应用向导参数”经 RESET+SET+GET 读回；"
-            "③ 执行 STRAIGHT_DISTANCE 与 TURN_ANGLE，输入尺量距离/角标角度更新 counts_per_m/turn_scale；"
-            "④ 直接点击“完成向导”：自动把最终参数 SET_* 写回板卡（保留最近一次台架测试记录）、逐节 GET 校验、"
-            "CHECK 按完整参数判定 calibrated=1、CALIBRATE SAVE 写入 Flash 并原子保存 JSON；"
-            "SET_* 按固件合同清除 verified_mask，首次向导测量记录保留在日志中。"
-        )
-        ttk.Label(wiz, textvariable=self.wizard_note_var, wraplength=1180, style="Warn.TLabel").grid(
-            row=4, column=0, sticky="w", pady=(4, 0)
-        )
+        self.wizard_note_var = tk.StringVar(value="需要精调时，填入尺量距离或实测角度，再更新并保存。")
+        ttk.Label(wiz, textvariable=self.wizard_note_var).grid(row=4, column=0, sticky="w")
         self.cal_mismatch_text.configure(state="disabled")
 
     def _build_diagnostics_tab(self) -> None:
         tab = ttk.Frame(self.notebook, padding=6)
         self.notebook.add(tab, text="诊断")
         tab.columnconfigure(0, weight=1)
-        tab.rowconfigure(4, weight=1)
         bar = ttk.Frame(tab)
         bar.grid(row=0, column=0, sticky="ew", pady=(0, 4))
         ttk.Button(bar, text="刷新连接/状态/标定/测试", command=self.on_refresh_diagnostics_clicked).pack(side="left", padx=2)
         ttk.Button(bar, text="保存日志", command=self.on_save_log_clicked).pack(side="left", padx=2)
         ttk.Button(bar, text="清空日志显示", command=self.clear_log_display).pack(side="left", padx=2)
+        debug_bar = ttk.Frame(tab)
+        debug_bar.grid(row=1, column=0, sticky="ew", pady=(0, 4))
+        self.debug_enabled_var = tk.BooleanVar(value=False)
+        ttk.Checkbutton(
+            debug_bar, text="Debug：显示串口原始收发", variable=self.debug_enabled_var,
+            command=self.update_serial_trace,
+        ).pack(side="left", padx=2)
+        ttk.Button(debug_bar, text="导出诊断 JSON", command=self.on_export_diagnostics_clicked).pack(side="left", padx=2)
+        ttk.Button(debug_bar, text="打开调试目录", command=self.on_open_debug_directory_clicked).pack(side="left", padx=2)
+        ttk.Button(debug_bar, text="复制 STATUS 探测帧", command=self.copy_status_probe).pack(side="left", padx=2)
+        self.debug_failure_var = tk.StringVar(value="连接失败时会自动保存串口诊断")
+        ttk.Label(tab, textvariable=self.debug_failure_var, wraplength=1220, font=FONT_SMALL).grid(
+            row=2, column=0, sticky="ew", pady=2
+        )
         sections = [
             ("conn", "连接与会话"),
             ("status", "控制与任务状态"),
+            ("auto", "自动基础标定与四轮自检"),
             ("wheels", "轮计数 / 输出 / 控制间隔"),
             ("flash", "Flash 持久化诊断（CALIBRATE DIAG）"),
             ("serial", "串口统计"),
@@ -1174,19 +1331,26 @@ class RouteEditorApp:
         ]
         for idx, (key, title) in enumerate(sections):
             frame = ttk.LabelFrame(tab, text=title, padding=4)
-            frame.grid(row=1 + idx, column=0, sticky="ew", pady=2)
+            frame.grid(row=3 + idx, column=0, sticky="ew", pady=2)
             var = tk.StringVar(value="-")
             self.diag_vars[key] = var
             ttk.Label(frame, textvariable=var, wraplength=1220, justify="left", font=FONT_SMALL).pack(
                 anchor="w", fill="x"
             )
-        raw_frame = ttk.LabelFrame(tab, text="最近日志（可保存）", padding=4)
-        raw_frame.grid(row=7, column=0, sticky="nsew", pady=2)
+        raw_row = len(sections) + 3
+        tab.rowconfigure(raw_row, weight=1)
+        raw_frame = ttk.LabelFrame(tab, text="运行记录", padding=4)
+        raw_frame.grid(row=raw_row, column=0, sticky="nsew", pady=2)
         raw_frame.rowconfigure(0, weight=1)
         raw_frame.columnconfigure(0, weight=1)
-        self.diag_log_text = scrolledtext.ScrolledText(raw_frame, height=8, font=FONT_SMALL)
-        self.diag_log_text.grid(row=0, column=0, sticky="nsew")
+        debug_tabs = ttk.Notebook(raw_frame)
+        debug_tabs.grid(row=0, column=0, sticky="nsew")
+        self.diag_log_text = scrolledtext.ScrolledText(debug_tabs, height=8, font=FONT_SMALL)
+        debug_tabs.add(self.diag_log_text, text="操作日志")
         self.diag_log_text.configure(state="disabled")
+        self.serial_trace_text = scrolledtext.ScrolledText(debug_tabs, height=8, font=FONT_SMALL, wrap="none")
+        debug_tabs.add(self.serial_trace_text, text="原始收发（Debug）")
+        self.serial_trace_text.configure(state="disabled")
 
     def _build_log_panel(self) -> None:
         frame = ttk.LabelFrame(self.root, text="操作日志（错误明确记录，可保存）", padding=4)
@@ -1393,7 +1557,7 @@ class RouteEditorApp:
         return self.delete_waypoint(len(self.route.waypoints) - 1)
 
     def new_route(self) -> None:
-        self.route = Route(name="route")
+        self.route = Route(name="route", speed_mm_s=150, turn_rate_mdeg_s=30000)
         self.route_path = None
         self.controller.route_path = None
         self.controller.set_route(self.route)
@@ -1656,6 +1820,9 @@ class RouteEditorApp:
         return True
 
     def on_save_execute_clicked(self) -> None:
+        if self.controller.connected and self.controller.bound and self.controller.status and self.controller.status.faulted:
+            self.clear_fault_and_check()
+            return
         path = self._choose_save_path(None, self.route_path, self.ask_save_route_path)
         if path:
             self.save_and_execute(path)
@@ -1726,6 +1893,9 @@ class RouteEditorApp:
         self.submit_task("保存并执行", task, done)
 
     def on_stop_clicked(self) -> None:
+        if self._auto_cal_active or self._turn_test_active:
+            self.on_stop_test_clicked()
+            return
         run_id = None
         if self.controller.status is not None and self.controller.status.run_id:
             run_id = self.controller.status.run_id
@@ -1892,6 +2062,7 @@ class RouteEditorApp:
             self.connect_port(port)
 
     def connect_mock(self, mcu: Any = None) -> None:
+        self._reconnect_target = None
         mcu = mcu or self.mock_mcu
         if mcu is None:
             self.report_error("未配置模拟下位机", code="NO_MOCK")
@@ -1905,14 +2076,41 @@ class RouteEditorApp:
 
         self.submit_task("连接模拟下位机", lambda: self.controller.connect_mock(mcu), done)
 
-    def connect_port(self, port: str) -> None:
+    def connect_port(self, port: str, *, reconnect: bool = False) -> None:
+        if not reconnect:
+            self._reconnect_target = None
+            self._reconnect_attempt = 0
+        hwid = next((p["hwid"] for p in self._com_ports if p["device"] == port), "")
+
         def done(result: Any, error: Optional[BaseException]) -> None:
+            if reconnect and self._reconnect_target is None:
+                self.controller.disconnect(silent=True)
+                return
             if error is not None:
+                if reconnect and self._reconnect_attempt < 3 and getattr(error, "code", "") in (
+                    "OPEN_FAILED", "TIMEOUT", "DISCONNECTED", "HANDSHAKE_FAILED"
+                ):
+                    self.set_status_message(f"等待 {port} 恢复连接…")
+                    return
+                self._reconnect_target = None
                 self._handle_task_error(f"连接 {port}", error)
                 return
+            self._reconnect_attempt = 0
+            self._reconnect_target = (port, hwid) if self.controller.bound and hwid else None
             self._after_connected(result)
 
         self.submit_task(f"连接 {port}", lambda: self.controller.connect_port(port), done)
+
+    def _resume_usb(self) -> None:
+        if self._closing or not self._reconnect_target or self.controller.connected or self._busy_count:
+            return
+        port, hwid = self._reconnect_target
+        ports = list_com_ports()
+        if not any(p["device"] == port and p["hwid"] == hwid for p in ports):
+            return
+        self._com_ports = ports
+        self._reconnect_attempt += 1
+        self.connect_port(port, reconnect=True)
 
     def _after_connected(self, status: Any) -> None:
         self.set_status_message(
@@ -1922,6 +2120,16 @@ class RouteEditorApp:
         self.update_status_bar()
         self.update_calibration_ui(self.controller.calibration_status)
         self._update_flash_diag_note()
+        if status and status.faulted:
+            self.set_status_message(f"{status.fault}，车停稳后点「清故障并检查」")
+        board = self.controller.board_calibration
+        self._show_board_track(board.get("turn"))
+        swapped = board.get("wheel_map") == cal_mod.icar_profile(True)["wheel_map"]
+        self.swap_axles_var.set(swapped)
+        if any(k in board and board[k] != v for k, v in cal_mod.icar_profile(swapped).items()):
+            note = "板上轮位或方向与 iCar 配置不同，请架空四轮后运行自动基础标定。"
+            self.auto_cal_status_var.set(note)
+            self._log_local(note, level="WARN")
         self.update_diagnostics()
         # Show cached result only for a same-session reconnect; a new MCU
         # session leaves controller.last_result empty and clears the UI.
@@ -1931,8 +2139,8 @@ class RouteEditorApp:
             self.display_result(None)
 
     def disconnect_serial(self) -> None:
+        self._reconnect_target = None
         self.controller.disconnect()
-        self._apply_disconnected("手动断开")
         self.disconnect_finished()
 
     def disconnect_finished(self) -> None:
@@ -2011,7 +2219,65 @@ class RouteEditorApp:
         for key, value in test.to_dict().items():
             if key in self.test_vars:
                 self.test_vars[key].set(str(value))
+        if test.test_action == "TURN_ANGLE":
+            self._turn_test_active = test.running
+            phase = {"COMPLETED": "完成", "ABORTED": "已停止", "RUNNING": "转动中",
+                     "ACCEPTED": "已受理", "FAULT": test.fault}.get(test.state, test.state)
+            angle = test.heading_delta_mdeg
+            direction = "左转" if angle > 0 else "右转" if angle < 0 else ""
+            self.turn_result_var.set(
+                f"{phase} · 编码器估计 {direction}{abs(angle) / 1000:.1f}° · {test.elapsed_ms / 1000:.2f} s"
+            )
+            self._update_action_states()
+        if test.test_action == "WHEEL" and test.wheel in range(4):
+            name = WHEEL_NAMES[test.wheel]
+            count = getattr(test, "enc_" + name)
+            mean = test.mean_speed_mm_s
+            state = test.fault if test.fault != "NONE" else test.state
+            if test.state == "COMPLETED" and self._auto_cal_active and count <= 0:
+                state = "反馈反向" if count < 0 else "无计数"
+            channel = self.controller.board_calibration.get("wheel_map", {}).get(name)
+            label = WHEEL_LABELS[name] + (f" · M{channel}" if channel else "")
+            self.wheel_table.item(name, values=(
+                label, count, test.elapsed_ms, "—" if mean is None else f"{mean:.1f}", state
+            ))
+        if hasattr(self, "raw_test_summary_var"):
+            wheel_text = (
+                WHEEL_NAMES[test.wheel].upper()
+                if 0 <= test.wheel < len(WHEEL_NAMES)
+                else "-"
+            )
+            self.raw_test_summary_var.set(
+                f"轮测结果：状态={test.state} 动作={test.test_action} 轮位={wheel_text} "
+                f"FL={test.enc_fl} FR={test.enc_fr} RL={test.enc_rl} RR={test.enc_rr} "
+                f"时长/超时={test.duration_ms}ms 已过={test.elapsed_ms}ms "
+                f"距离={test.distance_mm}mm 转角={test.heading_delta_mdeg}mdeg 故障={test.fault}"
+            )
         self.update_diagnostics()
+
+    @staticmethod
+    def _test_counts_text(test: TestStatus) -> str:
+        wheel_text = (
+            WHEEL_NAMES[test.wheel].upper()
+            if 0 <= test.wheel < len(WHEEL_NAMES)
+            else "-"
+        )
+        return (
+            f"state={test.state} action={test.test_action} wheel={wheel_text} "
+            f"FL={test.enc_fl} FR={test.enc_fr} RL={test.enc_rl} RR={test.enc_rr} "
+            f"fault={test.fault}"
+        )
+
+    def toggle_advanced_test(self) -> None:
+        if not hasattr(self, "advanced_test_frame"):
+            return
+        self._advanced_test_visible = not getattr(self, "_advanced_test_visible", False)
+        if self._advanced_test_visible:
+            self.advanced_test_frame.pack(fill="x", pady=(6, 0))
+            self.btn_toggle_advanced_test.configure(text="收起高级台架测试 ▴")
+        else:
+            self.advanced_test_frame.pack_forget()
+            self.btn_toggle_advanced_test.configure(text="展开高级台架测试 ▾")
 
     def _update_flash_diag_note(self, diag: Optional[dict[str, Any]] = None) -> None:
         if not hasattr(self, "cal_status_note_var"):
@@ -2020,14 +2286,11 @@ class RouteEditorApp:
             diag = self.controller.calibration_diag
         if not diag:
             self.cal_status_note_var.set(
-                "连接后先读取板上 calibrated；已有效时直接使用，不重复上传。"
+                "等待 Flash 诊断"
             )
             return
         self.cal_status_note_var.set(
-            f"Flash DIAG：schema={diag.get('schema', '-')} length={diag.get('length', '-')} "
-            f"generation={diag.get('generation', '-')} slot={diag.get('slot', '-')} "
-            f"crc32={diag.get('crc32', '-')} slot0_valid={diag.get('slot0_valid', '-')} "
-            f"slot1_valid={diag.get('slot1_valid', '-')}（DIAG 只读，SAVE 才写 Flash）"
+            f"Flash DIAG · generation={diag.get('generation', '-')} · slot={diag.get('slot', '-')}"
         )
 
     def _update_mismatch_text(self, result: Optional[CalibrationUploadResult]) -> None:
@@ -2170,6 +2433,55 @@ class RouteEditorApp:
 
         self.submit_task("读取板载标定状态", lambda: self.controller.read_calibration_status(), done)
 
+    def _show_board_track(self, turn: Optional[dict[str, int]]) -> None:
+        self.controller.turn_observation = None
+        self._set_button_enabled(self.btn_correct_turn, False)
+        self.turn_measured_deg.set("")
+        track = turn["effective_track_mm"] if turn else None
+        self.track_current_var.set(f"板上等效轮距 {track} mm" if track else "板上等效轮距 —")
+        if turn:
+            self.calibration_wizard.data["turn"].update(turn)
+            for key, value in turn.items():
+                self.wizard_vars[f"turn.{key}"].set(str(value))
+
+    def on_correct_turn(self) -> None:
+        observation = self.controller.turn_observation
+        if not observation:
+            self.report_error("请先完成一次原地转角测试", code="NO_TEST")
+            return
+        try:
+            measured = float(self.turn_measured_deg.get())
+        except ValueError:
+            measured = 0
+        if not 0.1 <= measured <= 360:
+            self.report_error("请填写实际转过的角度，左右均填正数", code="RANGE")
+            return
+        old_track, estimated = observation
+        track = round(old_track * abs(estimated) / (1000 * measured))
+        if not cal_mod.TRACK_MIN <= track <= cal_mod.TRACK_MAX:
+            self.report_error("计算轮距超出 50–1000 mm，请核对实测角度", code="RANGE")
+            return
+        self._log_local(f"TURN_MEASURE track={old_track} estimated_mdeg={estimated} measured_deg={measured} new_track={track}")
+        self.track_trial_var.set(str(track))
+        self.on_trial_track()
+
+    def on_trial_track(self) -> None:
+        try:
+            track = int(self.track_trial_var.get())
+        except ValueError:
+            self.report_error("等效轮距请填整数毫米", code="TYPE")
+            return
+
+        def done(result: Any, error: Optional[BaseException]) -> None:
+            if error is not None:
+                self._handle_task_error("试用轮距", error)
+                return
+            self._show_board_track(result)
+            self.turn_result_var.set("轮距已试用 · 点击左转或右转复测")
+            self.set_status_message(f"临时等效轮距 {track} mm，已回读核对")
+
+        self.submit_task("试用轮距", lambda: self.controller.trial_turn_track(track), done)
+
     def load_calibration_flash(self) -> None:
         def done(result: Any, error: Optional[BaseException]) -> None:
             if error is not None:
@@ -2178,6 +2490,7 @@ class RouteEditorApp:
             self.update_calibration_ui(result)
             self._update_flash_diag_note()
             if result.calibrated:
+                self._show_board_track(self.controller.board_calibration.get("turn"))
                 self.set_status_message(
                     "已从 Flash 加载有效标定并直接使用（calibrated=1）"
                 )
@@ -2186,7 +2499,7 @@ class RouteEditorApp:
                     f"Flash 标定已加载但 calibrated={result.calibrated}（fault={result.fault}）"
                 )
 
-        self.submit_task("从 Flash 加载标定", lambda: self.controller.calibration_load(), done)
+        self.submit_task("从 Flash 加载标定", self.controller.calibration_load, done)
 
     def on_read_cal_diag_clicked(self) -> None:
         def done(result: Any, error: Optional[BaseException]) -> None:
@@ -2246,13 +2559,9 @@ class RouteEditorApp:
                 self._handle_task_error("清除故障并 CHECK", error)
                 return
             self.update_calibration_ui(self.controller.calibration_status)
-            check = result.get("check") if isinstance(result, dict) else None
-            self.set_status_message(
-                "已发送 CLEAR_FAULT 并 CHECK"
-                + (f"：calibrated={check.get('calibrated')} complete={check.get('complete')}" if check else "")
-            )
+            self.set_status_message("故障已清除，标定有效。摆正车辆后可保存并执行。")
 
-        self.submit_task("清除故障并 CHECK", lambda: self.controller.calibration_clear_fault(), done)
+        self.submit_task("清除故障并 CHECK", self.controller.calibration_clear_fault, done)
 
     def on_check_clicked(self) -> None:
         def done(result: Any, error: Optional[BaseException]) -> None:
@@ -2269,9 +2578,412 @@ class RouteEditorApp:
 
         self.submit_task("CALIBRATE CHECK", lambda: self.controller.calibration_check(), done)
 
+    def _build_safe_default_calibration(self) -> Calibration:
+        data = default_wizard_dict()
+        data.update(cal_mod.icar_profile(self.swap_axles_var.get()))
+        if self.controller.board_calibration.get("turn"):
+            data["turn"] = dict(self.controller.board_calibration["turn"])
+        fw = str(self.calibration_wizard.data.get("firmware_sha256", "") or "")
+        if len(fw) == 64 and all(ch in "0123456789abcdefABCDEF" for ch in fw):
+            data["firmware_sha256"] = fw.lower()
+        data["ground"] = "自动基础标定：本地安全默认硬件参数（未做外部物理距离/转角测量）"
+        data["load"] = "自动基础标定：默认安全参数（未接外部尺量/角标）"
+        return Calibration.from_dict(data)
+
+    def start_auto_calibration(self) -> None:
+        if self._auto_cal_active:
+            self.report_error("自动基础标定正在运行", code="BUSY")
+            return
+        if not self.controller.connected or not self.controller.bound:
+            self.report_error("自动基础标定需要先连接并绑定串口会话", code="NOT_CONNECTED")
+            return
+        try:
+            cal = self._build_safe_default_calibration()
+        except Exception as exc:  # noqa: BLE001
+            self.report_error(f"生成安全默认标定参数失败：{exc}", code="CALIBRATE_DEFAULTS")
+            return
+        self._test_poll_generation += 1
+        self._auto_cal_generation += 1
+        generation = self._auto_cal_generation
+        self._auto_cal_active = True
+        self._auto_cal_progress = "准备写入 iCar 参数"
+        self._auto_cal_stage = "START"
+        self._auto_cal_result = None
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
+        json_path = default_calibration_dir() / f"auto_base_calibration_{stamp}.json"
+        self._auto_cancel.clear()
+        self.auto_cal_label.configure(style="TLabel")
+        self.auto_cal_status_var.set("正在写入标定参数…")
+        for name in WHEEL_NAMES:
+            self.wheel_table.item(name, values=(WHEEL_LABELS[name], "—", "—", "—", "等待"))
+        self._log_local(
+            "自动基础标定开始：安全参数→GET 回读→FL/FR/RL/RR WHEEL"
+            f"({AUTO_WHEEL_SPEED_MM_S} mm/s, {AUTO_WHEEL_DURATION_MS} ms)→CHECK→SAVE→本地 JSON"
+        )
+
+        def done(result: Any, error: Optional[BaseException]) -> None:
+            self._on_auto_calibration_done(generation, result, error)
+
+        self.submit_task(
+            "自动基础标定与四轮自检",
+            lambda: self._run_auto_calibration_flow(cal, json_path),
+            done,
+        )
+        self.update_diagnostics()
+
+    def _run_auto_calibration_flow(
+        self, cal: Calibration, json_path: Path
+    ) -> dict[str, Any]:
+        ctl = self.controller
+        result: dict[str, Any] = {
+            "success": False,
+            "error": None,
+            "message": "",
+            "stage": "INIT",
+            "wheels": {},
+            "calibration": cal.to_dict(),
+            "json_path": str(json_path),
+            "flash_generation": None,
+            "check": None,
+            "apply_upload": None,
+            "saved_json": None,
+        }
+
+        def emit(stage: str, message: str, **extra: Any) -> None:
+            result["stage"] = stage
+            self._ui_queue.put(("auto_progress", stage, message, extra))
+
+        def pause(seconds: float = 0) -> None:
+            if self._auto_cancel.wait(seconds):
+                raise _AutoCalFlowError("CANCELLED", "已取消自检")
+
+        try:
+            pause()
+            status = ctl.refresh_status()
+            if status.state in ("countdown", "running"):
+                raise _AutoCalFlowError("BUSY", "请等待路线结束")
+            if status.faulted:
+                emit("CLEAR_FAULT", f"检查并清除上次任务故障 {status.fault}")
+                ctl.calibration_clear_fault()
+                pause()
+            emit("APPLY_DEFAULTS", "正在写入并核对参数…")
+            upload = ctl.upload_calibration(
+                cal, save_flash=False, run_check=False, reset=True
+            )
+            result["apply_upload"] = upload
+            if upload.error:
+                raise _AutoCalFlowError(
+                    upload.error,
+                    f"安全默认参数写入/回读失败：{upload.error} {upload.message}".strip(),
+                )
+            if upload.mismatches:
+                paths = ", ".join(
+                    f"{item.get('section', '')}.{item.get('path', '')}:"
+                    f"期望{item.get('expected')}/实际{item.get('actual')}"
+                    for item in upload.mismatches[:4]
+                )
+                raise _AutoCalFlowError(
+                    "READBACK_MISMATCH",
+                    f"安全默认参数 GET 回读不一致（{len(upload.mismatches)} 项）：{paths}",
+                )
+            ctl._log("INFO", f"GET 核对通过 wheel_map={cal.wheel_map} encoder_sign={cal.encoder_sign} motor_sign={cal.motor_sign} "
+                     f"counts_per_m={[cal.wheels[w]['counts_per_m'] for w in WHEEL_NAMES]}")
+            interval = max(0.01, float(getattr(self, "auto_cal_poll_interval_s", 0.15)))
+            for number, wheel_name in enumerate(WHEEL_NAMES, 1):
+                pause()
+                index = WHEEL_INDEX[wheel_name]
+                label = wheel_name.upper()
+                emit(f"WHEEL_{label}", f"正在测试 {label}（{number}/4）")
+                ctl.calibration_start_test(
+                    AUTO_WHEEL_TEST_ACTION,
+                    [
+                        index,
+                        AUTO_WHEEL_SPEED_MM_S,
+                        AUTO_WHEEL_DURATION_MS,
+                    ],
+                )
+                deadline = time.monotonic() + 10.0
+                test: Optional[TestStatus] = None
+                while True:
+                    pause()
+                    test = ctl.calibration_get_test()
+                    if test.test_action != "WHEEL" or test.wheel != index:
+                        ctl.calibration_stop_test()
+                        raise _AutoCalFlowError("TEST_MISMATCH", f"{label} 测试回读异常 {self._test_counts_text(test)}")
+                    count = getattr(test, f"enc_{wheel_name}")
+                    if test.running and count < -5:
+                        result["wheels"][wheel_name] = test.to_dict()
+                        ctl._log("ERROR", f"{label} 反馈反向 {self._test_counts_text(test)}")
+                        ctl.calibration_stop_test()
+                        raise _AutoCalFlowError(f"AUTO_WHEEL_{label}_REVERSE", f"{label} 反馈反向（{count}），已停止")
+                    if test.state in ("COMPLETED", "ABORTED", "FAULT"):
+                        break
+                    if not test.running:
+                        raise _AutoCalFlowError(
+                            f"AUTO_WHEEL_{label}_STATE",
+                            f"{label} WHEEL 返回非运行状态 {test.state}；"
+                            f"{self._test_counts_text(test)}",
+                        )
+                    if time.monotonic() >= deadline:
+                        try:
+                            ctl.calibration_stop_test()
+                        except Exception:
+                            pass
+                        raise _AutoCalFlowError(
+                            f"AUTO_WHEEL_{label}_TIMEOUT",
+                            f"{label} WHEEL 轮询 GET TEST 超时；最后状态 "
+                            f"{self._test_counts_text(test)}",
+                        )
+                    pause(interval)
+                result["wheels"][wheel_name] = test.to_dict()
+                suffix = f" {FR_HEADLIGHT_HINT}" if wheel_name == "fr" else ""
+                if test.state != "COMPLETED" or test.fault != "NONE":
+                    reason = "ABORTED" if test.state == "ABORTED" else "FAULT"
+                    raise _AutoCalFlowError(
+                        f"AUTO_WHEEL_{label}_{reason}",
+                        f"{label} {test.state} · {test.fault}{suffix}",
+                    )
+                if count <= 0:
+                    reason = "REVERSE" if count < 0 else "NO_COUNT"
+                    detail = "反馈反向" if count < 0 else "无编码器响应"
+                    raise _AutoCalFlowError(
+                        f"AUTO_WHEEL_{label}_{reason}", f"{label} {detail}（{count}）{suffix}"
+                    )
+                if test.mean_speed_mm_s is None or test.mean_speed_mm_s > cal.limits["max_speed_mm_s"]:
+                    raise _AutoCalFlowError(
+                        f"AUTO_WHEEL_{label}_SPEED", f"{label} 估计均速异常（{test.mean_speed_mm_s} mm/s）"
+                    )
+                pause(0.2)
+            emit("CHECK", "核对四轮结果…")
+            check = ctl.calibration_check()
+            result["check"] = check
+            if (
+                int(check.get("complete", 0)) != 1
+                or int(check.get("calibrated", 0)) != 1
+                or (int(check.get("verified_mask", 0)) & 0x0F) != 0x0F
+            ):
+                raise _AutoCalFlowError(
+                    "CHECK_FAILED",
+                    f"CHECK 未通过：complete={check.get('complete')} "
+                    f"calibrated={check.get('calibrated')} "
+                    f"verified_mask=0x{int(check.get('verified_mask', 0)):X}",
+                )
+            emit("SAVE", "正在保存到 Flash…")
+            for attempt in range(11):
+                pause()
+                try:
+                    save = ctl.calibration_save()
+                    break
+                except ControllerError as exc:
+                    if exc.code != "BUSY" or attempt == 10:
+                        raise
+                    emit("SAVE", f"Flash 忙，等待重试（{attempt + 1}/10）")
+                    pause(0.2)
+            result["flash_generation"] = save.get("generation")
+            if save.get("generation") is None or int(save.get("calibrated", 0)) != 1:
+                raise _AutoCalFlowError(
+                    "SAVE_NOT_CALIBRATED",
+                    f"CALIBRATE SAVE 返回 generation={save.get('generation')} "
+                    f"calibrated={save.get('calibrated')}",
+                )
+            result["saved_to_flash"] = True
+            emit("SAVE_JSON", "正在保存本地参数…")
+            try:
+                json_path.parent.mkdir(parents=True, exist_ok=True)
+            except OSError as exc:
+                raise _AutoCalFlowError(
+                    "SAVE_JSON_FAILED",
+                    f"创建校准目录失败：{json_path.parent}: {exc}",
+                ) from exc
+            try:
+                saved = ctl.save_calibration_file(json_path, cal)
+            except Exception as exc:  # noqa: BLE001
+                raise _AutoCalFlowError(
+                    "SAVE_JSON_FAILED",
+                    f"写入最终 JSON 失败：{json_path}: {exc}",
+                ) from exc
+            try:
+                saved_path = Path(saved.path)
+                saved_size = saved_path.stat().st_size
+            except OSError as exc:
+                raise _AutoCalFlowError(
+                    "SAVE_JSON_FAILED",
+                    f"校验最终 JSON 失败：{json_path}: {exc}",
+                ) from exc
+            if saved_size <= 0:
+                raise _AutoCalFlowError(
+                    "SAVE_JSON_FAILED",
+                    f"最终 JSON 为空：{json_path}",
+                )
+            result["saved_json"] = {
+                "path": str(saved.path),
+                "sha256": saved.sha256,
+                "size": saved.size,
+            }
+            try:
+                ctl.refresh_calibration_snapshot()
+            except ControllerError as exc:
+                ctl._log("WARN", f"[AUTO] 刷新标定诊断失败：{exc.code}: {exc.message}")
+            result["success"] = True
+            result["stage"] = "COMPLETE"
+            final_message = "自动基础标定完成，已保存。将车头朝 +Y，在路线编辑页画线并点击「保存并执行」。"
+            result["message"] = final_message
+            emit("COMPLETE", final_message)
+            return result
+        except _AutoCalFlowError as exc:
+            result["error"] = exc.code
+            result["message"] = exc.message
+            return result
+        except ControllerError as exc:
+            result["error"] = exc.code
+            result["stage"] = exc.stage or result["stage"]
+            result["message"] = (
+                f"{exc.stage or result['stage']} {exc.code}: {exc.message}"
+            )
+            return result
+        except Exception as exc:  # noqa: BLE001
+            result["error"] = "AUTO_FAILED"
+            result["message"] = f"{type(exc).__name__}: {exc}"
+            return result
+
+    def _handle_auto_progress(
+        self, stage: str, message: str, data: dict[str, Any]
+    ) -> None:
+        self._auto_cal_stage = stage
+        self._auto_cal_progress = message
+        if hasattr(self, "auto_cal_status_var"):
+            self.auto_cal_status_var.set(message)
+        self.set_status_message(message)
+        self._log_local(message)
+        self.update_diagnostics()
+
+    def _on_auto_calibration_done(
+        self,
+        generation: int,
+        result: Any,
+        error: Optional[BaseException],
+    ) -> None:
+        if generation != self._auto_cal_generation:
+            return
+        self._auto_cal_active = False
+        if error is not None:
+            code = getattr(error, "code", "AUTO_FAILED")
+            message = f"{getattr(error, 'stage', '') or 'AUTO'} {code}: {error}"
+            self._auto_cal_result = {
+                "success": False,
+                "error": code,
+                "message": message,
+                "wheels": {},
+            }
+            self._auto_cal_progress = f"自动流程停止：{message}"
+            if hasattr(self, "auto_cal_status_var"):
+                self.auto_cal_status_var.set(self._auto_cal_progress)
+            self.report_error(f"自动基础标定失败：{message}", code=code, exc=error)
+            self.update_diagnostics()
+            return
+        if not isinstance(result, dict):
+            self._auto_cal_result = {
+                "success": False,
+                "error": "AUTO_FAILED",
+                "message": "自动流程返回非法结果",
+                "wheels": {},
+            }
+            self.report_error("自动基础标定失败：返回非法结果", code="AUTO_FAILED")
+            self.update_diagnostics()
+            return
+        self._auto_cal_result = result
+        apply_upload = result.get("apply_upload")
+        if isinstance(apply_upload, CalibrationUploadResult):
+            check = result.get("check") or {}
+            apply_upload.checked = bool(check)
+            apply_upload.calibrated = check.get("calibrated", 0)
+            apply_upload.complete = check.get("complete", self.controller.calibration_status.complete)
+            apply_upload.verified_mask = check.get("verified_mask", self.controller.calibration_status.verified_mask)
+            apply_upload.flash_generation = result.get("flash_generation")
+            apply_upload.flash_saved = result.get("saved_to_flash", False)
+            self._update_mismatch_text(apply_upload)
+        self.update_calibration_ui(self.controller.calibration_status)
+        self._update_flash_diag_note()
+        self.update_test_ui(self.controller.last_test)
+        if result.get("success"):
+            saved = result.get("saved_json") or {}
+            path = saved.get("path") or result.get("json_path") or ""
+            if path:
+                self.cal_path_var.set(path)
+            try:
+                cal_data = result.get("calibration")
+                if isinstance(cal_data, dict):
+                    self.calibration_wizard.data = json.loads(json.dumps(cal_data))
+                    self._wizard_refresh_vars()
+            except Exception:
+                pass
+            note = str(result.get("message") or "自动基础标定完成")
+            self._auto_cal_progress = note
+            if hasattr(self, "auto_cal_status_var"):
+                self.auto_cal_label.configure(style="Ok.TLabel")
+                self.auto_cal_status_var.set(note)
+            self.set_status_message(note)
+            self._log_local(note)
+            self.update_diagnostics()
+            return
+        code = str(result.get("error") or "AUTO_FAILED")
+        message = str(result.get("message") or "未知错误")
+        detail = f"自检停止 [{code}] {message}"
+        if code.startswith("AUTO_WHEEL_FR") and FR_HEADLIGHT_HINT not in message:
+            detail += f"；{FR_HEADLIGHT_HINT}"
+        for name in WHEEL_NAMES:
+            if code == f"AUTO_WHEEL_{name.upper()}_REVERSE":
+                self.wheel_table.set(name, "result", "反馈反向")
+            elif code == f"AUTO_WHEEL_{name.upper()}_SPEED":
+                self.wheel_table.set(name, "result", "均速异常")
+            elif self.wheel_table.set(name, "result") == "等待":
+                self.wheel_table.set(name, "result", "跳过")
+        self.auto_cal_label.configure(style="Error.TLabel")
+        self._auto_cal_progress = detail
+        if hasattr(self, "auto_cal_status_var"):
+            self.auto_cal_status_var.set(detail)
+        self.report_error(detail, code=code)
+        self.update_diagnostics()
+
+    def on_quick_wheel_clicked(self, wheel: str) -> None:
+        wheel_name = str(wheel).lower()
+        if wheel_name not in WHEEL_INDEX:
+            self.report_error(f"未知轮位：{wheel}", code="BAD_ACTION")
+            return
+        self.test_wheel_var.set(wheel_name)
+        self.test_action_var.set(WHEEL_TEST_ACTION)
+        self.start_calibration_test(
+            WHEEL_TEST_ACTION,
+            [
+                WHEEL_INDEX[wheel_name],
+                WHEEL_TEST_SPEED_MM_S,
+                WHEEL_TEST_DURATION_MS,
+            ],
+        )
+
+    def on_quick_raw_clicked(self, wheel: str) -> None:
+        wheel_name = str(wheel).lower()
+        if wheel_name not in WHEEL_INDEX:
+            self.report_error(f"未知轮位：{wheel}", code="BAD_ACTION")
+            return
+        self.test_wheel_var.set(wheel_name)
+        self.test_action_var.set(RAW_TEST_ACTION)
+        self.start_calibration_test(
+            RAW_TEST_ACTION,
+            [
+                WHEEL_INDEX[wheel_name],
+                RAW_TEST_PULSE,
+                RAW_TEST_DURATION_MS,
+            ],
+        )
+
     def on_start_test_clicked(self) -> None:
         action = self.test_action_var.get()
-        wheel = WHEEL_NAMES.index(self.test_wheel_var.get()) if self.test_wheel_var.get() in WHEEL_NAMES else 0
+        wheel_name = self.test_wheel_var.get()
+        if action in ("RAW", "WHEEL") and wheel_name not in WHEEL_INDEX:
+            self.report_error(f"轮位选择非法：{wheel_name!r}", code="RANGE")
+            return
+        wheel = WHEEL_INDEX.get(wheel_name, 0)
         try:
             if action == "RAW":
                 args = [wheel, int(self.test_field_vars["pulse"].get()), int(self.test_field_vars["duration"].get())]
@@ -2294,8 +3006,19 @@ class RouteEditorApp:
         self.start_calibration_test(action, args)
 
     def start_calibration_test(self, action: str, args: Sequence[Union[str, int]]) -> None:
+        if self._turn_test_active:
+            return
+        if action == "TURN_ANGLE":
+            self.turn_measured_deg.set("")
+            self._turn_test_active = True
+            self.turn_result_var.set("正在启动转角测试…")
+
         def done(result: Any, error: Optional[BaseException]) -> None:
             if error is not None:
+                if action == "TURN_ANGLE":
+                    self._turn_test_active = False
+                    self.turn_result_var.set("启动失败，请查看日志")
+                    self._update_action_states()
                 self._handle_task_error(f"启动标定测试 {action}", error)
                 return
             self.set_status_message(
@@ -2323,13 +3046,26 @@ class RouteEditorApp:
 
         def done(result: Any, error: Optional[BaseException]) -> None:
             self._test_poll_inflight = False
+            if generation != self._test_poll_generation:
+                return
             if error is not None:
-                if getattr(error, "code", "") not in ("BUSY",):
-                    self._log_local(f"轮询 GET TEST 失败：{error}", level="WARN")
+                if getattr(error, "code", "") == "BUSY":
+                    self.root.after(180, lambda: self._poll_test_async(generation))
+                    return
+                if self._turn_test_active:
+                    self.turn_result_var.set("回读中断，请停止转动或读取测试状态")
+                self._log_local(f"轮询 GET TEST 失败：{error}", level="WARN")
             elif isinstance(result, TestStatus):
                 self.update_test_ui(result)
-                if result.state == "RUNNING" and generation == self._test_poll_generation:
+                if result.running and generation == self._test_poll_generation:
                     self.root.after(180, lambda: self._poll_test_async(generation))
+                elif (
+                    result.state in ("COMPLETED", "ABORTED", "FAULT")
+                    and generation == self._test_poll_generation
+                ):
+                    self.set_status_message(
+                        f"GET TEST 完成：{self._test_counts_text(result)}"
+                    )
 
         self.submit_task("读取测试状态", lambda: self.controller.calibration_get_test(), done)
 
@@ -2341,21 +3077,24 @@ class RouteEditorApp:
             self.update_test_ui(result)
             if isinstance(result, TestStatus):
                 self.set_status_message(
-                    f"GET TEST：state={result.state} action={result.test_action} "
-                    f"enc=({result.enc_fl},{result.enc_fr},{result.enc_rl},{result.enc_rr}) "
-                    f"distance={result.distance_mm}mm heading={result.heading_delta_mdeg}mdeg fault={result.fault}"
+                    f"GET TEST：{self._test_counts_text(result)} "
+                    f"distance={result.distance_mm}mm heading={result.heading_delta_mdeg}mdeg"
                 )
 
         self.submit_task("读取测试状态", lambda: self.controller.calibration_get_test(), done)
 
     def on_stop_test_clicked(self) -> None:
+        self._auto_cancel.set()
         self._test_poll_generation += 1
+        stopping_turn = self._turn_test_active
 
         def done(result: Any, error: Optional[BaseException]) -> None:
             if error is not None:
                 self._handle_task_error("停止标定测试", error)
                 return
             self.set_status_message("CALIBRATE STOP 已发送")
+            if stopping_turn:
+                self._poll_test_async(self._test_poll_generation)
 
         self.submit_task("停止标定测试", lambda: self.controller.calibration_stop_test(), done)
 
@@ -2408,15 +3147,30 @@ class RouteEditorApp:
                 "向导参数已写入板卡并通过 GET 读回；verified_mask 已清零，请执行台架与直行/转角试验"
             )
             self._log_local(
-                "向导参数写入完成；请逐轮 RAW/WHEEL、直行与转角试验并输入实测更新建议值，"
+                "向导参数写入完成；请逐轮 WHEEL（RAW 仅高级台架区）、直行与转角试验并输入实测更新建议值，"
                 "完成后直接点击“完成向导”自动写回最终参数、GET 逐节校验、CHECK 并保存 JSON/Flash"
             )
 
         self._upload_calibration_task(cal, save_flash=False, run_check=False, done_extra=done_extra)
 
+    def wizard_test_wheel(self) -> None:
+        wheel_name = self.test_wheel_var.get()
+        if wheel_name not in WHEEL_INDEX:
+            self.report_error(f"轮位选择非法：{wheel_name!r}", code="RANGE")
+            return
+        self.start_calibration_test(
+            WHEEL_TEST_ACTION,
+            [
+                WHEEL_INDEX[wheel_name],
+                WHEEL_TEST_SPEED_MM_S,
+                WHEEL_TEST_DURATION_MS,
+            ],
+        )
+
     def wizard_test_raw_wheel(self) -> None:
-        wheel = WHEEL_NAMES.index(self.test_wheel_var.get()) if self.test_wheel_var.get() in WHEEL_NAMES else 0
-        self.start_calibration_test("RAW", [wheel, 200, 500])
+        # Backward-compatible alias: wizard bench test uses WHEEL now; RAW
+        # remains available only in the collapsed advanced bench panel.
+        self.wizard_test_wheel()
 
     def wizard_test_straight(self) -> None:
         self.start_calibration_test("STRAIGHT_DISTANCE", [500, 100])
@@ -2623,6 +3377,40 @@ class RouteEditorApp:
             f"point_index={st.get('point_index', '-')} countdown_ms={st.get('countdown_ms', '-')} "
             f"fault={st.get('fault', '-')} calibrated={st.get('calibrated', '-')}"
         )
+        auto = getattr(self, "_auto_cal_result", None)
+        auto_parts: list[str] = []
+        if isinstance(auto, dict):
+            auto_parts.append(
+                f"自动基础标定：{'成功' if auto.get('success') else '停止/失败'} "
+                f"stage={auto.get('stage', '-')}"
+            )
+            if auto.get("error"):
+                auto_parts.append(
+                    f"error={auto.get('error')} message={auto.get('message', '')}"
+                )
+            if auto.get("flash_generation") is not None:
+                auto_parts.append(f"flash_generation={auto.get('flash_generation')}")
+            if auto.get("check"):
+                auto_parts.append(f"check={auto.get('check')}")
+            saved_json = auto.get("saved_json") or {}
+            if saved_json.get("path"):
+                auto_parts.append(f"json={saved_json.get('path')}")
+            wheels = auto.get("wheels") or {}
+            for wheel_name in WHEEL_NAMES:
+                rec = wheels.get(wheel_name)
+                if not isinstance(rec, dict):
+                    continue
+                auto_parts.append(
+                    f"{wheel_name.upper()}:state={rec.get('state', '-')} "
+                    f"FL={rec.get('enc_fl', 0)} FR={rec.get('enc_fr', 0)} "
+                    f"RL={rec.get('enc_rl', 0)} RR={rec.get('enc_rr', 0)} "
+                    f"fault={rec.get('fault', '-')}"
+                )
+        else:
+            auto_parts.append(
+                f"自动基础标定：未运行/进行中（{getattr(self, '_auto_cal_progress', '未运行')}）"
+            )
+        self.diag_vars["auto"].set(" | ".join(auto_parts))
         wheel_snapshot = cal.get("wheels") or {}
         wheel_outputs = " ".join(
             f"{name.upper()}:cpm={wheel_snapshot.get(name, {}).get('counts_per_m', '-')},"
@@ -2687,6 +3475,7 @@ class RouteEditorApp:
         # Keep result summary calibration data in diagnostic vars.
         if not summary:
             pass
+        self.update_serial_trace()
 
     def _append_log_line(self, line: str) -> None:
         if not hasattr(self, "log_text"):
@@ -2749,6 +3538,96 @@ class RouteEditorApp:
         path = self.ask_save_log_path()
         if path:
             self.save_log_to_path(path)
+
+    def diagnostic_snapshot(self) -> dict[str, Any]:
+        snapshot = self.controller.get_diagnostics()
+        snapshot["exported_at"] = datetime.now(timezone.utc).isoformat()
+        snapshot["ui_debug"] = self.debug_enabled_var.get()
+        if self._auto_cal_result:
+            snapshot["auto_calibration"] = {k: v for k, v in self._auto_cal_result.items() if k != "apply_upload"}
+        manifest = self.firmware_dir / "manifest.json"
+        try:
+            content = json.loads(manifest.read_text(encoding="utf-8"))
+            snapshot["expected_firmware"] = {
+                "manifest": str(manifest),
+                "build_id": content.get("build_id"),
+                "bin": content.get("artifacts", {}).get("route_car.bin"),
+            }
+        except (OSError, ValueError) as exc:
+            snapshot["firmware_manifest_error"] = str(exc)
+        return snapshot
+
+    def export_diagnostics_to_path(self, path: Union[str, Path]) -> bool:
+        try:
+            payload = self.diagnostic_snapshot()
+            Path(path).write_text(
+                json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+        except (OSError, ValueError) as exc:
+            self.report_error(f"导出诊断失败：{exc}", code="DIAG_SAVE_FAILED", exc=exc)
+            return False
+        self.set_status_message(f"诊断已保存：{path}")
+        return True
+
+    def on_export_diagnostics_clicked(self) -> None:
+        path = filedialog.asksaveasfilename(
+            parent=self.root, title="导出诊断 JSON", defaultextension=".json",
+            initialfile="route-car-diagnostics.json", filetypes=[("JSON", "*.json")],
+        )
+        if path:
+            self.export_diagnostics_to_path(path)
+
+    def on_open_debug_directory_clicked(self) -> None:
+        try:
+            path = Path(self.controller.get_diagnostics()["diagnostics_dir"])
+            path.mkdir(parents=True, exist_ok=True)
+            opener = getattr(os, "startfile", None)
+            if opener is not None:
+                opener(str(path))
+            self.set_status_message(f"调试目录：{path}")
+        except (OSError, KeyError) as exc:
+            self.report_error(f"打开调试目录失败：{exc}", code="DEBUG_DIR_FAILED", exc=exc)
+
+    def copy_status_probe(self) -> str:
+        request = max(1, self.controller.run_state.request_counter)
+        frame = encode_frame(ZERO_SESSION, request, "STATUS", ()).decode("ascii")
+        self.root.clipboard_clear()
+        self.root.clipboard_append(frame)
+        self.set_status_message("STATUS 探测帧已复制；串口监视器发送时保留换行")
+        return frame
+
+    def update_serial_trace(self) -> None:
+        if not hasattr(self, "serial_trace_text"):
+            return
+        diag = self.controller.get_diagnostics()
+        failure = diag.get("last_connection_failure") or {}
+        summary = failure.get("observation_summary") or failure.get("code") or "-"
+        path = diag.get("last_diagnostics_path") or "-"
+        self.debug_failure_var.set(
+            f"最近连接记录：{summary}；自动诊断文件：{path}"
+        )
+        if self.debug_enabled_var.get():
+            lines = []
+            for entry in diag.get("serial_trace", []):
+                lines.append(
+                    f"{entry.get('time', '')} {entry.get('direction', '')} "
+                    f"{entry.get('length', 0)} bytes"
+                )
+                lines.append(f"TEXT {entry.get('text', '')}")
+                lines.append(f"HEX  {entry.get('hex', '')}")
+            for issue in diag.get("serial_issues", []):
+                lines.append(
+                    f"DECODE {issue.get('code', '')}: {issue.get('message', '')} "
+                    f"{issue.get('text', '')}"
+                )
+            text = "\n".join(lines) or "尚无收发数据"
+        else:
+            text = "启用 Debug 查看 TX/RX 原始内容。连接失败会自动保存完整诊断 JSON。"
+        self.serial_trace_text.configure(state="normal")
+        self.serial_trace_text.delete("1.0", "end")
+        self.serial_trace_text.insert("end", text)
+        self.serial_trace_text.configure(state="disabled")
 
     def save_log_to_path(self, path: Union[str, Path]) -> bool:
         try:
@@ -2819,7 +3698,7 @@ class RouteEditorApp:
     def _update_action_states(self) -> None:
         if not hasattr(self, "btn_save_execute"):
             return
-        busy = self._busy_count > 0
+        busy = self._busy_count > 0 or self._turn_test_active
         ctl = self.controller
         calibrated = int(ctl.calibration_status.calibrated or 0) == 1
         status = ctl.status
@@ -2839,13 +3718,33 @@ class RouteEditorApp:
         can_execute = not busy and not (
             connected_bound and (not calibrated or state in ("countdown", "running"))
         )
-        self._set_button_enabled(self.btn_save_execute, can_execute)
-        self._set_button_enabled(self.btn_save_flash, can_save_flash)
+        faulted = bool(connected_bound and status and status.faulted)
+        turn_ready = connected_bound and calibrated and not faulted and state not in ("countdown", "running")
+        for button in (self.btn_turn_left, self.btn_turn_right):
+            self._set_button_enabled(button, turn_ready and not busy)
+        self._set_button_enabled(self.btn_stop_turn, connected_bound and self._turn_test_active)
+        self._set_button_enabled(self.btn_trial_track, turn_ready and standby and not busy)
+        self._set_button_enabled(self.btn_correct_turn, turn_ready and standby and not busy
+                                 and ctl.turn_observation is not None)
+        if faulted and not self._turn_test_active:
+            self.turn_result_label.configure(textvariable="", text=f"{status.fault} · 请先清除故障并 CHECK")
+        else:
+            self.turn_result_label.configure(textvariable=self.turn_result_var)
+        self.btn_save_execute.configure(text="清故障并检查" if faulted else "保存并执行")
+        self._set_button_enabled(self.btn_save_execute, not busy if faulted else can_execute)
+        self._set_button_enabled(self.btn_connect, not busy and not connected_bound)
+        self._set_button_enabled(self.btn_save_flash, can_save_flash and not faulted)
         for btn_name in (
             "btn_upload_cal", "btn_start_test", "btn_read_result", "btn_stop",
-            "btn_load_flash",
+            "btn_load_flash", "btn_auto_calibration", "swap_axles_button",
         ):
             self._set_button_enabled(getattr(self, btn_name, None), not busy)
+        if self._auto_cal_active or self._turn_test_active:
+            self._set_button_enabled(self.btn_stop, True)
+        for btn in getattr(self, "raw_test_buttons", {}).values():
+            self._set_button_enabled(btn, not busy)
+        for btn in getattr(self, "wheel_test_buttons", {}).values():
+            self._set_button_enabled(btn, not busy)
         if hasattr(self, "busy_var"):
             self.busy_var.set(
                 f"后台任务 {self._busy_count} 项运行中；UI 保持响应" if busy else ""
@@ -2872,6 +3771,7 @@ class RouteEditorApp:
     def _status_poll_tick(self) -> None:
         if self._closing:
             return
+        self._resume_usb()
         now = time.monotonic()
         if (
             self.controller.connected
@@ -2885,7 +3785,12 @@ class RouteEditorApp:
                 if not ctl.connected:
                     return None
                 if ctl.bound:
-                    return ctl.refresh_status()
+                    previous = ctl.status
+                    status = ctl.refresh_status()
+                    if (previous and previous.state in ("countdown", "running")
+                            and status.state in ("completed", "fault", "cancelled") and status.run_id):
+                        ctl.fetch_results(status.run_id, auto_status=False)
+                    return status
                 return None
 
             def done(result: Any, error: Optional[BaseException]) -> None:
@@ -2924,6 +3829,8 @@ class RouteEditorApp:
         if getattr(self, "_closed", False):
             return
         self._closing = True
+        self._reconnect_target = None
+        self._auto_cancel.set()
         self._closed = True
         self._test_poll_generation += 1
         try:

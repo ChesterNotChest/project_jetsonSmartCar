@@ -62,10 +62,22 @@ def static_checks() -> None:
         MOTION_DIR / "route_car_motion_hooks.c",
     ]
     for text, name in ((motor_c, "motor_driver.c"), (motor_h, "motor_driver.h")):
-        if "tmr_output_enable" in text:
-            fail(f"{name} must not call tmr_output_enable")
-        if "brk_bit" in text or ".oen" in text:
-            fail(f"{name} must not read BRK.OEN")
+        for token in ("TMR2_MUX_10", "PB10", "PB11"):
+            if token in text:
+                fail(f"{name} must not reference legacy {token}")
+    if "TMR1_MUX_11" not in motor_c:
+        fail("motor_driver.c must configure TMR1_MUX_11 for PE9/PE10")
+    if "CRM_TMR1_PERIPH_CLOCK" not in motor_c:
+        fail("motor_driver.c must enable CRM_TMR1_PERIPH_CLOCK")
+    if "tmr_output_enable(TMR1" not in motor_c:
+        fail("motor_driver.c must enable advanced TMR1 main output OEN")
+    if "brk_bit.oen" not in motor_c:
+        fail("motor_driver.c must verify TMR1 BRK.OEN")
+    for tmr in ("TMR2", "TMR4", "TMR9"):
+        if f"tmr_output_enable({tmr}" in motor_c:
+            fail(f"motor_driver.c must not call tmr_output_enable for {tmr}")
+    if "TMR_SELECT_CHANNEL_2C" in motor_c:
+        fail("motor_driver.c must drive TMR1 CH2C via C2DT (channel 2), not CH2C enum")
     for token in (
         "EXINT2_IRQHandler",
         "EXINT0_IRQHandler",
@@ -76,6 +88,15 @@ def static_checks() -> None:
             fail(f"encoder.c missing strong vector {token}")
     if "LOS_HwiCreate" in encoder_c:
         fail("encoder.c must use Flash strong vectors, not LOS_HwiCreate")
+    for token in ("PB13", "PB12", "EXINT_LINE_13"):
+        if token in encoder_c:
+            fail(f"encoder.c must not use legacy pin/line token {token}")
+    for token in ("EXINT_LINE_14", "EXINT_LINE_8", "GPIO_PINS_14",
+                  "GPIO_PINS_15", "GPIO_PINS_8", "GPIO_PINS_9",
+                  "GPIO_PINS_2", "GPIO_PINS_3", "GPIO_PINS_0",
+                  "GPIO_PINS_1"):
+        if token not in encoder_c:
+            fail(f"encoder.c missing iCar mapping token {token}")
     for path in runtime_files:
         text = path.read_text(encoding="utf-8")
         for token in ("malloc(", "calloc(", "free(", "osThreadNew",
@@ -99,7 +120,7 @@ def static_checks() -> None:
         fail("calibration_diag.c must not duplicate Flash store logic")
     if "cctrl" not in motor_c:
         fail("motor_driver.c missing CCTRL validation")
-    for mask in ("0x1111", "0x1100", "0x0011"):
+    for mask in ("0x00C3", "0x0033", "0x3300"):
         if mask not in motor_h and mask not in motor_c:
             fail(f"motor_driver missing CCTRL mask {mask}")
     # Strong vector symbol names must be unique/used for whole-archive retention.

@@ -42,6 +42,8 @@ extern "C" {
  *   thread stacks       4 x 4096                  = 16384 B
  *   queue payloads      (8+1)*256 + 16*32 + 8*48  =  3200 B
  *   static module bufs  route/sample/protocol/... = 24596 B
+ *   bounded debug state protocol 48 + platform 160 =   208 B
+ *   static buffers total                            = 24804 B
  * Static module buffers are registered symbol-by-symbol in the separate
  * static buffer table and mirrored in route_car_resources.json so ELF/MAP
  * verification does not rely on a placeholder 12.5 KiB estimate. Lifecycle
@@ -54,7 +56,7 @@ extern "C" {
      (ROUTE_CAR_SERIAL_CMD_COUNT * ROUTE_CAR_SERIAL_CMD_MSG_SIZE) + \
      (ROUTE_CAR_SAMPLE_JOB_COUNT * ROUTE_CAR_SAMPLE_JOB_MSG_SIZE) + \
      (ROUTE_CAR_SAMPLE_RESULT_COUNT * ROUTE_CAR_SAMPLE_RESULT_MSG_SIZE))
-#define ROUTE_CAR_STATIC_BUFFER_BYTES 24596U
+#define ROUTE_CAR_STATIC_BUFFER_BYTES 24804U
 #define ROUTE_CAR_FIXED_TABLE_BYTES \
     (ROUTE_CAR_THREAD_STACK_TOTAL_BYTES + \
      ROUTE_CAR_QUEUE_PAYLOAD_TOTAL_BYTES + \
@@ -131,6 +133,8 @@ typedef enum {
     ROUTE_CAR_STATIC_BUF_SAMPLING_STATE,
     ROUTE_CAR_STATIC_BUF_PLATFORM_STATE,
     ROUTE_CAR_STATIC_BUF_PLATFORM_RESOURCES_STATE,
+    ROUTE_CAR_STATIC_BUF_PROTOCOL_DEBUG_STATE,
+    ROUTE_CAR_STATIC_BUF_PLATFORM_DEBUG_STATE,
     ROUTE_CAR_STATIC_BUF_COUNT
 } route_car_static_buffer_id_t;
 

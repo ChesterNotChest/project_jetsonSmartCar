@@ -11,7 +11,7 @@
 - 在启动阶段一次性创建并持续复用运动、串口、采样等固定线程、队列、互斥锁与信号量，运行期停止动态创建、删除和堆分配；登记静态资源表。
 - 为标定持久化建立平台 Flash 存储接口并保留 256 KiB Flash 末两个 2 KiB 页 `0x0803F000`/`0x0803F800`（页 0/页 1）；将程序镜像链接范围限制在 252 KiB（`0x08000000..0x0803F000`），链接脚本与构建检查在镜像越界或与保留页重叠时失败并阻断产出；启动流程在标定自动加载前初始化 Flash 存储后端。
 - 改造 USART1 PA9/PA10 为 115200 8N1 双向底层通道：开启 PA10 RX 与接收中断，RX 写入有界环形缓冲并统计溢出，TX 提供有界发送与完成计数，缩短关中断区间。
-- 建立资源冲突表，固定 TMR2/4/9 电机 PWM、四路 EXINT 编码器、USART1、ADC2/PC8 采样、TMR3 脉冲定时、PC1 状态 LED 与 SysTick 的归属。
+- 建立资源冲突表，按 iCar id0..id3 固定 TMR4/9/2/1 电机 PWM（含 TMR1 高级定时器 OEN 与 CH2C）、四路 EXINT 编码器、USART1、ADC2/PC8 采样、TMR3 脉冲定时、PC1 状态 LED 与 SysTick 的归属，移除 PB10/PB11 与 `TMR2_MUX_10` 占用。
 - 提供 WSL 隔离树准备、补丁应用、`route_car` 交叉编译与打包脚本，输出 `dist/firmware/route_car.{bin,elf,hex,map}`、`dist/firmware/manifest.json`、`dist/firmware/SHA256SUMS` 与 `evidence/build/{resource_table,foundation_check}.json`，manifest 字段与 07 综合交付保持一致，记录输入 hash、工具版本、补丁顺序、RAM/Flash、堆范围与资源表。
 - 记录 GND 档运行、VDD 档集中烧录最终综合固件后切回 GND 复位、电池独立供电、USB 插拔及 DTR/RTS 对复位影响的实板测量，形成窗口串口配置与历史 USB 回归测试输入；默认 USB 保持连接，脱线运行为可选验收。
 

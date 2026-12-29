@@ -27,10 +27,10 @@
       "declared": "OpenHarmony 4.1.7.5 (API 11, Release)",
       "liteos_m_git_describe": "OpenHarmony-v4.1.3-Release"
     },
-    "project_git_revision": "745d24478dffef4c9e8f1919790387aed999503a",
-    "input_tree_sha256": "d84802ff39478397239a6c79e3a5d5e8c50b92c47725d40349ef50f3d12d9215"
+    "project_git_revision": "0f00de6158953b2fda49e85e9749799bd42776fc",
+    "input_tree_sha256": "64149784874f4a8d874b7fb1c024fc8db1f0081903b8985e6d4a9fec84363412"
   },
-  "build_id": "20261222T031751Z-0ffe16c2",
+  "build_id": "20261222T091549Z-4bfee357",
   "build_variant": "diagnostic",
   "diagnostic": true,
   "flash_limit_bytes": 258048,
@@ -46,7 +46,7 @@
       "0x0803f800"
     ]
   },
-  "generated_at": "2026-12-22T11:17:51+08:00",
+  "generated_at": "2026-12-22T17:15:49+08:00",
   "build": {
     "cwd": "/home/chest/ohos-route-car",
     "command": [
@@ -59,12 +59,12 @@
       "--ccache",
       "--no-prebuilt-sdk",
       "--gn-args",
-      "ohos_build_time=1797888461000 ohos_build_datetime=2026-12-21T21:27:41Z"
+      "ohos_build_time=1797928164000 ohos_build_datetime=2026-12-22T08:29:24Z"
     ],
-    "command_line": "/home/chest/miniconda3/envs/jetson/bin/python3.10 /home/chest/ohos-route-car/build.py --python-dir /home/chest/miniconda3/envs/jetson/bin --product-name route_car --ccache --no-prebuilt-sdk --gn-args 'ohos_build_time=1797888461000 ohos_build_datetime=2026-12-21T21:27:41Z'",
+    "command_line": "/home/chest/miniconda3/envs/jetson/bin/python3.10 /home/chest/ohos-route-car/build.py --python-dir /home/chest/miniconda3/envs/jetson/bin --product-name route_car --ccache --no-prebuilt-sdk --gn-args 'ohos_build_time=1797928164000 ohos_build_datetime=2026-12-22T08:29:24Z'",
     "exit_code": 0,
     "ccache_disable": "1",
-    "source_date_epoch": 1797888461,
+    "source_date_epoch": 1797928164,
     "application_archive_policy": "recreate_before_build",
     "variant": "diagnostic",
     "diagnostic": true,
@@ -77,14 +77,14 @@
         "-Os",
         "-fno-function-sections"
       ],
-      "original_sha256": "5dfc22a0e330997387d2c84c76b6798b57c7c660419148d12de407102c8d0189",
-      "injected_sha256": "70f23b1e2b825a9edabc2bffad8c9ab7646d33ccd64e22422293b2e087eaf0d2",
+      "original_sha256": "37eeb2e7729a563529503abac794f10c4bbafbbdab8afd1aded858eba2ff9683",
+      "injected_sha256": "1c3fa8694bc226bac0d7cfab4c18b88aacef617e27d82721f0392cd4a8501a3f",
       "injected": true,
       "restored": true,
-      "restored_sha256": "5dfc22a0e330997387d2c84c76b6798b57c7c660419148d12de407102c8d0189"
+      "restored_sha256": "37eeb2e7729a563529503abac794f10c4bbafbbdab8afd1aded858eba2ff9683"
     },
     "log_file": "evidence/build/diagnostic/build_diagnostic.log",
-    "log_sha256": "ed9aca8ebbdeae4905bf98f46832c98cb00b69513a9839d92b15bc0547a41389",
+    "log_sha256": "60811400348eb5e730a707d30c69317988e62f9c5f100d6f86cb49d3dc41f752",
     "flags": [
       "--ccache",
       "--no-prebuilt-sdk",
@@ -181,7 +181,7 @@
     }
   },
   "input": {
-    "input_tree_sha256": "d84802ff39478397239a6c79e3a5d5e8c50b92c47725d40349ef50f3d12d9215",
+    "input_tree_sha256": "64149784874f4a8d874b7fb1c024fc8db1f0081903b8985e6d4a9fec84363412",
     "base_source": {
       "root": "/home/chest/ohos",
       "mode": "metadata",
@@ -200,18 +200,18 @@
     "src_overlay": {
       "root": "/mnt/e/project_jetsonSmartCar/project/firmware/src",
       "mode": "content",
-      "file_count": 61,
-      "total_bytes": 517613,
-      "sha256": "b0d98e33d290f43a792ffb1768294323b84682f17f62f09e54faf413de48ade6"
+      "file_count": 63,
+      "total_bytes": 553943,
+      "sha256": "be50a49d4887e2a476d01fc89771199ea0ea8ab24d595bad707babc276db6b1f"
     },
     "installed_route_car": {
       "root": "/home/chest/ohos-route-car/vendor/hihope/route_car",
       "mode": "content",
-      "file_count": 71,
-      "total_bytes": 530071,
-      "sha256": "1e746729ff15963b3ac7b71db65d518c88282e7d06e2febaacc4da326026a848"
+      "file_count": 73,
+      "total_bytes": 566401,
+      "sha256": "85c172e6fe2769685425c77748c2c27f3866ff5dcf9c29b7fa8dda3a2b621baf"
     },
-    "prepare_report_sha256": "c64c9a577caccd7c433b0bbe6f68f2709561c9cd38dba6fd397dcf610bfcaebd",
+    "prepare_report_sha256": "11e4e19a8223c06e68e903069e293ca554e33cfd5356242246d4a50b2b25808e",
     "patches": [
       {
         "order": 1,
@@ -289,6 +289,8 @@
         "platform/flash_store.c",
         "platform/flash_store.h",
         "platform/flash_store_at32.c",
+        "platform/route_car_debug.c",
+        "platform/route_car_debug.h",
         "platform/route_car_hooks.c",
         "platform/route_car_hooks.h",
         "platform/route_car_resources.c",
@@ -346,13 +348,13 @@
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/BUILD.gn",
-          "size": 1980,
-          "sha256": "5dfc22a0e330997387d2c84c76b6798b57c7c660419148d12de407102c8d0189"
+          "size": 2293,
+          "sha256": "37eeb2e7729a563529503abac794f10c4bbafbbdab8afd1aded858eba2ff9683"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/app/route_car_main.c",
-          "size": 2076,
-          "sha256": "d885b90fa5aa4d289ecc224205ccfbf662e50fd4eecede85cd8451e64a55bf5e"
+          "size": 3896,
+          "sha256": "b88d08356fe697d24b6e3e935f6cd2a5f17a66aa40d7ca218ae624dc31f462fd"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/app/route_car_main.h",
@@ -421,8 +423,8 @@
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/motion/README.md",
-          "size": 19486,
-          "sha256": "9c68fe9499945e259f2e70363c13b662b154be11372eac4393ffd5e743740351"
+          "size": 20469,
+          "sha256": "2df7ef66809c17897f6e49344d95ec835df19e80916f6cb24ab63ca821784d24"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/motion/calibration.c",
@@ -466,13 +468,13 @@
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/motion/motor_driver.c",
-          "size": 6292,
-          "sha256": "51685f23694f7bc6c79fc07fd4990935c202beafe7c10ea2a9adb46a7daa4838"
+          "size": 7915,
+          "sha256": "8b79e59368d284b99d43370908d2e9fe60dd738c439efbcb9991282c06205187"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/motion/motor_driver.h",
-          "size": 1566,
-          "sha256": "708585adf91e2c381102f02a575288d374280d728db9590fc3dfd6385076144c"
+          "size": 2109,
+          "sha256": "ce1ffe90b42bba183bd2223b3d52c7a2cf019ef9bf77c3d70f3ed28797922354"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/motion/route_car_motion_hooks.c",
@@ -491,13 +493,13 @@
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/platform/README.md",
-          "size": 8015,
-          "sha256": "f27421590972024b77f71447440d7299a94dfcf1e389882fc9b617cd89755428"
+          "size": 8267,
+          "sha256": "d8aaa775e34177cf57e2e853f948d987933922fcb1714aa6b10f1adee3d316f7"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/platform/board_init.c",
-          "size": 6631,
-          "sha256": "f6e33b6c8c20f88f9851d891f120ef6ad4b8ab5563a7bbe23e9928c9f0ee6108"
+          "size": 6645,
+          "sha256": "3a266f72757faa89b076276bfcc9742641452d8b175824d5459878f6de42dbaf"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/platform/board_init.h",
@@ -530,9 +532,19 @@
           "sha256": "bc19380a212435a75ef4dacce12dc427c247375b9b944d95927392f34c959bd0"
         },
         {
+          "path": "vendor/hihope/route_car/demo/route_car/platform/route_car_debug.c",
+          "size": 5588,
+          "sha256": "28adeb6afaf18966b5c82d14985d8c17c393db863cb78de4a6236062a050134a"
+        },
+        {
+          "path": "vendor/hihope/route_car/demo/route_car/platform/route_car_debug.h",
+          "size": 5315,
+          "sha256": "84e13033541800b3773160952c5a854d0768eed5c718cc54ee3151a5ace71e29"
+        },
+        {
           "path": "vendor/hihope/route_car/demo/route_car/platform/route_car_hooks.c",
-          "size": 1342,
-          "sha256": "0ac9ce57c35e5f375dc22fd347ed3f35a70cf728f1fb918226e7cdd7fbdb9057"
+          "size": 2073,
+          "sha256": "c097b738e84d433f02eee41ab1ddee8f4ab2319b53c01af6865e5bc8a831814f"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/platform/route_car_hooks.h",
@@ -541,18 +553,18 @@
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/platform/route_car_resources.c",
-          "size": 23600,
-          "sha256": "94598661b51a64bbdba14ccfdf884c40f9ff766fbc7a56e1643ff6cc989802fd"
+          "size": 25248,
+          "sha256": "7237bfa00db1aa0284c9f176a52e76412c0882042b4539e26ce0f70ca1b58dcb"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/platform/route_car_resources.h",
-          "size": 8059,
-          "sha256": "04ac2aa9e4387d5e08a8319860e6eb13bcc732fecb4a2b3542969765857612ad"
+          "size": 8282,
+          "sha256": "bd2d359741b950675a7266bd0fa397949053197bb11103b107461c5c37a15ca4"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/platform/route_car_resources.json",
-          "size": 21499,
-          "sha256": "fd12d9365bed7b233da554efc05df5b38b34998db049e7aa144764b01294de6a"
+          "size": 23520,
+          "sha256": "ced26acd18690f8f7c6331e172cf87fb4a23ed738fd19698ce3c1d96a9e753ef"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/sampling/README.md",
@@ -611,8 +623,8 @@
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/serial/protocol_codec.c",
-          "size": 6498,
-          "sha256": "ad77828f30a567019d888fc5ad958a1f59ee982a1ca79356c43afb276fff309a"
+          "size": 6793,
+          "sha256": "6b23aa63ca1e6db075a88c49e87b34359dbdd975247795f4e54e026abc70d7dc"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/serial/protocol_codec.h",
@@ -631,13 +643,13 @@
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/serial/route_service.c",
-          "size": 61889,
-          "sha256": "ab1721418a58767bd37f753d800cc3c299b44d7112063579bbd6e897dafcc1a5"
+          "size": 76379,
+          "sha256": "6b11b805a6c918191da9fcfdf272e8acfcfbd86aa5523d9a3f58a3cdbe334fad"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/serial/route_service.h",
-          "size": 2469,
-          "sha256": "b52f1f67f94c7e80b4293b2275480b3f45811e9f962264634faeecf5a4a706cb"
+          "size": 2940,
+          "sha256": "02350cbe9e1d4290e2b478f2c68cfbb813c29a7b3b2bb399e26e2e927e275849"
         },
         {
           "path": "vendor/hihope/route_car/demo/route_car/serial/uart1_port.c",
@@ -796,26 +808,26 @@
   "artifacts": {
     "route_car.bin": {
       "file": "route_car.bin",
-      "size": 219660,
-      "sha256": "0ffe16c298f1abca77e5e7e27caa8b4f31b7d2e2ec242904f870ae422ae02583",
+      "size": 224492,
+      "sha256": "4bfee35733d6513c57d8b9b6c95d049d1ea701a87f95b215d01c02284e2b0652",
       "source": "/home/chest/ohos-route-car/out/slhsp104/route_car/bin/route_car.bin"
     },
     "route_car.elf": {
       "file": "route_car.elf",
-      "size": 2005048,
-      "sha256": "a6869f18de63c997f00ac0a4ee87a19b76f27b1fffcd249d1e7be1a70b389a24",
+      "size": 2028228,
+      "sha256": "82feea0377c80167269cb61313b63c6819ed3b3e4e44bbcba44a415b6edf15ec",
       "source": "/home/chest/ohos-route-car/out/slhsp104/route_car/unstripped/bin/route_car"
     },
     "route_car.hex": {
       "file": "route_car.hex",
-      "size": 617914,
-      "sha256": "71ca23c981009b5ec6761515475518937452b318b0b3d0503b38dc9ca2683e33",
+      "size": 631504,
+      "sha256": "0cf92eff377cf724764276a93d4e2e3f15df9cc24fd341d243049d97971c0234",
       "source": "/home/chest/ohos-route-car/out/slhsp104/route_car/bin/route_car.hex"
     },
     "route_car.map": {
       "file": "route_car.map",
-      "size": 1090142,
-      "sha256": "5415c828d70ecbb6cee9d9d6566fab4b4fd62b0f96cc17e3bf9f5fd59e812ebe",
+      "size": 1094111,
+      "sha256": "1f6029dbbd38c8d416685f74ec68195cfb8f7dfab4d2c1c2f0ba4c3464bf8d15",
       "source": "/home/chest/ohos-route-car/out/slhsp104/route_car/bin/route_car.map"
     }
   },
@@ -824,9 +836,9 @@
       "base": "0x08000000",
       "limit_bytes": 258048,
       "limit": "0x0803f000",
-      "flash_end_symbol": 134438912,
-      "bin_bytes": 219660,
-      "flash_used_bytes": 221184,
+      "flash_end_symbol": 134443008,
+      "bin_bytes": 224492,
+      "flash_used_bytes": 225280,
       "calibration_region": {
         "start": "0x0803f000",
         "end": "0x08040000",
@@ -856,18 +868,18 @@
       "top": "0x20018000",
       "size_bytes": 98304,
       "data_bytes": 1424,
-      "bss_bytes": 44928,
-      "static_bytes": 46352,
-      "heap_bytes": 42736,
+      "bss_bytes": 45104,
+      "static_bytes": 46528,
+      "heap_bytes": 42560,
       "stack_region_bytes": 7168,
       "accounted_bytes": 98304,
       "remaining_bytes": 0
     },
     "heap": {
-      "start": "0x2000b910",
+      "start": "0x2000b9c0",
       "end": "0x20016000",
-      "size_bytes": 42736,
-      "length_symbol": 42736,
+      "size_bytes": 42560,
+      "length_symbol": 42560,
       "size_from_linker_symbols": true
     },
     "stack": {
@@ -885,42 +897,42 @@
         },
         ".text": {
           "address": 134218128,
-          "size": 176172
+          "size": 179452
         },
         ".vfp11_veneer": {
-          "address": 134394300,
+          "address": 134397580,
           "size": 0
         },
         ".v4_bx": {
-          "address": 134394300,
+          "address": 134397580,
           "size": 0
         },
         ".iplt": {
-          "address": 134394300,
+          "address": 134397580,
           "size": 0
         },
         ".rodata": {
-          "address": 134394336,
-          "size": 41612
+          "address": 134397616,
+          "size": 43164
         },
         ".ARM": {
-          "address": 134435948,
+          "address": 134440780,
           "size": 8
         },
         ".rel.dyn": {
-          "address": 134435956,
+          "address": 134440788,
           "size": 0
         },
         ".preinit_array": {
-          "address": 134435956,
+          "address": 134440788,
           "size": 0
         },
         ".init_array": {
-          "address": 134435956,
+          "address": 134440788,
           "size": 4
         },
         ".fini_array": {
-          "address": 134435960,
+          "address": 134440792,
           "size": 4
         },
         ".data": {
@@ -933,7 +945,7 @@
         },
         ".bss": {
           "address": 536872336,
-          "size": 44928
+          "size": 45104
         }
       },
       "ram": {
@@ -947,7 +959,7 @@
         },
         ".bss": {
           "address": 536872336,
-          "size": 44928
+          "size": 45104
         }
       }
     },
@@ -955,24 +967,24 @@
       "declared": {
         "thread_stacks_bytes": 16384,
         "queue_storage_bytes": 3200,
-        "buffer_bytes": 24596,
-        "buffer_count": 22,
-        "buffer_symbol_count": 116,
-        "buffer_required_symbol_count": 114,
+        "buffer_bytes": 24804,
+        "buffer_count": 24,
+        "buffer_symbol_count": 118,
+        "buffer_required_symbol_count": 116,
         "buffer_optional_symbol_count": 2,
         "mutex_count": 4,
-        "static_total_bytes": 44180
+        "static_total_bytes": 44388
       },
       "map": {
         "flash_base": "0x08000000",
         "flash_limit": "0x0803f000",
         "flash_limit_bytes": 258048,
-        "flash_bin_bytes": 219660,
-        "flash_used_bytes": 221184,
-        "flash_end_symbol": 134438912,
+        "flash_bin_bytes": 224492,
+        "flash_used_bytes": 225280,
+        "flash_end_symbol": 134443008,
         "ram_base": "0x20000000",
         "ram_size_bytes": 98304,
-        "ram_static_bytes": 46352,
+        "ram_static_bytes": 46528,
         "ram_accounted_bytes": 98304,
         "flash_sections": {
           ".isr_vector": {
@@ -981,42 +993,42 @@
           },
           ".text": {
             "address": 134218128,
-            "size": 176172
+            "size": 179452
           },
           ".vfp11_veneer": {
-            "address": 134394300,
+            "address": 134397580,
             "size": 0
           },
           ".v4_bx": {
-            "address": 134394300,
+            "address": 134397580,
             "size": 0
           },
           ".iplt": {
-            "address": 134394300,
+            "address": 134397580,
             "size": 0
           },
           ".rodata": {
-            "address": 134394336,
-            "size": 41612
+            "address": 134397616,
+            "size": 43164
           },
           ".ARM": {
-            "address": 134435948,
+            "address": 134440780,
             "size": 8
           },
           ".rel.dyn": {
-            "address": 134435956,
+            "address": 134440788,
             "size": 0
           },
           ".preinit_array": {
-            "address": 134435956,
+            "address": 134440788,
             "size": 0
           },
           ".init_array": {
-            "address": 134435956,
+            "address": 134440788,
             "size": 4
           },
           ".fini_array": {
-            "address": 134435960,
+            "address": 134440792,
             "size": 4
           },
           ".data": {
@@ -1029,7 +1041,7 @@
           },
           ".bss": {
             "address": 536872336,
-            "size": 44928
+            "size": 45104
           }
         },
         "ram_sections": {
@@ -1043,21 +1055,21 @@
           },
           ".bss": {
             "address": 536872336,
-            "size": 44928
+            "size": 45104
           }
         }
       },
-      "map_size_bytes": 46352
+      "map_size_bytes": 46528
     }
   },
   "resource_table": {
     "file": "resource_table.json",
-    "sha256": "a401947a04a575eccfc4c062bf8781d9d4995bcda89757aeb68e6a0d5dff1cfd",
+    "sha256": "353a620e723bd95f21138b71145e91ab27e54b7f175e5a58e49542418cad1de3",
     "source_export": {
       "format": "json",
       "path": "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/platform/route_car_resources.json",
       "relative_path": "platform/route_car_resources.json",
-      "sha256": "fd12d9365bed7b233da554efc05df5b38b34998db049e7aa144764b01294de6a",
+      "sha256": "2c7578ca9c35b1252363d2408c8f9bc2c19c3ce632a905587bca1c8ed2f3e283",
       "export_complete": true
     },
     "threads": [
@@ -1554,37 +1566,33 @@
           "platform/route_car_resources.c:s_state"
         ],
         "layout": "resource handles/failure mask/heap snapshot state 88 B; four thread stacks (8192 B) are counted in threads and not duplicated here"
+      },
+      {
+        "name": "protocol_debug_state",
+        "owner": "03",
+        "bytes": 48,
+        "kind": "bounded debug state",
+        "static_storage": true,
+        "storage": "serial/route_service.c:s_protocol_debug",
+        "symbols": [
+          "serial/route_service.c:s_protocol_debug"
+        ],
+        "layout": "bounded protocol health state"
+      },
+      {
+        "name": "platform_debug_state",
+        "owner": "01",
+        "bytes": 160,
+        "kind": "bounded debug state",
+        "static_storage": true,
+        "storage": "platform/route_car_debug.c:s_debug_state",
+        "symbols": [
+          "platform/route_car_debug.c:s_debug_state"
+        ],
+        "layout": "debug writer and boot/resource snapshot"
       }
     ],
     "peripherals": [
-      {
-        "resource": "TMR2 CH1/CH2",
-        "pins": [
-          "PA0",
-          "PA1"
-        ],
-        "owner": "02",
-        "purpose": "M1 PWM (PWM mode B, active low)",
-        "irq": null,
-        "vector": null,
-        "init_owner": "motor",
-        "priority": "",
-        "status": "reserved_for_02"
-      },
-      {
-        "resource": "TMR2 CH3/CH4",
-        "pins": [
-          "PB10",
-          "PB11"
-        ],
-        "owner": "02",
-        "purpose": "M2 PWM (shared TMR2, CCTRL 0x1111)",
-        "irq": null,
-        "vector": null,
-        "init_owner": "motor",
-        "priority": "",
-        "status": "reserved_for_02"
-      },
       {
         "resource": "TMR4 CH3/CH4",
         "pins": [
@@ -1592,7 +1600,7 @@
           "PD15"
         ],
         "owner": "02",
-        "purpose": "M3 PWM (CCTRL 0x1100)",
+        "purpose": "M1/iCar id0 PWM (TMR4_MUX, PWM mode B, active low, CCTRL 0x3300)",
         "irq": null,
         "vector": null,
         "init_owner": "motor",
@@ -1606,7 +1614,7 @@
           "PE6"
         ],
         "owner": "02",
-        "purpose": "M4 PWM (CCTRL 0x0011)",
+        "purpose": "M2/iCar id1 PWM (TMR9_MUX, CCTRL 0x0033)",
         "irq": null,
         "vector": null,
         "init_owner": "motor",
@@ -1614,43 +1622,41 @@
         "status": "reserved_for_02"
       },
       {
-        "resource": "EXINT2 encoder M1",
+        "resource": "TMR2 CH1/CH2",
         "pins": [
-          "PA2",
-          "PA3"
+          "PA0",
+          "PA1"
         ],
         "owner": "02",
-        "purpose": "M1 encoder strong Flash vector, NVIC priority 1",
-        "irq": "EXINT2",
-        "vector": "EXINT2_IRQHandler",
-        "init_owner": "encoder",
-        "priority": "1",
-        "status": "static_strong_vector_hw_unverified",
-        "hardware_verified": false
+        "purpose": "M3/iCar id2 PWM (default TMR2 mapping, no TMR2_MUX_10, CCTRL 0x0033)",
+        "irq": null,
+        "vector": null,
+        "init_owner": "motor",
+        "priority": "",
+        "status": "reserved_for_02"
       },
       {
-        "resource": "EXINT0 encoder M2",
+        "resource": "TMR1 CH1/CH2C",
         "pins": [
-          "PB0",
-          "PB1"
+          "PE9",
+          "PE10"
         ],
         "owner": "02",
-        "purpose": "M2 encoder strong Flash vector, NVIC priority 1",
-        "irq": "EXINT0",
-        "vector": "EXINT0_IRQHandler",
-        "init_owner": "encoder",
-        "priority": "1",
-        "status": "static_strong_vector_hw_unverified",
-        "hardware_verified": false
+        "purpose": "M4/iCar id3 PWM (TMR1_MUX_11, CH1 main + CH2C complementary PE10, OEN, CCTRL 0x00C3)",
+        "irq": null,
+        "vector": null,
+        "init_owner": "motor",
+        "priority": "",
+        "status": "reserved_for_02"
       },
       {
-        "resource": "EXINT15_10 encoder M3",
+        "resource": "EXINT15_10 encoder M1",
         "pins": [
-          "PB13",
-          "PB12"
+          "PB14",
+          "PB15"
         ],
         "owner": "02",
-        "purpose": "M3 encoder strong Flash vector, shared lines 10-15, NVIC priority 1",
+        "purpose": "M1/iCar id0 encoder strong Flash vector, line 14 A/PB14 + B/PB15, shared lines 10-15, NVIC priority 1",
         "irq": "EXINT15_10",
         "vector": "EXINT15_10_IRQHandler",
         "init_owner": "encoder",
@@ -1659,15 +1665,45 @@
         "hardware_verified": false
       },
       {
-        "resource": "EXINT9_5 encoder M4",
+        "resource": "EXINT9_5 encoder M2",
         "pins": [
-          "PB9",
-          "PB8"
+          "PB8",
+          "PB9"
         ],
         "owner": "02",
-        "purpose": "M4 encoder strong Flash vector, shared lines 5-9, NVIC priority 1",
+        "purpose": "M2/iCar id1 encoder strong Flash vector, line 8 A/PB8 + B/PB9, shared lines 5-9, NVIC priority 1",
         "irq": "EXINT9_5",
         "vector": "EXINT9_5_IRQHandler",
+        "init_owner": "encoder",
+        "priority": "1",
+        "status": "static_strong_vector_hw_unverified",
+        "hardware_verified": false
+      },
+      {
+        "resource": "EXINT2 encoder M3",
+        "pins": [
+          "PA2",
+          "PA3"
+        ],
+        "owner": "02",
+        "purpose": "M3/iCar id2 encoder strong Flash vector, line 2, NVIC priority 1",
+        "irq": "EXINT2",
+        "vector": "EXINT2_IRQHandler",
+        "init_owner": "encoder",
+        "priority": "1",
+        "status": "static_strong_vector_hw_unverified",
+        "hardware_verified": false
+      },
+      {
+        "resource": "EXINT0 encoder M4",
+        "pins": [
+          "PB0",
+          "PB1"
+        ],
+        "owner": "02",
+        "purpose": "M4/iCar id3 encoder strong Flash vector, line 0, NVIC priority 1",
+        "irq": "EXINT0",
+        "vector": "EXINT0_IRQHandler",
         "init_owner": "encoder",
         "priority": "1",
         "status": "static_strong_vector_hw_unverified",
@@ -2257,37 +2293,33 @@
             "platform/route_car_resources.c:s_state"
           ],
           "layout": "resource handles/failure mask/heap snapshot state 88 B; four thread stacks (8192 B) are counted in threads and not duplicated here"
+        },
+        {
+          "name": "protocol_debug_state",
+          "owner": "03",
+          "bytes": 48,
+          "kind": "bounded debug state",
+          "static_storage": true,
+          "storage": "serial/route_service.c:s_protocol_debug",
+          "symbols": [
+            "serial/route_service.c:s_protocol_debug"
+          ],
+          "layout": "bounded protocol health state"
+        },
+        {
+          "name": "platform_debug_state",
+          "owner": "01",
+          "bytes": 160,
+          "kind": "bounded debug state",
+          "static_storage": true,
+          "storage": "platform/route_car_debug.c:s_debug_state",
+          "symbols": [
+            "platform/route_car_debug.c:s_debug_state"
+          ],
+          "layout": "debug writer and boot/resource snapshot"
         }
       ],
       "peripherals": [
-        {
-          "resource": "TMR2 CH1/CH2",
-          "pins": [
-            "PA0",
-            "PA1"
-          ],
-          "owner": "02",
-          "purpose": "M1 PWM (PWM mode B, active low)",
-          "irq": null,
-          "vector": null,
-          "init_owner": "motor",
-          "priority": "",
-          "status": "reserved_for_02"
-        },
-        {
-          "resource": "TMR2 CH3/CH4",
-          "pins": [
-            "PB10",
-            "PB11"
-          ],
-          "owner": "02",
-          "purpose": "M2 PWM (shared TMR2, CCTRL 0x1111)",
-          "irq": null,
-          "vector": null,
-          "init_owner": "motor",
-          "priority": "",
-          "status": "reserved_for_02"
-        },
         {
           "resource": "TMR4 CH3/CH4",
           "pins": [
@@ -2295,7 +2327,7 @@
             "PD15"
           ],
           "owner": "02",
-          "purpose": "M3 PWM (CCTRL 0x1100)",
+          "purpose": "M1/iCar id0 PWM (TMR4_MUX, PWM mode B, active low, CCTRL 0x3300)",
           "irq": null,
           "vector": null,
           "init_owner": "motor",
@@ -2309,7 +2341,7 @@
             "PE6"
           ],
           "owner": "02",
-          "purpose": "M4 PWM (CCTRL 0x0011)",
+          "purpose": "M2/iCar id1 PWM (TMR9_MUX, CCTRL 0x0033)",
           "irq": null,
           "vector": null,
           "init_owner": "motor",
@@ -2317,43 +2349,41 @@
           "status": "reserved_for_02"
         },
         {
-          "resource": "EXINT2 encoder M1",
+          "resource": "TMR2 CH1/CH2",
           "pins": [
-            "PA2",
-            "PA3"
+            "PA0",
+            "PA1"
           ],
           "owner": "02",
-          "purpose": "M1 encoder strong Flash vector, NVIC priority 1",
-          "irq": "EXINT2",
-          "vector": "EXINT2_IRQHandler",
-          "init_owner": "encoder",
-          "priority": "1",
-          "status": "static_strong_vector_hw_unverified",
-          "hardware_verified": false
+          "purpose": "M3/iCar id2 PWM (default TMR2 mapping, no TMR2_MUX_10, CCTRL 0x0033)",
+          "irq": null,
+          "vector": null,
+          "init_owner": "motor",
+          "priority": "",
+          "status": "reserved_for_02"
         },
         {
-          "resource": "EXINT0 encoder M2",
+          "resource": "TMR1 CH1/CH2C",
           "pins": [
-            "PB0",
-            "PB1"
+            "PE9",
+            "PE10"
           ],
           "owner": "02",
-          "purpose": "M2 encoder strong Flash vector, NVIC priority 1",
-          "irq": "EXINT0",
-          "vector": "EXINT0_IRQHandler",
-          "init_owner": "encoder",
-          "priority": "1",
-          "status": "static_strong_vector_hw_unverified",
-          "hardware_verified": false
+          "purpose": "M4/iCar id3 PWM (TMR1_MUX_11, CH1 main + CH2C complementary PE10, OEN, CCTRL 0x00C3)",
+          "irq": null,
+          "vector": null,
+          "init_owner": "motor",
+          "priority": "",
+          "status": "reserved_for_02"
         },
         {
-          "resource": "EXINT15_10 encoder M3",
+          "resource": "EXINT15_10 encoder M1",
           "pins": [
-            "PB13",
-            "PB12"
+            "PB14",
+            "PB15"
           ],
           "owner": "02",
-          "purpose": "M3 encoder strong Flash vector, shared lines 10-15, NVIC priority 1",
+          "purpose": "M1/iCar id0 encoder strong Flash vector, line 14 A/PB14 + B/PB15, shared lines 10-15, NVIC priority 1",
           "irq": "EXINT15_10",
           "vector": "EXINT15_10_IRQHandler",
           "init_owner": "encoder",
@@ -2362,15 +2392,45 @@
           "hardware_verified": false
         },
         {
-          "resource": "EXINT9_5 encoder M4",
+          "resource": "EXINT9_5 encoder M2",
           "pins": [
-            "PB9",
-            "PB8"
+            "PB8",
+            "PB9"
           ],
           "owner": "02",
-          "purpose": "M4 encoder strong Flash vector, shared lines 5-9, NVIC priority 1",
+          "purpose": "M2/iCar id1 encoder strong Flash vector, line 8 A/PB8 + B/PB9, shared lines 5-9, NVIC priority 1",
           "irq": "EXINT9_5",
           "vector": "EXINT9_5_IRQHandler",
+          "init_owner": "encoder",
+          "priority": "1",
+          "status": "static_strong_vector_hw_unverified",
+          "hardware_verified": false
+        },
+        {
+          "resource": "EXINT2 encoder M3",
+          "pins": [
+            "PA2",
+            "PA3"
+          ],
+          "owner": "02",
+          "purpose": "M3/iCar id2 encoder strong Flash vector, line 2, NVIC priority 1",
+          "irq": "EXINT2",
+          "vector": "EXINT2_IRQHandler",
+          "init_owner": "encoder",
+          "priority": "1",
+          "status": "static_strong_vector_hw_unverified",
+          "hardware_verified": false
+        },
+        {
+          "resource": "EXINT0 encoder M4",
+          "pins": [
+            "PB0",
+            "PB1"
+          ],
+          "owner": "02",
+          "purpose": "M4/iCar id3 encoder strong Flash vector, line 0, NVIC priority 1",
+          "irq": "EXINT0",
+          "vector": "EXINT0_IRQHandler",
           "init_owner": "encoder",
           "priority": "1",
           "status": "static_strong_vector_hw_unverified",
@@ -2466,7 +2526,6 @@
         }
       ],
       "reserved_unused": [
-        "TMR1",
         "TMR5",
         "TMR6",
         "TMR7",
@@ -2483,42 +2542,42 @@
         "threads": 4,
         "queues": 5,
         "mutexes": 4,
-        "buffers": 22,
+        "buffers": 24,
         "peripherals": 15
       },
       "static_budget_estimate": {
         "thread_stacks_bytes": 16384,
         "queue_storage_bytes": 3200,
-        "buffer_bytes": 24596,
-        "buffer_count": 22,
-        "buffer_symbol_count": 116,
-        "buffer_required_symbol_count": 114,
+        "buffer_bytes": 24804,
+        "buffer_count": 24,
+        "buffer_symbol_count": 118,
+        "buffer_required_symbol_count": 116,
         "buffer_optional_symbol_count": 2,
         "mutex_count": 4,
-        "static_total_bytes": 44180
+        "static_total_bytes": 44388
       },
       "map_size": {
         "declared": {
           "thread_stacks_bytes": 16384,
           "queue_storage_bytes": 3200,
-          "buffer_bytes": 24596,
-          "buffer_count": 22,
-          "buffer_symbol_count": 116,
-          "buffer_required_symbol_count": 114,
+          "buffer_bytes": 24804,
+          "buffer_count": 24,
+          "buffer_symbol_count": 118,
+          "buffer_required_symbol_count": 116,
           "buffer_optional_symbol_count": 2,
           "mutex_count": 4,
-          "static_total_bytes": 44180
+          "static_total_bytes": 44388
         },
         "map": {
           "flash_base": "0x08000000",
           "flash_limit": "0x0803f000",
           "flash_limit_bytes": 258048,
-          "flash_bin_bytes": 219660,
-          "flash_used_bytes": 221184,
-          "flash_end_symbol": 134438912,
+          "flash_bin_bytes": 224492,
+          "flash_used_bytes": 225280,
+          "flash_end_symbol": 134443008,
           "ram_base": "0x20000000",
           "ram_size_bytes": 98304,
-          "ram_static_bytes": 46352,
+          "ram_static_bytes": 46528,
           "ram_accounted_bytes": 98304,
           "flash_sections": {
             ".isr_vector": {
@@ -2527,42 +2586,42 @@
             },
             ".text": {
               "address": 134218128,
-              "size": 176172
+              "size": 179452
             },
             ".vfp11_veneer": {
-              "address": 134394300,
+              "address": 134397580,
               "size": 0
             },
             ".v4_bx": {
-              "address": 134394300,
+              "address": 134397580,
               "size": 0
             },
             ".iplt": {
-              "address": 134394300,
+              "address": 134397580,
               "size": 0
             },
             ".rodata": {
-              "address": 134394336,
-              "size": 41612
+              "address": 134397616,
+              "size": 43164
             },
             ".ARM": {
-              "address": 134435948,
+              "address": 134440780,
               "size": 8
             },
             ".rel.dyn": {
-              "address": 134435956,
+              "address": 134440788,
               "size": 0
             },
             ".preinit_array": {
-              "address": 134435956,
+              "address": 134440788,
               "size": 0
             },
             ".init_array": {
-              "address": 134435956,
+              "address": 134440788,
               "size": 4
             },
             ".fini_array": {
-              "address": 134435960,
+              "address": 134440792,
               "size": 4
             },
             ".data": {
@@ -2575,7 +2634,7 @@
             },
             ".bss": {
               "address": 536872336,
-              "size": 44928
+              "size": 45104
             }
           },
           "ram_sections": {
@@ -2589,11 +2648,11 @@
             },
             ".bss": {
               "address": 536872336,
-              "size": 44928
+              "size": 45104
             }
           }
         },
-        "map_size_bytes": 46352
+        "map_size_bytes": 46528
       },
       "buffer_symbol_budgets": {
         "pass": true,
@@ -2605,9 +2664,9 @@
           "buffer_symbols_no_duplicate_counting": true
         },
         "symbol_source": "elf_file_local_symbols",
-        "elf_file_scopes": 93,
-        "resolved_symbol_count": 115,
-        "resolved_required_symbol_count": 114,
+        "elf_file_scopes": 94,
+        "resolved_symbol_count": 117,
+        "resolved_required_symbol_count": 116,
         "resolved_optional_symbol_count": 1,
         "missing_symbols": [],
         "missing_required_symbols": [],
@@ -2647,35 +2706,35 @@
           ]
         },
         "over_budget_errors": [],
-        "listed_symbol_bytes_total": 24128,
+        "listed_symbol_bytes_total": 24296,
         "compiler_local_bytes_total": 416,
-        "effective_buffer_bytes_total": 24544,
-        "registered_buffer_bytes": 24596,
-        "map_static_ram_bytes": 46352
+        "effective_buffer_bytes_total": 24712,
+        "registered_buffer_bytes": 24804,
+        "map_static_ram_bytes": 46528
       }
     },
     "map_size": {
       "declared": {
         "thread_stacks_bytes": 16384,
         "queue_storage_bytes": 3200,
-        "buffer_bytes": 24596,
-        "buffer_count": 22,
-        "buffer_symbol_count": 116,
-        "buffer_required_symbol_count": 114,
+        "buffer_bytes": 24804,
+        "buffer_count": 24,
+        "buffer_symbol_count": 118,
+        "buffer_required_symbol_count": 116,
         "buffer_optional_symbol_count": 2,
         "mutex_count": 4,
-        "static_total_bytes": 44180
+        "static_total_bytes": 44388
       },
       "map": {
         "flash_base": "0x08000000",
         "flash_limit": "0x0803f000",
         "flash_limit_bytes": 258048,
-        "flash_bin_bytes": 219660,
-        "flash_used_bytes": 221184,
-        "flash_end_symbol": 134438912,
+        "flash_bin_bytes": 224492,
+        "flash_used_bytes": 225280,
+        "flash_end_symbol": 134443008,
         "ram_base": "0x20000000",
         "ram_size_bytes": 98304,
-        "ram_static_bytes": 46352,
+        "ram_static_bytes": 46528,
         "ram_accounted_bytes": 98304,
         "flash_sections": {
           ".isr_vector": {
@@ -2684,42 +2743,42 @@
           },
           ".text": {
             "address": 134218128,
-            "size": 176172
+            "size": 179452
           },
           ".vfp11_veneer": {
-            "address": 134394300,
+            "address": 134397580,
             "size": 0
           },
           ".v4_bx": {
-            "address": 134394300,
+            "address": 134397580,
             "size": 0
           },
           ".iplt": {
-            "address": 134394300,
+            "address": 134397580,
             "size": 0
           },
           ".rodata": {
-            "address": 134394336,
-            "size": 41612
+            "address": 134397616,
+            "size": 43164
           },
           ".ARM": {
-            "address": 134435948,
+            "address": 134440780,
             "size": 8
           },
           ".rel.dyn": {
-            "address": 134435956,
+            "address": 134440788,
             "size": 0
           },
           ".preinit_array": {
-            "address": 134435956,
+            "address": 134440788,
             "size": 0
           },
           ".init_array": {
-            "address": 134435956,
+            "address": 134440788,
             "size": 4
           },
           ".fini_array": {
-            "address": 134435960,
+            "address": 134440792,
             "size": 4
           },
           ".data": {
@@ -2732,7 +2791,7 @@
           },
           ".bss": {
             "address": 536872336,
-            "size": 44928
+            "size": 45104
           }
         },
         "ram_sections": {
@@ -2746,11 +2805,11 @@
           },
           ".bss": {
             "address": 536872336,
-            "size": 44928
+            "size": 45104
           }
         }
       },
-      "map_size_bytes": 46352
+      "map_size_bytes": 46528
     },
     "buffer_symbol_budgets": {
       "pass": true,
@@ -2762,9 +2821,9 @@
         "buffer_symbols_no_duplicate_counting": true
       },
       "symbol_source": "elf_file_local_symbols",
-      "elf_file_scopes": 93,
-      "resolved_symbol_count": 115,
-      "resolved_required_symbol_count": 114,
+      "elf_file_scopes": 94,
+      "resolved_symbol_count": 117,
+      "resolved_required_symbol_count": 116,
       "resolved_optional_symbol_count": 1,
       "missing_symbols": [],
       "missing_required_symbols": [],
@@ -2804,16 +2863,16 @@
         ]
       },
       "over_budget_errors": [],
-      "listed_symbol_bytes_total": 24128,
+      "listed_symbol_bytes_total": 24296,
       "compiler_local_bytes_total": 416,
-      "effective_buffer_bytes_total": 24544,
-      "registered_buffer_bytes": 24596,
-      "map_static_ram_bytes": 46352
+      "effective_buffer_bytes_total": 24712,
+      "registered_buffer_bytes": 24804,
+      "map_static_ram_bytes": 46528
     }
   },
   "foundation_check": {
     "file": "evidence/build/diagnostic/foundation_check.json",
-    "sha256": "43aa6b35effa13b5deb7e0056aa9d4ddf19065ba58075e74d25fbd17a9cbeb17",
+    "sha256": "64a48232f0719d4b4daab7670906e9b3218b3cd208fd440c046bae01dce32a9c",
     "pass": true,
     "checks_total": 39,
     "failed_checks": [],
@@ -2840,24 +2899,24 @@
     "declared": {
       "thread_stacks_bytes": 16384,
       "queue_storage_bytes": 3200,
-      "buffer_bytes": 24596,
-      "buffer_count": 22,
-      "buffer_symbol_count": 116,
-      "buffer_required_symbol_count": 114,
+      "buffer_bytes": 24804,
+      "buffer_count": 24,
+      "buffer_symbol_count": 118,
+      "buffer_required_symbol_count": 116,
       "buffer_optional_symbol_count": 2,
       "mutex_count": 4,
-      "static_total_bytes": 44180
+      "static_total_bytes": 44388
     },
     "map": {
       "flash_base": "0x08000000",
       "flash_limit": "0x0803f000",
       "flash_limit_bytes": 258048,
-      "flash_bin_bytes": 219660,
-      "flash_used_bytes": 221184,
-      "flash_end_symbol": 134438912,
+      "flash_bin_bytes": 224492,
+      "flash_used_bytes": 225280,
+      "flash_end_symbol": 134443008,
       "ram_base": "0x20000000",
       "ram_size_bytes": 98304,
-      "ram_static_bytes": 46352,
+      "ram_static_bytes": 46528,
       "ram_accounted_bytes": 98304,
       "flash_sections": {
         ".isr_vector": {
@@ -2866,42 +2925,42 @@
         },
         ".text": {
           "address": 134218128,
-          "size": 176172
+          "size": 179452
         },
         ".vfp11_veneer": {
-          "address": 134394300,
+          "address": 134397580,
           "size": 0
         },
         ".v4_bx": {
-          "address": 134394300,
+          "address": 134397580,
           "size": 0
         },
         ".iplt": {
-          "address": 134394300,
+          "address": 134397580,
           "size": 0
         },
         ".rodata": {
-          "address": 134394336,
-          "size": 41612
+          "address": 134397616,
+          "size": 43164
         },
         ".ARM": {
-          "address": 134435948,
+          "address": 134440780,
           "size": 8
         },
         ".rel.dyn": {
-          "address": 134435956,
+          "address": 134440788,
           "size": 0
         },
         ".preinit_array": {
-          "address": 134435956,
+          "address": 134440788,
           "size": 0
         },
         ".init_array": {
-          "address": 134435956,
+          "address": 134440788,
           "size": 4
         },
         ".fini_array": {
-          "address": 134435960,
+          "address": 134440792,
           "size": 4
         },
         ".data": {
@@ -2914,7 +2973,7 @@
         },
         ".bss": {
           "address": 536872336,
-          "size": 44928
+          "size": 45104
         }
       },
       "ram_sections": {
@@ -2928,11 +2987,11 @@
         },
         ".bss": {
           "address": 536872336,
-          "size": 44928
+          "size": 45104
         }
       }
     },
-    "map_size_bytes": 46352
+    "map_size_bytes": 46528
   },
   "build_info": {
     "generator": "firmware/scripts/route_car_build.py",
@@ -2941,7 +3000,7 @@
       "format": "json",
       "path": "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/platform/route_car_resources.json",
       "relative_path": "platform/route_car_resources.json",
-      "sha256": "fd12d9365bed7b233da554efc05df5b38b34998db049e7aa144764b01294de6a",
+      "sha256": "2c7578ca9c35b1252363d2408c8f9bc2c19c3ce632a905587bca1c8ed2f3e283",
       "export_complete": true
     },
     "build_variant": "diagnostic",
@@ -2959,10 +3018,10 @@
     "evidence_index": "evidence/index.json"
   },
   "previous_version": {
-    "version": "20261221T212400Z-40b8c224",
-    "archive_dir": "versions/20261221T212400Z-40b8c224",
-    "manifest_sha256": "4704c7b6a5131687b6cc1628033ce66a21d3120f78a898433e6e969d52f63864",
-    "bin_sha256": "40b8c224e830a630a2f54c082b5c24733b5e3cfb1c9678c6109fc1ee098a9077",
+    "version": "20261222T083101Z-484539e1",
+    "archive_dir": "versions/20261222T083101Z-484539e1",
+    "manifest_sha256": "de32dd7ca8f559a0e17a5ed342bbece951d8c6ec738c36363a2889aa85a6a32f",
+    "bin_sha256": "484539e16c26ff58ff000741d68b739af112f0b64ec4814e85e846beacac9679",
     "existing_files": [
       "route_car.bin",
       "route_car.elf",
@@ -2975,8 +3034,8 @@
   },
   "rollback": {
     "versions_dir": "versions",
-    "previous_archive": "versions/20261221T212400Z-40b8c224",
-    "command": "bash firmware/scripts/build_diagnostic.sh --rollback 20261221T212400Z-40b8c224"
+    "previous_archive": "versions/20261222T083101Z-484539e1",
+    "command": "bash firmware/scripts/build_diagnostic.sh --rollback 20261222T083101Z-484539e1"
   },
   "sha256sums": {
     "file": "SHA256SUMS",

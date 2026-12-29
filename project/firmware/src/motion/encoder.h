@@ -1,8 +1,9 @@
 /*
  * route_car four-channel EXINT quadrature encoder driver.
- * M1 PA2/PA3 EXINT2, M2 PB0/PB1 EXINT0, M3 PB13/PB12 EXINT13 (shared
- * EXINT15_10), M4 PB9/PB8 EXINT9 (shared EXINT9_5).  Strong Flash-vector
- * handlers replace the weak defaults; no LOS_HwiCreate is used.
+ * Physical M1..M4 follow iCar id0..id3: M1/id0 PB14/PB15 EXINT14 (shared
+ * EXINT15_10), M2/id1 PB8/PB9 EXINT8 (shared EXINT9_5), M3/id2 PA2/PA3
+ * EXINT2, M4/id3 PB0/PB1 EXINT0. Strong Flash-vector handlers replace the
+ * weak defaults; no LOS_HwiCreate is used.
  */
 #ifndef ROUTE_CAR_MOTION_ENCODER_H
 #define ROUTE_CAR_MOTION_ENCODER_H

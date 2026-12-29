@@ -5,7 +5,7 @@
   ],
   "exit_code": 0,
   "log": "evidence/host/integrated/protocol.log",
-  "log_sha256": "729f7b30731559ba45d146027c7e7de94c2c29818e2f69bfb9f9f1595c8162ba",
+  "log_sha256": "4606cdcbcfcd0ebdf64d5ddf6d2fe9f344f3e507e4ede79612f17dc5f913301d",
   "python_test_suites": [],
-  "c_pass_markers": 4
+  "c_pass_markers": 5
 }

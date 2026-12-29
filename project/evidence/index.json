@@ -1,21 +1,21 @@
 {
   "schema_version": 1,
-  "timestamp_utc": "2026-12-22T03:18:24.876172+00:00",
+  "timestamp_utc": "2026-12-22T08:31:39.752776+00:00",
   "software_status": "passed",
   "builds": [
     {
       "variant": "release",
       "manifest": "dist/firmware/manifest.json",
-      "manifest_sha256": "d2d585bc30fc8f339425892afdabac3fac389677f75b324aa640645354737ab6",
-      "bin_sha256": "90ff522f28387397169fc0d0ea7d4b5e565a72f56da7a441b4870462f4d9911b",
-      "build_id": "20261222T031822Z-90ff522f"
+      "manifest_sha256": "8b4743dfbaf9dcdf2ceb6b1c907d838bb7f48a3e973b90036b322e170a61c552",
+      "bin_sha256": "9fed68f5a54ba0e81799dd2ea82183b6d02cfb9c462a8a95017b59735255eb2b",
+      "build_id": "20261222T083125Z-9fed68f5"
     },
     {
       "variant": "diagnostic",
       "manifest": "dist/diagnostic/manifest.json",
-      "manifest_sha256": "058d2b918cb2eccb271c5ef33b1fde95d77dbafca70f1cbc0985ae130cf509ee",
-      "bin_sha256": "0ffe16c298f1abca77e5e7e27caa8b4f31b7d2e2ec242904f870ae422ae02583",
-      "build_id": "20261222T031751Z-0ffe16c2"
+      "manifest_sha256": "de32dd7ca8f559a0e17a5ed342bbece951d8c6ec738c36363a2889aa85a6a32f",
+      "bin_sha256": "484539e16c26ff58ff000741d68b739af112f0b64ec4814e85e846beacac9679",
+      "build_id": "20261222T083101Z-484539e1"
     }
   ],
   "host_gates": [
@@ -27,9 +27,9 @@
       ],
       "exit_code": 0,
       "log": "evidence/host/integrated/foundation.log",
-      "log_sha256": "a641c12b5190841dbd9ac86afd3f50d0053cab0f0cbf7e58e94b44084925684a",
+      "log_sha256": "575753421eab9cf4872c1f880a0a9f65212f95f55676a725da30ac98f0ae9672",
       "python_test_suites": [],
-      "c_pass_markers": 46
+      "c_pass_markers": 49
     },
     {
       "name": "motion",
@@ -75,7 +75,7 @@
       ],
       "exit_code": 0,
       "log": "evidence/host/integrated/sampling.log",
-      "log_sha256": "6929373cf27519349d957b3a329c926a329fb31bed86287e7d0a848999ce7272",
+      "log_sha256": "7cce15c4f7d2c35eb24806737b7743466f5565766b161f177d838543d62dbe0d",
       "python_test_suites": [],
       "c_pass_markers": 5
     },
@@ -87,9 +87,9 @@
       ],
       "exit_code": 0,
       "log": "evidence/host/integrated/protocol.log",
-      "log_sha256": "729f7b30731559ba45d146027c7e7de94c2c29818e2f69bfb9f9f1595c8162ba",
+      "log_sha256": "4606cdcbcfcd0ebdf64d5ddf6d2fe9f344f3e507e4ede79612f17dc5f913301d",
       "python_test_suites": [],
-      "c_pass_markers": 4
+      "c_pass_markers": 5
     },
     {
       "name": "missions",
@@ -124,7 +124,7 @@
       ],
       "exit_code": 0,
       "log": "evidence/host/integrated/interop.log",
-      "log_sha256": "a84b11d7087187f789fac378364baf75bad133215fefb7c1d588536840ccd35d",
+      "log_sha256": "b18ffbb90dae969a4f6f69dcf7374dd4b1b360e643e37ada3dac6b6f419b2c11",
       "python_test_suites": [
         9,
         6
@@ -146,7 +146,7 @@
       ],
       "exit_code": 0,
       "log": "evidence/host/integrated/editor_c.log",
-      "log_sha256": "5abcc60fc9981d5d4a9bb76d1fc74d53df2c1f831436f7489377eb980349599f",
+      "log_sha256": "803e9a6667aa065a13cbc058f7e8d921df1938f0a2067af0110bd9a70783de31",
       "python_test_suites": [
         6
       ],
@@ -160,7 +160,7 @@
       ],
       "exit_code": 0,
       "log": "evidence/host/integrated/build_tools.log",
-      "log_sha256": "513e52067bc15be920d7543cb200bbaadc317e09f05246926767272cd7a98ebc",
+      "log_sha256": "57744e162074524ff340ce7754b9c248b8d8c65adb0c159e44ccd5ebb71328a8",
       "python_test_suites": [
         8,
         37,
@@ -177,7 +177,7 @@
       ],
       "exit_code": 0,
       "log": "evidence/host/integrated/stack.log",
-      "log_sha256": "c507f053c8c3c523207b12c344d2462dea98e56fc508ef894113c12f1ff975f5",
+      "log_sha256": "8bdcfc107245daf7be665b8be04439565e06fd14cabd56b6b6a9caa562c027bd",
       "python_test_suites": [
         8
       ],
@@ -192,7 +192,7 @@
   ],
   "windows_ui": {
     "result": "OK",
-    "timestamp_utc": "2026-12-22T03:15:16Z",
+    "timestamp_utc": "2026-12-22T08:29:37Z",
     "command": [
       "E:\\project_jetsonSmartCar\\project\\.venv\\Scripts\\python.exe",
       "-m",
@@ -207,7 +207,7 @@
     "python": "3.13.13",
     "platform": "Windows-11-10.0.26300-SP0",
     "exit_code": 0,
-    "tests_run": 126
+    "tests_run": 144
   },
   "hardware_status": "awaiting_user_validation",
   "hardware_runs": [],

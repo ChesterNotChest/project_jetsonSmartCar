@@ -171,8 +171,8 @@ class CalibrationControllerTests(TempEnvMixin, unittest.TestCase):
         self.assertEqual(labels[19], "CHECK")
         self.assertEqual(labels[20], "SAVE")
         self.assertEqual(cal_actions[1][1], ("3",))
-        self.assertEqual(cal_actions[2][1], ("1", "2", "3", "4"))
-        self.assertEqual(cal_actions[3][1], ("1", "1", "1", "1", "1", "1", "1", "1"))
+        self.assertEqual(cal_actions[2][1], ("1", "3", "2", "4"))
+        self.assertEqual(cal_actions[3][1], ("-1", "1", "1", "1", "-1", "-1", "1", "-1"))
         self.assertEqual(cal_actions[4][1], ("0", "5000", "200", "0", "0"))
         self.assertEqual(cal_actions[8][1], ("1010", "180", "980"))
         self.assertEqual(cal_actions[9][1], ("200", "4000"))
@@ -611,13 +611,13 @@ class CalibrationControllerTests(TempEnvMixin, unittest.TestCase):
         self.assertEqual(app.controller.calibration_status.calibrated, 0)
         self.assertEqual(app.controller.calibration_status.verified_mask, 0)
         mcu = app.mock_mcu
-        # Four wheel RAW tests (cancel async polling by bumping generation).
+        # Four wheel WHEEL tests (cancel async polling by bumping generation).
         for idx, wheel in enumerate(("fl", "fr", "rl", "rr")):
             app.test_wheel_var.set(wheel)
-            app.wizard_test_raw_wheel()
+            app.wizard_test_wheel()
             self.assertTrue(app.wait_idle(5))
             app._test_poll_generation += 1
-            mcu.advance(600)
+            mcu.advance(900)
             app.controller.calibration_get_test()
         # Straight and turn tests.
         app.wizard_test_straight()

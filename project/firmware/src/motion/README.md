@@ -6,7 +6,7 @@
 
 | 文件 | 职责 |
 | --- | --- |
-| `motor_driver.{h,c}` | TMR2/4/9 PWM、重映射、CCTRL 通道校验、原始脉冲、`Motor_Stop(0)` 滑行与台架刹车 |
+| `motor_driver.{h,c}` | iCar id0..id3 对应 TMR4/9/2/1 PWM、重映射、TMR1 主输出 OEN 与 CCTRL 校验、原始脉冲、`Motor_Stop(0)` 滑行与台架刹车 |
 | `encoder.{h,c}` | 四路 EXINT 强向量、A/B 相解码、32 位带符号计数、短临界区读清、逻辑映射与符号应用 |
 | `wheel_map.{h,c}` | FL/FR/RL/RR 到 M1..M4 的排列、`motor_sign`/`encoder_sign` 独立应用 |
 | `motion_control.{h,c}` | 运动线程单周期控制、实际 dt、PI 速度环、里程计、500 ms 无计数、连续过载保护、标定测试状态机 |
@@ -76,19 +76,19 @@ ERR|CALIBRATE|<error_code>
 
 ## 2. 电机与编码器
 
-### 2.1 电机与 OEN 修复口径
+### 2.1 电机、iCar 通道映射与 OEN 修复口径
 
-- 映射固定：M1=TMR2 CH1/CH2 PA0/PA1，M2=TMR2 CH3/CH4 PB10/PB11，M3=TMR4 CH3/CH4 PD14/PD15，M4=TMR9 CH1/CH2 PE5/PE6。
-- 重映射：`TMR2_MUX_10`、`TMR4_MUX`、`TMR9_MUX`。
-- PWM：mode B、active low，`PR=3999`、`DIV=1`，PWM 周期 4000 计数。
-- 初始化只校验 `PR`、`DIV`、`TMREN` 和 `CCTRL` 通道使能位：TMR2 掩码 `0x1111`、TMR4 掩码 `0x1100`、TMR9 掩码 `0x0011`。代码不调用 `tmr_output_enable`，也不读取 `BRK.OEN`。
+- 映射按 iCar 固件 id0..id3 顺序固定：M1/id0=TMR4 CH3/CH4（PD14/PD15）、M2/id1=TMR9 CH1/CH2（PE5/PE6）、M3/id2=TMR2 CH1/CH2（PA0/PA1）、M4/id3=TMR1 CH1 主输出 + CH2C 互补输出（PE9/PE10，PE10 为 `TMR1_CH2C`，由 `TMR1_CCR2/C2DT` 驱动）。逻辑轮位 `FL/FR/RL/RR -> M1..M4` 的 `wheel_map` 语义保持不变。
+- 重映射：`TMR1_MUX_11`（PE9/PE10）、`TMR4_MUX`（PD14/PD15）、`TMR9_MUX`（PE5/PE6）；TMR2 使用默认 PA0/PA1 映射，不启用 `TMR2_MUX_10`，不占用 PB10/PB11。
+- PWM：mode B、active low，`PR=3999`、`DIV=1`，PWM 周期 4000 计数；TMR1 CH1 与 CH2C 均使用 active-low 极性，CH2C 通过互补输出使能并关闭 CH2 主输出。
+- 初始化校验 `PR`、`DIV`、`TMREN` 和 `CCTRL` 通道使能/极性位：TMR4 掩码 `0x3300`（CH3/CH4 使能 0x1100 + active-low 极性 0x2200）、TMR9 掩码 `0x0033`（CH1/CH2 使能 0x0011 + 极性 0x0022）、TMR2 掩码 `0x0033`、TMR1 掩码 `0x00C3`（CH1 主输出使能/极性 0x03 + CH2C 互补使能/极性 0xC0）。高级定时器 TMR1 调用 `tmr_output_enable(TMR1, TRUE)` 并校验 `BRK.OEN=1`；通用定时器 TMR2/4/9 不调用 `tmr_output_enable`，不读取 OEN。
 - 初始化失败时调用 `motor_driver_stop(false)`，四轮输入拉低，`motor_driver_ready()` 为 false，后续脉冲写入被忽略。
 - 换向先写两路 0 再写有效通道；`motor_driver_stop(false)` 为两路低（滑行），`motor_driver_stop(true)` 为两路高（台架刹车，运行路径不启用）。原始脉冲幅值饱和到 `±4000`。
 
 ### 2.2 编码器
 
-- EXINT 强向量：`EXINT2_IRQHandler`（PA2/PA3，M1）、`EXINT0_IRQHandler`（PB0/PB1，M2）、`EXINT15_10_IRQHandler`（PB13/PB12，M3，只检查 line 13）、`EXINT9_5_IRQHandler`（PB9/PB8，M4，只检查 line 9）。
-- 只对 A 相双边沿触发，ISR 内读 B 相，`A == B ? +1 : -1` 累加到 `int32_t` 物理 M 通道计数；每个中断只清除本线标志。
+- 映射按 `下位机刷机/iCar.bin` 的 id0..id3 编码器通道对固定：M1/id0=PB14/PB15（line 14，`EXINT15_10_IRQHandler`）、M2/id1=PB8/PB9（line 8，`EXINT9_5_IRQHandler`）、M3/id2=PA2/PA3（line 2，`EXINT2_IRQHandler`）、M4/id3=PB0/PB1（line 0，`EXINT0_IRQHandler`）；旧 PB13/PB12 与旧 M1/M2 顺序不再使用。
+- 只对 A 相双边沿触发，ISR 内读 B 相，`A == B ? +1 : -1` 累加到 `int32_t` 物理 M 通道计数；每个中断只清除本线标志，共享 `EXINT15_10`/`EXINT9_5` 只检查并处理 line 14/8，不误清其他线。
 - `encoder_read_and_clear()` 在一个 `LOS_IntLock()`/`LOS_IntRestore()` 段内完成四路拷贝与清零；`encoder_read_logical()` 在临界区外应用 `wheel_map` 和 `encoder_sign`。
 - 不调用 `LOS_HwiCreate()`；NVIC 优先级为 1。
 
@@ -143,7 +143,7 @@ bash project/tests/motion/run_tests.sh
 
 测试内容：
 
-- `test_motor_driver.c`：CCTRL 掩码、PR/DIV/TMREN、重映射、初始化失败停车、正反脉冲、换向先零序、四通道换向、饱和与滑行/刹车停车；静态检查确认源码不含 `tmr_output_enable` 与 `BRK.OEN` 读取。
+- `test_motor_driver.c`：iCar id0..id3 通道映射、TMR1_MUX_11/TMR4_MUX/TMR9_MUX 与无 `TMR2_MUX_10`、CCTRL 使能/极性掩码、PR/DIV/TMREN、TMR1 OEN=1 且 TMR2/4/9 OEN=0、初始化失败停车（含 TMR1 OEN 校验失败）、正反脉冲、换向先零序、四通道换向、饱和与滑行/刹车停车；静态检查确认仅 TMR1 调用 `tmr_output_enable` 并校验 `BRK.OEN`，源码不含 PB10/PB11 与旧重映射。
 - `test_encoder.c`：四路 EXINT 配置、强向量、单线标志隔离、读清单临界区、符号与映射、临界区外计算。
 - `test_wheel_map.c`：合法排列、独立符号、物理通道映射、历史停轮轮位替换、非法映射停车。
 - `test_calibration.c`：默认值、全部字段边界、错误码、`SET_*` 清验证/校准、`CHECK` 恢复、导入导出状态与 blob、CRC/魔数拒绝、后端保留、命令单层临界区纪律和诊断格式。

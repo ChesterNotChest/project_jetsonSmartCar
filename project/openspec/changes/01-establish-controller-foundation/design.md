@@ -78,21 +78,21 @@
 
 | 资源 | 引脚 / 实例 | 归属 | 配置要点 |
 | --- | --- | --- | --- |
-| M1 PWM | TMR2 CH1/CH2，PA0/PA1 | 02 | PWM mode B、active low；TMR2_MUX_10 同时服务 M2 |
-| M2 PWM | TMR2 CH3/CH4，PB10/PB11 | 02 | 与 M1 共用 TMR2，CCTRL 校验 `0x1111` |
-| M3 PWM | TMR4 CH3/CH4，PD14/PD15 | 02 | TMR4_MUX，CCTRL 校验 `0x1100`；PD14/PD15 不启用板载 LED 功能 |
-| M4 PWM | TMR9 CH1/CH2，PE5/PE6 | 02 | TMR9_MUX，CCTRL 校验 `0x0011` |
-| 编码器 M1–M4 | PA2/PA3 EXINT2，PB0/PB1 EXINT0，PB13/PB12 EXINT15_10，PB9/PB8 EXINT9_5 | 02 | Flash 向量强符号，不调用 `LOS_HwiCreate`；NVIC 优先级 1 |
+| M1 PWM | TMR4 CH3/CH4，PD14/PD15 | 02 | iCar id0；TMR4_MUX，PWM mode B、active low，CCTRL 校验 `0x3300`（使能 `0x1100`） |
+| M2 PWM | TMR9 CH1/CH2，PE5/PE6 | 02 | iCar id1；TMR9_MUX，CCTRL 校验 `0x0033`（使能 `0x0011`） |
+| M3 PWM | TMR2 CH1/CH2，PA0/PA1 | 02 | iCar id2；使用默认 TMR2 映射，不启用 `TMR2_MUX_10`、不占用 PB10/PB11，CCTRL 校验 `0x0033`（使能 `0x0011`） |
+| M4 PWM | TMR1 CH1/CH2C，PE9/PE10 | 02 | iCar id3；TMR1_MUX_11，CH1 主输出 + CH2C 互补 PE10，高级定时器主输出 OEN=1，CCTRL 校验 `0x00C3`（使能 CH1 `0x0001` + CH2C `0x0040`） |
+| 编码器 M1–M4 | M1/id0 PB14/PB15 EXINT15_10(line14)，M2/id1 PB8/PB9 EXINT9_5(line8)，M3/id2 PA2/PA3 EXINT2，M4/id3 PB0/PB1 EXINT0 | 02 | 按已知 iCar.bin id0..id3 编码器通道对修正；Flash 向量强符号，不调用 `LOS_HwiCreate`；NVIC 优先级 1 |
 | 串口 | USART1 PA9 TX/PA10 RX | 01/03 | 115200 8N1，无流控，RX 中断优先级 2 |
 | PM2.5 ADC | PA6/ADC2_IN6，PC8 驱动 LED | 05 | 共享 ADC2 互斥；PC8 上电高电平 |
 | MQ-2 ADC | PA4/ADC2_IN4 | 05 | 共享 ADC2 互斥，12 位右对齐 |
 | PM2.5 脉冲定时 | TMR3，内部 1 MHz 计数，无引脚复用 | 05 | 可用计数器 16 位，10 ms 周期与 280/23/9680 µs 时序；NVIC 优先级低于编码器 |
 | 状态 LED | PC1 | 01 | 推挽输出，待机/运行/故障指示 |
 | 系统节拍 | SysTick / LiteOS tick | 内核 | 1000 Hz；单调时间换算与回绕保护由各模块共享 |
-| 保留未用 | TMR1/5/6/7/8/10/11、DMA、USART2、I2C3、SPI2、PC2 蜂鸣器 | — | 不初始化、不分配，扩展时更新资源表 |
+| 保留未用 | TMR5/6/7/8/10/11、DMA、USART2、I2C3、SPI2、PC2 蜂鸣器 | — | 不初始化、不分配，扩展时更新资源表；PB10/PB11 不登记为电机占用 |
 
 - 所有资源初始化由平台模块按表顺序调用一次；外设时钟只使能表中模块。`verify_foundation.py` 检查 ELF 中强向量符号唯一、USART1 配置为 PA9/PA10、无 USART2/DMA 初始化、资源表覆盖上述条目、TMR3 保留给 05。
-- 新旧映射差异以 `exp_2/task4/PIN_MAPPING_AND_ALGORITHM.md` 与原理图为准：M2/M3 编码器 A/B 顺序、TMR 通道与 OEN 语义在 02 标定中逐轮确认，01 负责固定资源归属并写入表。
+- 电机通道映射以 `iCar.bin` Unicorn MMIO 分析与实车现象为准，按 iCar id0..id3 排序为 TMR4/PD14-15、TMR9/PE5-6、TMR2/PA0-1、TMR1/CH1+CH2C PE9-10；旧映射 PB10/PB11 与 `TMR2_MUX_10` 已移除。M2/M3 编码器 A/B 顺序在 02 标定中逐轮确认，01 负责固定资源归属并写入表。
 
 ### 6. 隔离构建与产物
 

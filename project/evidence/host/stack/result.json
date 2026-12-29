@@ -5,7 +5,7 @@
   ],
   "exit_code": 0,
   "log": "evidence/host/integrated/stack.log",
-  "log_sha256": "c507f053c8c3c523207b12c344d2462dea98e56fc508ef894113c12f1ff975f5",
+  "log_sha256": "8bdcfc107245daf7be665b8be04439565e06fd14cabd56b6b6a9caa562c027bd",
   "python_test_suites": [
     8
   ],

@@ -676,6 +676,19 @@ def parse_check_payload(payload: Sequence[str]) -> dict[str, int]:
 # ---------------------------------------------------------------------------
 
 
+def icar_profile(swap_axles: bool = False) -> dict[str, dict[str, int]]:
+    # Route PWM and encoder polarity relative to iCar, indexed by physical M1..M4.
+    channels = (2, 4, 1, 3) if swap_axles else (1, 3, 2, 4)
+    def logical(values: tuple[int, ...]) -> dict[str, int]:
+        return {name: values[m - 1] for name, m in zip(WHEEL_NAMES, channels)}
+
+    return {
+        "wheel_map": dict(zip(WHEEL_NAMES, channels)),
+        "encoder_sign": logical((-1, 1, 1, 1)),
+        "motor_sign": logical((-1, 1, -1, -1)),
+    }
+
+
 def default_wizard_dict(today: Optional[str] = None) -> dict[str, Any]:
     if today is None:
         today = _date.today().isoformat()
@@ -686,9 +699,7 @@ def default_wizard_dict(today: Optional[str] = None) -> dict[str, Any]:
         "ground": "地面与场地描述",
         "load": "负载与电池状态描述",
         "firmware_sha256": "0" * 64,
-        "wheel_map": {"fl": 1, "fr": 2, "rl": 3, "rr": 4},
-        "encoder_sign": {"fl": 1, "fr": 1, "rl": 1, "rr": 1},
-        "motor_sign": {"fl": 1, "fr": 1, "rl": 1, "rr": 1},
+        **icar_profile(),
         "wheels": {
             name: {
                 "counts_per_m": 5000,

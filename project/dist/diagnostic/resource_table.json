@@ -495,37 +495,33 @@
         "platform/route_car_resources.c:s_state"
       ],
       "layout": "resource handles/failure mask/heap snapshot state 88 B; four thread stacks (8192 B) are counted in threads and not duplicated here"
+    },
+    {
+      "name": "protocol_debug_state",
+      "owner": "03",
+      "bytes": 48,
+      "kind": "bounded debug state",
+      "static_storage": true,
+      "storage": "serial/route_service.c:s_protocol_debug",
+      "symbols": [
+        "serial/route_service.c:s_protocol_debug"
+      ],
+      "layout": "bounded protocol health state"
+    },
+    {
+      "name": "platform_debug_state",
+      "owner": "01",
+      "bytes": 160,
+      "kind": "bounded debug state",
+      "static_storage": true,
+      "storage": "platform/route_car_debug.c:s_debug_state",
+      "symbols": [
+        "platform/route_car_debug.c:s_debug_state"
+      ],
+      "layout": "debug writer and boot/resource snapshot"
     }
   ],
   "peripherals": [
-    {
-      "resource": "TMR2 CH1/CH2",
-      "pins": [
-        "PA0",
-        "PA1"
-      ],
-      "owner": "02",
-      "purpose": "M1 PWM (PWM mode B, active low)",
-      "irq": null,
-      "vector": null,
-      "init_owner": "motor",
-      "priority": "",
-      "status": "reserved_for_02"
-    },
-    {
-      "resource": "TMR2 CH3/CH4",
-      "pins": [
-        "PB10",
-        "PB11"
-      ],
-      "owner": "02",
-      "purpose": "M2 PWM (shared TMR2, CCTRL 0x1111)",
-      "irq": null,
-      "vector": null,
-      "init_owner": "motor",
-      "priority": "",
-      "status": "reserved_for_02"
-    },
     {
       "resource": "TMR4 CH3/CH4",
       "pins": [
@@ -533,7 +529,7 @@
         "PD15"
       ],
       "owner": "02",
-      "purpose": "M3 PWM (CCTRL 0x1100)",
+      "purpose": "M1/iCar id0 PWM (TMR4_MUX, PWM mode B, active low, CCTRL 0x3300)",
       "irq": null,
       "vector": null,
       "init_owner": "motor",
@@ -547,7 +543,7 @@
         "PE6"
       ],
       "owner": "02",
-      "purpose": "M4 PWM (CCTRL 0x0011)",
+      "purpose": "M2/iCar id1 PWM (TMR9_MUX, CCTRL 0x0033)",
       "irq": null,
       "vector": null,
       "init_owner": "motor",
@@ -555,43 +551,41 @@
       "status": "reserved_for_02"
     },
     {
-      "resource": "EXINT2 encoder M1",
+      "resource": "TMR2 CH1/CH2",
       "pins": [
-        "PA2",
-        "PA3"
+        "PA0",
+        "PA1"
       ],
       "owner": "02",
-      "purpose": "M1 encoder strong Flash vector, NVIC priority 1",
-      "irq": "EXINT2",
-      "vector": "EXINT2_IRQHandler",
-      "init_owner": "encoder",
-      "priority": "1",
-      "status": "static_strong_vector_hw_unverified",
-      "hardware_verified": false
+      "purpose": "M3/iCar id2 PWM (default TMR2 mapping, no TMR2_MUX_10, CCTRL 0x0033)",
+      "irq": null,
+      "vector": null,
+      "init_owner": "motor",
+      "priority": "",
+      "status": "reserved_for_02"
     },
     {
-      "resource": "EXINT0 encoder M2",
+      "resource": "TMR1 CH1/CH2C",
       "pins": [
-        "PB0",
-        "PB1"
+        "PE9",
+        "PE10"
       ],
       "owner": "02",
-      "purpose": "M2 encoder strong Flash vector, NVIC priority 1",
-      "irq": "EXINT0",
-      "vector": "EXINT0_IRQHandler",
-      "init_owner": "encoder",
-      "priority": "1",
-      "status": "static_strong_vector_hw_unverified",
-      "hardware_verified": false
+      "purpose": "M4/iCar id3 PWM (TMR1_MUX_11, CH1 main + CH2C complementary PE10, OEN, CCTRL 0x00C3)",
+      "irq": null,
+      "vector": null,
+      "init_owner": "motor",
+      "priority": "",
+      "status": "reserved_for_02"
     },
     {
-      "resource": "EXINT15_10 encoder M3",
+      "resource": "EXINT15_10 encoder M1",
       "pins": [
-        "PB13",
-        "PB12"
+        "PB14",
+        "PB15"
       ],
       "owner": "02",
-      "purpose": "M3 encoder strong Flash vector, shared lines 10-15, NVIC priority 1",
+      "purpose": "M1/iCar id0 encoder strong Flash vector, line 14 A/PB14 + B/PB15, shared lines 10-15, NVIC priority 1",
       "irq": "EXINT15_10",
       "vector": "EXINT15_10_IRQHandler",
       "init_owner": "encoder",
@@ -600,15 +594,45 @@
       "hardware_verified": false
     },
     {
-      "resource": "EXINT9_5 encoder M4",
+      "resource": "EXINT9_5 encoder M2",
       "pins": [
-        "PB9",
-        "PB8"
+        "PB8",
+        "PB9"
       ],
       "owner": "02",
-      "purpose": "M4 encoder strong Flash vector, shared lines 5-9, NVIC priority 1",
+      "purpose": "M2/iCar id1 encoder strong Flash vector, line 8 A/PB8 + B/PB9, shared lines 5-9, NVIC priority 1",
       "irq": "EXINT9_5",
       "vector": "EXINT9_5_IRQHandler",
+      "init_owner": "encoder",
+      "priority": "1",
+      "status": "static_strong_vector_hw_unverified",
+      "hardware_verified": false
+    },
+    {
+      "resource": "EXINT2 encoder M3",
+      "pins": [
+        "PA2",
+        "PA3"
+      ],
+      "owner": "02",
+      "purpose": "M3/iCar id2 encoder strong Flash vector, line 2, NVIC priority 1",
+      "irq": "EXINT2",
+      "vector": "EXINT2_IRQHandler",
+      "init_owner": "encoder",
+      "priority": "1",
+      "status": "static_strong_vector_hw_unverified",
+      "hardware_verified": false
+    },
+    {
+      "resource": "EXINT0 encoder M4",
+      "pins": [
+        "PB0",
+        "PB1"
+      ],
+      "owner": "02",
+      "purpose": "M4/iCar id3 encoder strong Flash vector, line 0, NVIC priority 1",
+      "irq": "EXINT0",
+      "vector": "EXINT0_IRQHandler",
       "init_owner": "encoder",
       "priority": "1",
       "status": "static_strong_vector_hw_unverified",
@@ -704,7 +728,6 @@
     }
   ],
   "reserved_unused": [
-    "TMR1",
     "TMR5",
     "TMR6",
     "TMR7",
@@ -721,7 +744,7 @@
     "format": "json",
     "path": "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/platform/route_car_resources.json",
     "relative_path": "platform/route_car_resources.json",
-    "sha256": "fd12d9365bed7b233da554efc05df5b38b34998db049e7aa144764b01294de6a",
+    "sha256": "2c7578ca9c35b1252363d2408c8f9bc2c19c3ce632a905587bca1c8ed2f3e283",
     "export_complete": true
   },
   "validation": {
@@ -750,9 +773,9 @@
       "duplicate_buffer_symbols": {},
       "invalid_buffer_layouts": [],
       "missing_buffer_symbols": [],
-      "registered_required_buffer_symbols": 114,
+      "registered_required_buffer_symbols": 116,
       "registered_optional_buffer_symbols": 2,
-      "registered_buffer_symbols": 116,
+      "registered_buffer_symbols": 118,
       "invalid_sizes": [],
       "duplicate_resources": [],
       "duplicate_pins": {},
@@ -762,14 +785,14 @@
       "missing_vectors": [],
       "missing_peripherals": [],
       "owners": {
-        "TMR2 CH1/CH2": "02",
-        "TMR2 CH3/CH4": "02",
         "TMR4 CH3/CH4": "02",
         "TMR9 CH1/CH2": "02",
-        "EXINT2 encoder M1": "02",
-        "EXINT0 encoder M2": "02",
-        "EXINT15_10 encoder M3": "02",
-        "EXINT9_5 encoder M4": "02",
+        "TMR2 CH1/CH2": "02",
+        "TMR1 CH1/CH2C": "02",
+        "EXINT15_10 encoder M1": "02",
+        "EXINT9_5 encoder M2": "02",
+        "EXINT2 encoder M3": "02",
+        "EXINT0 encoder M4": "02",
         "USART1": "01/03",
         "ADC2_IN4 MQ-2": "05",
         "ADC2_IN6 PM2.5": "05",
@@ -820,7 +843,9 @@
           "protocol_port_tx_messages",
           "sampling_state",
           "platform_state",
-          "platform_resources_state"
+          "platform_resources_state",
+          "protocol_debug_state",
+          "platform_debug_state"
         ],
         "peripheral_count": 15,
         "pin_count": 22,
@@ -829,13 +854,13 @@
       "static_budget_estimate": {
         "thread_stacks_bytes": 16384,
         "queue_storage_bytes": 3200,
-        "buffer_bytes": 24596,
-        "buffer_count": 22,
-        "buffer_symbol_count": 116,
-        "buffer_required_symbol_count": 114,
+        "buffer_bytes": 24804,
+        "buffer_count": 24,
+        "buffer_symbol_count": 118,
+        "buffer_required_symbol_count": 116,
         "buffer_optional_symbol_count": 2,
         "mutex_count": 4,
-        "static_total_bytes": 44180
+        "static_total_bytes": 44388
       }
     },
     "pass": true

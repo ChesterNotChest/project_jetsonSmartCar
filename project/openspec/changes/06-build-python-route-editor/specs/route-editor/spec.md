@@ -2,7 +2,7 @@
 
 ## Purpose
 
-定义 Windows Python 路线编辑窗口的外部行为契约，覆盖首次标定向导（测轮/距离/角）、启动自动加载与诊断、`CALIBRATE SAVE/LOAD/DEFAULTS/DIAG` 持久化控制、米制网格点击绘制折线、采样点与停留参数、JSON 校验与原子保存、保存与保存并执行分离、串口协议客户端重试、ACK 丢失与 MCU 倒计时处理、默认 USB 连接与可选脱线重连结果、估计轨迹叠图、标定 JSON 可选导入以及模拟下位机/历史 USB 回归测试。
+定义 Windows Python 路线编辑窗口的外部行为契约，覆盖首次标定向导（测轮/距离/角）、自动基础标定与四轮自检、启动自动加载与诊断、`CALIBRATE SAVE/LOAD/DEFAULTS/DIAG` 持久化控制、米制网格点击绘制折线、采样点与停留参数、JSON 校验与原子保存、保存与保存并执行分离、串口协议客户端重试、ACK 丢失与 MCU 倒计时处理、默认 USB 连接与可选脱线重连结果、估计轨迹叠图、标定 JSON 可选导入以及模拟下位机/历史 USB 回归测试。
 
 ## ADDED Requirements
 
@@ -207,6 +207,34 @@ MCU 倒计时 SHALL 由下位机在 `EXECUTE` 受理 ACK 最终字节发出后�
 
 - **WHEN** `STATUS` 或 `GET STATUS` 的 `calibrated=0` 且用户点击“保存并执行”
 - **THEN** 窗口显示 `NOT_CALIBRATED` 并停止在上传前，引导进入首次向导、`LOAD` 或可选 JSON 导入
+
+### Requirement: 自动基础标定与四轮 WHEEL 自检
+
+窗口 SHALL 按 FL、FR、RL、RR 顺序执行 WHEEL，默认物理通道为 M1、M3、M2、M4。每轮速度 100 mm/s，时长 800 ms。单轮 WHEEL 按钮使用相同参数，RAW 在默认收起的高级台架区以脉冲 200 和时长 500 ms 独立运行。
+
+#### Scenario: 自动基础流程成功
+
+- **WHEN** 用户点击自动基础标定
+- **THEN** 窗口写入并回读映射、方向与参数，依次检查四轮完成、故障为空、对应编码器正向且估计均速在上限内。CHECK 返回 complete=1、calibrated=1、verified_mask=15，SAVE 返回 calibrated=1 和 generation，本地 JSON 写盘并校验非空后显示成功。
+
+#### Scenario: 轮位异常或取消
+
+- **WHEN** 回读动作或轮位不符、反馈反向、无计数、轮测故障或用户停止
+- **THEN** 结束自动流程，跳过剩余轮测与保存。高级区支持同侧前后互换，重新标定时按物理通道同步变换电机和编码器符号。
+
+#### Scenario: 保存时设备忙
+
+- **WHEN** SAVE 返回 BUSY
+- **THEN** 每隔 200 ms 用新请求号重试 SAVE，最多重试 10 次，其他错误立即结束。
+
+### Requirement: 自动基础标定反馈与日志
+
+窗口 SHALL 用四行表格显示轮位、计数、耗时、估计均速和状态，并按连接自动记录日志。
+
+#### Scenario: 查看自检
+
+- **WHEN** 轮测完成
+- **THEN** 更新对应行并写入 TEST_RESULT，记录目标、耗时、四路反馈、均速与故障。自检成功后提示下一步画线执行。
 
 ### Requirement: 模拟下位机与主机测试
 

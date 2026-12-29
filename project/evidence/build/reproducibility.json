@@ -1,28 +1,28 @@
 {
-  "timestamp_utc": "2026-12-22T03:18:24.225093+00:00",
+  "timestamp_utc": "2026-12-22T09:18:16.149857+00:00",
   "input_equal": true,
   "tool_versions_equal": true,
-  "input_tree_sha256": "d84802ff39478397239a6c79e3a5d5e8c50b92c47725d40349ef50f3d12d9215",
+  "input_tree_sha256": "64149784874f4a8d874b7fb1c024fc8db1f0081903b8985e6d4a9fec84363412",
   "clean_output_directory": "/home/chest/ohos-route-car/out/slhsp104/route_car",
   "artifacts": {
     "route_car.bin": {
-      "before": "90ff522f28387397169fc0d0ea7d4b5e565a72f56da7a441b4870462f4d9911b",
-      "after": "90ff522f28387397169fc0d0ea7d4b5e565a72f56da7a441b4870462f4d9911b",
+      "before": "e602b22e7a7b941bf3872521d32fd0540aae66bbf370a51f4bcd7ecdd1f9d979",
+      "after": "e602b22e7a7b941bf3872521d32fd0540aae66bbf370a51f4bcd7ecdd1f9d979",
       "equal": true
     },
     "route_car.elf": {
-      "before": "2f16ee5cd153466508c44cefd2b9d3b3f43b485267fd7ca72925e216d8def8b9",
-      "after": "2f16ee5cd153466508c44cefd2b9d3b3f43b485267fd7ca72925e216d8def8b9",
+      "before": "f28ce4c675e9173615a3fd91bdbc74f4a4d1278940dbbfeb5f55a9d306a930a1",
+      "after": "f28ce4c675e9173615a3fd91bdbc74f4a4d1278940dbbfeb5f55a9d306a930a1",
       "equal": true
     },
     "route_car.hex": {
-      "before": "5ca1a138880f15d437fe29921bbe41c008358ec7a027e6cac1ef85452c18acb5",
-      "after": "5ca1a138880f15d437fe29921bbe41c008358ec7a027e6cac1ef85452c18acb5",
+      "before": "b71ecf7528316fdd2149e20322269153dbb00317f247e5cadc172e4fd53edb59",
+      "after": "b71ecf7528316fdd2149e20322269153dbb00317f247e5cadc172e4fd53edb59",
       "equal": true
     },
     "route_car.map": {
-      "before": "b310a518e61db32c579096b262f845f6f0912b34169f94d9782dbd5691ea44ca",
-      "after": "b310a518e61db32c579096b262f845f6f0912b34169f94d9782dbd5691ea44ca",
+      "before": "d33ba3fa3a82c24be557e7802b19e82578912caf8e542ba10b0b0f713e6203fc",
+      "after": "d33ba3fa3a82c24be557e7802b19e82578912caf8e542ba10b0b0f713e6203fc",
       "equal": true
     }
   },

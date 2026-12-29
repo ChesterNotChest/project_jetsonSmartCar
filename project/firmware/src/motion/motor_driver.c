@@ -1,6 +1,11 @@
 /*
- * route_car motor driver for TMR2/4/9 PWM channels (change 02).
- * Initialization verifies the CCTRL channel-enable bits, PR, DIV and TMREN.
+ * route_car motor driver for iCar id0..id3 PWM channels:
+ *   M1 TMR4 CH3/CH4 PD14/PD15
+ *   M2 TMR9 CH1/CH2 PE5/PE6
+ *   M3 TMR2 CH1/CH2 PA0/PA1 (default TMR2 mapping)
+ *   M4 TMR1 CH1 + CH2C complementary PE9/PE10
+ * Initialization verifies CCTRL channel-enable/polarity bits, PR, DIV, TMREN
+ * and the advanced-timer TMR1 main-output OEN bit.
  */
 #include "motor_driver.h"
 
@@ -12,6 +17,8 @@
 typedef struct {
     tmr_type *tmr;
     tmr_channel_select_type in_a;
+    /* CCR channel written for input B. For TMR1 this is channel 2 (C2DT);
+     * PE10 is the CH2C complementary output enabled through CCTRL.C2CEN. */
     tmr_channel_select_type in_b;
     gpio_type *port_a;
     gpio_type *port_b;
@@ -19,16 +26,16 @@ typedef struct {
     uint16_t pin_b;
 } motor_hw_map_t;
 
-/* Physical M1..M4 mapping from the schematic and PIN_MAPPING_AND_ALGORITHM.md. */
+/* Physical M1..M4 mapping in iCar id0..id3 order. */
 static const motor_hw_map_t s_motor_hw[MOTOR_DRIVER_CHANNEL_COUNT] = {
-    {TMR2, TMR_SELECT_CHANNEL_1, TMR_SELECT_CHANNEL_2,
-     GPIOA, GPIOA, GPIO_PINS_0, GPIO_PINS_1},
-    {TMR2, TMR_SELECT_CHANNEL_3, TMR_SELECT_CHANNEL_4,
-     GPIOB, GPIOB, GPIO_PINS_10, GPIO_PINS_11},
     {TMR4, TMR_SELECT_CHANNEL_3, TMR_SELECT_CHANNEL_4,
      GPIOD, GPIOD, GPIO_PINS_14, GPIO_PINS_15},
     {TMR9, TMR_SELECT_CHANNEL_1, TMR_SELECT_CHANNEL_2,
      GPIOE, GPIOE, GPIO_PINS_5, GPIO_PINS_6},
+    {TMR2, TMR_SELECT_CHANNEL_1, TMR_SELECT_CHANNEL_2,
+     GPIOA, GPIOA, GPIO_PINS_0, GPIO_PINS_1},
+    {TMR1, TMR_SELECT_CHANNEL_1, TMR_SELECT_CHANNEL_2,
+     GPIOE, GPIOE, GPIO_PINS_9, GPIO_PINS_10},
 };
 
 static bool s_motor_ready;
@@ -59,7 +66,9 @@ static void motor_gpio_init(void)
         gpio_init(map->port_b, &gpio);
     }
 
-    gpio_pin_remap_config(TMR2_MUX_10, TRUE);
+    /* TMR1 CH1/CH2C need MUX_11 for PE9/PE10. TMR2 stays on its default
+     * PA0/PA1 mapping; the legacy remap to the other port is not enabled. */
+    gpio_pin_remap_config(TMR1_MUX_11, TRUE);
     gpio_pin_remap_config(TMR4_MUX, TRUE);
     gpio_pin_remap_config(TMR9_MUX, TRUE);
 }
@@ -67,10 +76,13 @@ static void motor_gpio_init(void)
 static void motor_tmr_init(void)
 {
     tmr_output_config_type output;
+    tmr_output_config_type comp_output;
 
+    tmr_base_init(TMR1, MOTOR_DRIVER_PWM_PERIOD - 1U, 1U);
     tmr_base_init(TMR2, MOTOR_DRIVER_PWM_PERIOD - 1U, 1U);
     tmr_base_init(TMR4, MOTOR_DRIVER_PWM_PERIOD - 1U, 1U);
     tmr_base_init(TMR9, MOTOR_DRIVER_PWM_PERIOD - 1U, 1U);
+    tmr_cnt_dir_set(TMR1, TMR_COUNT_UP);
     tmr_cnt_dir_set(TMR2, TMR_COUNT_UP);
     tmr_cnt_dir_set(TMR4, TMR_COUNT_UP);
     tmr_cnt_dir_set(TMR9, TMR_COUNT_UP);
@@ -84,37 +96,60 @@ static void motor_tmr_init(void)
     output.occ_polarity = TMR_OUTPUT_ACTIVE_LOW;
     output.occ_idle_state = FALSE;
 
-    tmr_output_channel_config(TMR2, TMR_SELECT_CHANNEL_1, &output);
-    tmr_output_channel_config(TMR2, TMR_SELECT_CHANNEL_2, &output);
-    tmr_output_channel_config(TMR2, TMR_SELECT_CHANNEL_3, &output);
-    tmr_output_channel_config(TMR2, TMR_SELECT_CHANNEL_4, &output);
     tmr_output_channel_config(TMR4, TMR_SELECT_CHANNEL_3, &output);
     tmr_output_channel_config(TMR4, TMR_SELECT_CHANNEL_4, &output);
     tmr_output_channel_config(TMR9, TMR_SELECT_CHANNEL_1, &output);
     tmr_output_channel_config(TMR9, TMR_SELECT_CHANNEL_2, &output);
+    tmr_output_channel_config(TMR2, TMR_SELECT_CHANNEL_1, &output);
+    tmr_output_channel_config(TMR2, TMR_SELECT_CHANNEL_2, &output);
+    tmr_output_channel_config(TMR1, TMR_SELECT_CHANNEL_1, &output);
+
+    /* TMR1 CH2C (PE10) is the complementary output of channel 2; the SDK
+     * channel config API takes channel 2 and enables CH2C via CCTRL.C2CEN. */
+    tmr_output_default_para_init(&comp_output);
+    comp_output.oc_mode = TMR_OUTPUT_CONTROL_PWM_MODE_B;
+    comp_output.oc_output_state = FALSE;
+    comp_output.oc_polarity = TMR_OUTPUT_ACTIVE_LOW;
+    comp_output.oc_idle_state = FALSE;
+    comp_output.occ_output_state = TRUE;
+    comp_output.occ_polarity = TMR_OUTPUT_ACTIVE_LOW;
+    comp_output.occ_idle_state = FALSE;
+    tmr_output_channel_config(TMR1, TMR_SELECT_CHANNEL_2, &comp_output);
 
     /* Keep every bridge input low while the counters start. */
-    tmr_channel_value_set(TMR2, TMR_SELECT_CHANNEL_1, 0U);
-    tmr_channel_value_set(TMR2, TMR_SELECT_CHANNEL_2, 0U);
-    tmr_channel_value_set(TMR2, TMR_SELECT_CHANNEL_3, 0U);
-    tmr_channel_value_set(TMR2, TMR_SELECT_CHANNEL_4, 0U);
     tmr_channel_value_set(TMR4, TMR_SELECT_CHANNEL_3, 0U);
     tmr_channel_value_set(TMR4, TMR_SELECT_CHANNEL_4, 0U);
     tmr_channel_value_set(TMR9, TMR_SELECT_CHANNEL_1, 0U);
     tmr_channel_value_set(TMR9, TMR_SELECT_CHANNEL_2, 0U);
+    tmr_channel_value_set(TMR2, TMR_SELECT_CHANNEL_1, 0U);
+    tmr_channel_value_set(TMR2, TMR_SELECT_CHANNEL_2, 0U);
+    tmr_channel_value_set(TMR1, TMR_SELECT_CHANNEL_1, 0U);
+    tmr_channel_value_set(TMR1, TMR_SELECT_CHANNEL_2, 0U);
 
+    /* Advanced timer TMR1 requires main output enable (BRK.OEN). Never call
+     * tmr_output_enable() for general-purpose TMR2/TMR4/TMR9. */
+    tmr_output_enable(TMR1, TRUE);
+
+    tmr_counter_enable(TMR1, TRUE);
     tmr_counter_enable(TMR2, TRUE);
     tmr_counter_enable(TMR4, TRUE);
     tmr_counter_enable(TMR9, TRUE);
 }
 
-static bool motor_verify_timer(tmr_type *tmr, uint32_t cctrl_mask)
+static bool motor_verify_timer(tmr_type *tmr, uint32_t cctrl_mask,
+                               bool require_oen)
 {
     if (tmr->pr != (MOTOR_DRIVER_PWM_PERIOD - 1U) || tmr->div != 1U ||
         tmr->ctrl1_bit.tmren != 1U) {
         return false;
     }
-    return (tmr->cctrl & cctrl_mask) == cctrl_mask;
+    if ((tmr->cctrl & cctrl_mask) != cctrl_mask) {
+        return false;
+    }
+    if (require_oen && tmr->brk_bit.oen != 1U) {
+        return false;
+    }
+    return true;
 }
 
 int motor_driver_init(void)
@@ -123,9 +158,9 @@ int motor_driver_init(void)
 
     crm_periph_clock_enable(CRM_IOMUX_PERIPH_CLOCK, TRUE);
     crm_periph_clock_enable(CRM_GPIOA_PERIPH_CLOCK, TRUE);
-    crm_periph_clock_enable(CRM_GPIOB_PERIPH_CLOCK, TRUE);
     crm_periph_clock_enable(CRM_GPIOD_PERIPH_CLOCK, TRUE);
     crm_periph_clock_enable(CRM_GPIOE_PERIPH_CLOCK, TRUE);
+    crm_periph_clock_enable(CRM_TMR1_PERIPH_CLOCK, TRUE);
     crm_periph_clock_enable(CRM_TMR2_PERIPH_CLOCK, TRUE);
     crm_periph_clock_enable(CRM_TMR4_PERIPH_CLOCK, TRUE);
     crm_periph_clock_enable(CRM_TMR9_PERIPH_CLOCK, TRUE);
@@ -134,9 +169,10 @@ int motor_driver_init(void)
     motor_tmr_init();
     motor_driver_stop(false);
 
-    if (!motor_verify_timer(TMR2, MOTOR_DRIVER_CCTRL_TMR2) ||
-        !motor_verify_timer(TMR4, MOTOR_DRIVER_CCTRL_TMR4) ||
-        !motor_verify_timer(TMR9, MOTOR_DRIVER_CCTRL_TMR9)) {
+    if (!motor_verify_timer(TMR4, MOTOR_DRIVER_CCTRL_TMR4, false) ||
+        !motor_verify_timer(TMR9, MOTOR_DRIVER_CCTRL_TMR9, false) ||
+        !motor_verify_timer(TMR2, MOTOR_DRIVER_CCTRL_TMR2, false) ||
+        !motor_verify_timer(TMR1, MOTOR_DRIVER_CCTRL_TMR1, true)) {
         motor_driver_stop(false);
         s_motor_ready = false;
         return -1;

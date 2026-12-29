@@ -120,7 +120,7 @@ class StackGateUnitTests(unittest.TestCase):
             tuple(module.FOCUS_OPERATIONS),
             ("LOAD", "DEFAULTS", "SAVE", "GET", "DIAG"),
         )
-        # Every reviewed chain function record must exist in the 27-source tree.
+        # Every reviewed chain function record must exist in the 28-source tree.
         source_root = PROJECT_ROOT / "firmware/src"
         for chain in module.REVIEWED_CHAINS:
             self.assertIn(chain["operation"], module.FOCUS_OPERATIONS)
@@ -244,20 +244,20 @@ exit 0
         self.assertTrue(any("valid_slot" in entry["function"] for entry in load_frames))
         self.assertTrue(any("resolved_by_reviewed_target" in entry["status"] for entry in load_frames))
 
-    def test_4096_stack_passes_with_real_flags_and_27_objects(self):
+    def test_4096_stack_passes_with_real_flags_and_28_objects(self):
         source = self.make_source(4096)
         completed, out = self.run_gate(source_root=source, out_name="stack_4096.json")
         self.assertEqual(completed.returncode, 0, completed.stdout)
         report = json.loads(out.read_text(encoding="utf-8"))
         self.assertTrue(report["pass"])
         self.assertEqual(report["failed_checks"], [])
-        self.assertEqual(report["compiled_sources"]["count"], 27)
-        self.assertEqual(report["compiled_sources"]["success_count"], 27)
+        self.assertEqual(report["compiled_sources"]["count"], 28)
+        self.assertEqual(report["compiled_sources"]["success_count"], 28)
         self.assertEqual(report["compiled_sources"]["missing_su_files"], [])
         self.assertGreater(report["compiled_sources"]["records_total"], 300)
         self.assertEqual(report["effective_flags"]["effective_optimization"], "-Os")
         self.assertTrue(report["effective_flags"]["cflags_c_used"])
-        self.assertEqual(len(report["source_sha256"]), 27)
+        self.assertEqual(len(report["source_sha256"]), 28)
         self.assertEqual(report["thread_stacks"]["route_car_resources_h"]["motion"], 4096)
         self.assertEqual(report["thread_stacks"]["route_car_resources_json"]["motion"], 4096)
         self.assertEqual(report["thread_stacks"]["route_car_resources_c"]["motion"], 4096)

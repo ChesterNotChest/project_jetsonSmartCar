@@ -11,7 +11,9 @@ from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
+import re
 import threading
 from typing import Any, Callable, Optional, Sequence, Union
 
@@ -32,6 +34,7 @@ from .calibration import (
 from .file_store import (
     FileStoreError,
     SaveResult,
+    atomic_write_text,
     load_route,
     save_route_atomic,
 )
@@ -92,6 +95,10 @@ class StatusInfo:
     calibrated: int = 0
     session_token: str = ZERO_SESSION
     updated_at: str = ""
+
+    @property
+    def faulted(self) -> bool:
+        return self.state == "fault" or self.fault != "NONE"
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -322,6 +329,12 @@ class TestStatus:
     def running(self) -> bool:
         return self.state in ("RUNNING", "ACCEPTED")
 
+    @property
+    def mean_speed_mm_s(self) -> Optional[float]:
+        if self.test_action == "WHEEL" and self.elapsed_ms > 0:
+            return round(self.distance_mm * 1000 / self.elapsed_ms, 1)
+        return None
+
 
 @dataclass
 class LogEntry:
@@ -348,6 +361,215 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+DIAGNOSTICS_SCHEMA_VERSION = 1
+MAX_DIAGNOSTIC_FILES = 20
+
+
+def default_diagnostics_dir() -> Path:
+    """Return the discoverable local directory for automatic diagnostics."""
+    override = os.environ.get("ROUTE_EDITOR_DEBUG_DIR")
+    if override:
+        return Path(override)
+    local = os.environ.get("LOCALAPPDATA")
+    if local:
+        return Path(local) / "RouteEditor" / "debug"
+    return Path.home() / ".local" / "share" / "RouteEditor" / "debug"
+
+
+def _safe_diagnostic_token(value: str, max_len: int = 32) -> str:
+    cleaned = re.sub(r"[^A-Za-z0-9_.-]+", "_", str(value)).strip("._")
+    return (cleaned or "failure")[:max_len]
+
+
+def _is_plain_text_snapshot(
+    stats: dict[str, Any],
+    issues: list[dict[str, Any]],
+    trace: list[dict[str, Any]],
+) -> bool:
+    """Identify readable non-protocol text without claiming a hardware cause."""
+    if int(stats.get("frames", 0) or 0) != 0:
+        return False
+    for key in ("bad_crc", "overflow", "bad_session", "unsolicited"):
+        if int(stats.get(key, 0) or 0) > 0:
+            return False
+    if issues:
+        for issue in issues:
+            if issue.get("code") != "BAD_FRAME":
+                return False
+            text = str(issue.get("text", "")).lstrip()
+            if not text or text.startswith("@") or "@1|" in text:
+                return False
+            if not any(ch.isprintable() and not ch.isspace() for ch in text):
+                return False
+            if not any(ch.isalnum() for ch in text):
+                return False
+        return True
+    rx_text = "".join(
+        str(entry.get("text", ""))
+        for entry in trace
+        if entry.get("direction") == "RX"
+    )
+    stripped = rx_text.lstrip()
+    if not stripped or stripped.startswith("@") or "@1|" in stripped:
+        return False
+    return any(ch.isalnum() for ch in stripped)
+
+
+def _build_failure_observations(
+    snapshot: dict[str, Any], error: Optional[ControllerError] = None
+) -> list[dict[str, Any]]:
+    stats = snapshot.get("stats")
+    if not isinstance(stats, dict):
+        stats = {}
+    trace = snapshot.get("trace")
+    if not isinstance(trace, list):
+        trace = []
+    issues = snapshot.get("recent_issues")
+    if not isinstance(issues, list):
+        issues = []
+
+    observations: list[dict[str, Any]] = []
+
+    def add(code: str, summary: str, **details: Any) -> None:
+        item: dict[str, Any] = {"code": code, "summary": summary}
+        item.update(details)
+        observations.append(item)
+
+    rx_bytes = int(stats.get("rx_bytes", 0) or 0)
+    tx_frames = int(stats.get("tx_frames", 0) or 0)
+    tx_bytes = int(stats.get("tx_bytes", 0) or 0)
+    connects = int(stats.get("connects", 0) or 0)
+    frames = int(stats.get("frames", 0) or 0)
+    rx_frames = int(stats.get("rx_frames", 0) or 0)
+    rx_events = int(stats.get("rx_events", 0) or 0)
+    bad_crc = int(stats.get("bad_crc", 0) or 0)
+    bad_frame = int(stats.get("bad_frame", 0) or 0)
+    overflow = int(stats.get("overflow", 0) or 0)
+    bad_session = int(stats.get("bad_session", 0) or 0)
+    unsolicited = int(stats.get("unsolicited", 0) or 0)
+    rx_err_frames = int(stats.get("rx_err_frames", 0) or 0)
+    decode_errors = int(stats.get("decode_errors", 0) or 0)
+    io_errors = int(stats.get("io_errors", 0) or 0)
+    last_serial_error = snapshot.get("last_error") or snapshot.get(
+        "last_disconnect_reason"
+    )
+    rx_trace = [
+        entry for entry in trace if entry.get("direction") == "RX"
+    ]
+
+    if rx_bytes == 0 and tx_frames == 0 and connects == 0:
+        add(
+            "NO_SERIAL_IO",
+            "串口尚未完成打开或尚未发生收发（TX 0 帧 / 0 字节，RX 0 字节）",
+        )
+    elif rx_bytes == 0:
+        add(
+            "ZERO_RX",
+            f"收到 0 字节原始数据；已发送 {tx_frames} 帧 / {tx_bytes} 字节",
+            tx_frames=tx_frames,
+            tx_bytes=tx_bytes,
+        )
+    else:
+        plain_text = _is_plain_text_snapshot(stats, issues, trace)
+        preview = ""
+        if issues:
+            preview = str(issues[-1].get("text", ""))[:96]
+        elif rx_trace:
+            preview = str(rx_trace[-1].get("text", ""))[:96]
+        if plain_text:
+            add(
+                "PLAIN_TEXT_RX",
+                f"收到可读文本 {rx_bytes} 字节，未解析出 v1 协议帧；片段：{preview}",
+                rx_bytes=rx_bytes,
+                decoder_bad_frame=bad_frame,
+                preview=preview,
+            )
+        if bad_crc > 0:
+            add(
+                "BAD_CRC_FRAMES",
+                f"收到 {bad_crc} 个 CRC 校验失败的行帧",
+                count=bad_crc,
+            )
+        if overflow > 0:
+            add(
+                "RX_OVERFLOW",
+                f"接收缓冲区溢出或超长行 {overflow} 次",
+                count=overflow,
+            )
+        if bad_frame > 0 and not plain_text:
+            add(
+                "BAD_FRAME_RX",
+                f"收到 {bad_frame} 个无法解码为 v1 协议帧的行",
+                count=bad_frame,
+            )
+        if decode_errors > 0:
+            add(
+                "DECODE_EXCEPTION",
+                f"解码过程抛出异常 {decode_errors} 次：{last_serial_error or ''}".rstrip("："),
+                count=decode_errors,
+            )
+        mismatch_reported = bad_session > 0 or unsolicited > 0
+        if mismatch_reported:
+            add(
+                "RESPONSE_MISMATCH",
+                f"会话不匹配 {bad_session} 次，未匹配待处理请求的帧 {unsolicited} 次",
+                bad_session=bad_session,
+                unsolicited=unsolicited,
+            )
+        if (
+            error is not None
+            and error.code in ("BAD_FRAME", "PROTOCOL_MISMATCH")
+            and frames > 0
+            and not mismatch_reported
+        ):
+            add(
+                "RESPONSE_MISMATCH",
+                f"已收到协议帧，但响应解析或匹配失败：{error.code}: {error.message}",
+                bad_session=bad_session,
+                unsolicited=unsolicited,
+            )
+        if rx_err_frames > 0:
+            error_part = f"（{error.code}）" if error is not None else ""
+            add(
+                "ERROR_FRAME_RX",
+                f"收到 MCU ERR 响应帧 {rx_err_frames} 个{error_part}",
+                count=rx_err_frames,
+            )
+        if frames == 0 and not plain_text and not issues and not bad_crc:
+            add(
+                "RAW_RX_NO_COMPLETE_FRAME",
+                f"收到原始字节 {rx_bytes} 字节，尚未组成完整 v1 帧；片段：{preview}",
+                rx_bytes=rx_bytes,
+            )
+        elif (
+            frames > 0
+            and rx_frames == 0
+            and rx_events > 0
+            and bad_session == 0
+            and unsolicited == 0
+        ):
+            add(
+                "RX_EVENT_ONLY",
+                f"仅收到 EVENT 帧 {rx_events} 个，未收到与请求匹配的响应",
+                count=rx_events,
+            )
+    if io_errors > 0 or snapshot.get("last_disconnect_reason"):
+        add(
+            "IO_ERROR",
+            f"串口读写异常 {io_errors} 次：{last_serial_error or ''}".rstrip("："),
+            count=io_errors,
+        )
+    if not observations:
+        if error is not None:
+            add(
+                "CONNECTION_FAILED",
+                f"连接失败：{error.code}: {error.message}",
+            )
+        else:
+            add("NO_OBSERVATION", "本次快照没有可归类的串口观察")
+    return observations
+
+
 class EditorController:
     """Testable orchestration layer used by the Tk application."""
 
@@ -361,16 +583,24 @@ class EditorController:
         timeout: float = 1.0,
         max_retries: int = 3,
         auto_load_flash_on_connect: bool = True,
+        debug_dir: Optional[Union[str, Path]] = None,
     ) -> None:
         self.client: Optional[SerialClient] = client
         self.state_store = state_store or RunStateStore()
         self.timeout = timeout
         self.max_retries = max_retries
         self.auto_load_flash_on_connect = auto_load_flash_on_connect
+        self.debug_dir: Optional[Path] = (
+            Path(debug_dir) if debug_dir is not None else None
+        )
         self._on_log = on_log
         self._on_notification = on_notification
         self._log_lock = threading.RLock()
         self._logs: deque[LogEntry] = deque(maxlen=4000)
+        self.session_log_path: Optional[Path] = None
+        self._pending_test: Optional[tuple[str, tuple[str, ...]]] = None
+        self._turn_samples: list[list[int]] = []
+        self.turn_observation: Optional[tuple[int, int]] = None
         self._notifications: deque[tuple[str, dict[str, Any]]] = deque(maxlen=200)
 
         self.run_state = RunState()
@@ -381,6 +611,9 @@ class EditorController:
         self.session_token = ZERO_SESSION
         self.occupied_token: Optional[str] = None
         self.disconnect_reason: Optional[str] = None
+        self.last_connection_failure: Optional[dict[str, Any]] = None
+        self.last_diagnostics_path: Optional[str] = None
+        self._last_serial_diagnostics: dict[str, Any] = {}
 
         self.route: Optional[Route] = None
         self.route_path: Optional[str] = None
@@ -404,14 +637,24 @@ class EditorController:
     # ------------------------------------------------------------------
     def _log(self, level: str, message: str) -> LogEntry:
         entry = LogEntry(_utc_now(), level, message)
+        warning = None
         with self._log_lock:
             self._logs.append(entry)
+            if self.session_log_path:
+                try:
+                    with self.session_log_path.open("a", encoding="utf-8") as stream:
+                        stream.write(re.sub(r"\b[A-Fa-f0-9]{16}\b", "<session>", entry.format()) + "\n")
+                except OSError as exc:
+                    self.session_log_path = None
+                    warning = f"会话日志写入失败，仍可手动保存日志。{exc}"
         callback = self._on_log
         if callback is not None:
             try:
                 callback(entry)
             except Exception:
                 pass
+        if warning:
+            self._log("WARN", warning)
         return entry
 
     def get_log_entries(self) -> list[LogEntry]:
@@ -467,6 +710,194 @@ class EditorController:
             raise ControllerError(exc.code, exc.message, stage="REQUEST") from exc
 
     # ------------------------------------------------------------------
+    # Connection failure diagnostics
+    # ------------------------------------------------------------------
+    def _resolve_diagnostics_dir(self) -> Path:
+        if self.debug_dir is not None:
+            return Path(self.debug_dir)
+        return default_diagnostics_dir()
+
+    def _snapshot_serial_diagnostics(
+        self, client: Optional[SerialClient]
+    ) -> dict[str, Any]:
+        if client is None:
+            return {}
+        error_text: Optional[str] = None
+        try:
+            snapshot = client.get_diagnostics()
+            if isinstance(snapshot, dict):
+                return snapshot
+            error_text = "SerialClient.get_diagnostics 返回非字典"
+        except Exception as exc:  # noqa: BLE001 - never mask original failure
+            error_text = f"{type(exc).__name__}: {exc}"
+        try:
+            stats = dict(client.get_stats())
+        except Exception as exc:  # noqa: BLE001
+            stats = {}
+            error_text = f"{error_text or ''}; get_stats: {type(exc).__name__}: {exc}"
+        return {
+            "connected": False,
+            "stats": stats,
+            "trace": [],
+            "recent_issues": [],
+            "last_error": f"采集串口诊断快照失败：{error_text or '未知错误'}",
+            "last_disconnect_reason": None,
+            "trace_limit": None,
+            "trace_entry_bytes_limit": None,
+            "trace_dropped": int(stats.get("trace_dropped", 0) or 0),
+        }
+
+    def _capture_connection_failure(
+        self,
+        error: ControllerError,
+        snapshot: dict[str, Any],
+        port_label: str,
+    ) -> dict[str, Any]:
+        stats = snapshot.get("stats")
+        if not isinstance(stats, dict):
+            stats = {}
+        trace = snapshot.get("trace")
+        if not isinstance(trace, list):
+            trace = []
+        issues = snapshot.get("recent_issues")
+        if not isinstance(issues, list):
+            issues = []
+        observations = _build_failure_observations(snapshot, error)
+        failure: dict[str, Any] = {
+            "timestamp": _utc_now(),
+            "port": port_label or self.port_label or "",
+            "code": error.code,
+            "message": error.message,
+            "stage": error.stage,
+            "error": f"{error.code}: {error.message}",
+            "session_token": self.session_token,
+            "request": (
+                dict(self.run_state.last_request)
+                if isinstance(self.run_state.last_request, dict)
+                else None
+            ),
+            "response": (
+                dict(self.run_state.last_response)
+                if isinstance(self.run_state.last_response, dict)
+                else None
+            ),
+            "serial": dict(stats),
+            "serial_trace": [dict(entry) for entry in trace],
+            "serial_issues": [dict(entry) for entry in issues],
+            "last_error": snapshot.get("last_error")
+            or snapshot.get("last_disconnect_reason"),
+            "observations": observations,
+            "observation_codes": [item["code"] for item in observations],
+            "observation_summary": "；".join(
+                str(item.get("summary", "")) for item in observations
+            ),
+            "diagnostic_path": None,
+            "diagnostic_attempt_path": None,
+            "diagnostic_save_error": None,
+        }
+        return failure
+
+    def _prune_diagnostic_files(
+        self, directory: Path, keep_limit: int = MAX_DIAGNOSTIC_FILES
+    ) -> None:
+        try:
+            files = sorted(
+                directory.glob("serial_failure_*.json"),
+                key=lambda item: item.name,
+            )
+            excess = len(files) - keep_limit
+            for old in files[: max(0, excess)]:
+                try:
+                    old.unlink()
+                except OSError:
+                    pass
+        except Exception:
+            pass
+
+    def _write_connection_failure_diagnostics(
+        self,
+        failure: dict[str, Any],
+        error: ControllerError,
+        port_label: str,
+    ) -> None:
+        directory = self._resolve_diagnostics_dir()
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
+        port_part = _safe_diagnostic_token(
+            port_label or self.port_label or "port", 16
+        )
+        code_part = _safe_diagnostic_token(error.code, 24)
+        raw_target = (
+            directory
+            / f"serial_failure_{stamp}_{port_part}_{code_part}.json"
+        )
+        failure["diagnostic_attempt_path"] = str(raw_target)
+        try:
+            target = raw_target.resolve()
+            failure["diagnostic_attempt_path"] = str(target)
+            failure["diagnostic_path"] = str(target)
+            failure["diagnostic_save_error"] = None
+            target.parent.mkdir(parents=True, exist_ok=True)
+            payload = {
+                "schema_version": DIAGNOSTICS_SCHEMA_VERSION,
+                "written_at": _utc_now(),
+                "failure": failure,
+                "controller": self._diagnostic_context(),
+            }
+            text = (
+                json.dumps(payload, ensure_ascii=False, indent=2, default=str)
+                + "\n"
+            )
+            atomic_write_text(
+                target,
+                text,
+                prefix=f".{target.name}.",
+                suffix=".tmp",
+            )
+        except Exception as exc:  # noqa: BLE001 - archive failure is non-fatal
+            failure["diagnostic_path"] = None
+            failure["diagnostic_save_error"] = f"{type(exc).__name__}: {exc}"
+            return
+        self._prune_diagnostic_files(target.parent)
+
+    def _record_connection_failure_safely(
+        self,
+        error: ControllerError,
+        snapshot: dict[str, Any],
+        port_label: str,
+    ) -> None:
+        try:
+            failure = self._capture_connection_failure(
+                error, snapshot, port_label
+            )
+            self.last_connection_failure = failure
+            self._write_connection_failure_diagnostics(
+                failure, error, port_label
+            )
+        except Exception as exc:  # noqa: BLE001 - never replace original error
+            try:
+                self._log(
+                    "WARN",
+                    f"[DIAG] 连接失败诊断处理失败：{type(exc).__name__}: {exc}；"
+                    f"原始错误：{error.code}: {error.message}",
+                )
+            except Exception:
+                pass
+            return
+        path = failure.get("diagnostic_path")
+        if path:
+            self.last_diagnostics_path = str(path)
+            self._log("INFO", f"[DIAG] 连接失败诊断 JSON 已保存：{path}")
+        else:
+            attempt = failure.get("diagnostic_attempt_path") or ""
+            save_error = failure.get("diagnostic_save_error") or "未知错误"
+            self.last_diagnostics_path = None
+            self._log(
+                "WARN",
+                f"[DIAG] 连接失败诊断 JSON 保存失败（目标：{attempt}）："
+                f"{save_error}；原始错误：{error.code}: {error.message}",
+            )
+
+    # ------------------------------------------------------------------
     # Connection / handshake
     # ------------------------------------------------------------------
     def connect_transport(
@@ -477,6 +908,19 @@ class EditorController:
         serial_factory: Optional[Callable[..., object]] = None,
     ) -> StatusInfo:
         self.disconnect(silent=True)
+        self._pending_test = None
+        self.turn_observation = None
+        self.session_log_path = None
+        directory = self.state_store.path.parent / "logs"
+        if port_label in ("MOCK", "FAKE"):
+            directory = directory / "mock"
+        try:
+            directory.mkdir(parents=True, exist_ok=True)
+            stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
+            self.session_log_path = directory / f"session_{stamp}_{_safe_diagnostic_token(port_label)}.log"
+            self._log("INFO", f"会话日志 {self.session_log_path}")
+        except OSError as exc:
+            self._log("WARN", f"会话日志目录创建失败，仍可手动保存日志。{exc}")
         self._load_state()
         self.disconnect_reason = None
         client = SerialClient(
@@ -493,10 +937,15 @@ class EditorController:
         try:
             client.open()
         except Exception as exc:  # noqa: BLE001 - release port on any open failure
+            snapshot = self._snapshot_serial_diagnostics(client)
             self.disconnect(silent=True)
             code = getattr(exc, "code", "OPEN_FAILED")
+            error = ControllerError(code, str(exc), stage="CONNECT")
             self._log("ERROR", f"[CONNECT] {code}: {exc}")
-            raise ControllerError(code, str(exc), stage="CONNECT") from exc
+            self._record_connection_failure_safely(
+                error, snapshot, port_label
+            )
+            raise error from exc
         self.connected = True
         self.port_label = port_label
         self._log("INFO", f"已打开端口 {port_label}（115200 8N1，无流控，DTR/RTS=False）")
@@ -504,6 +953,9 @@ class EditorController:
         try:
             return self._handshake()
         except Exception as exc:  # noqa: BLE001 - any handshake failure releases port
+            # Capture the full client diagnostics BEFORE closing the client /
+            # releasing the port, then close and retain the failure snapshot.
+            snapshot = self._snapshot_serial_diagnostics(client)
             # Close the client/transport and clear transient connection flags,
             # but keep local session/run state so an immediate reconnect can
             # resume the same token/session watermark.
@@ -525,6 +977,9 @@ class EditorController:
                 code=error.code,
                 message=error.message,
                 stage=error.stage,
+            )
+            self._record_connection_failure_safely(
+                error, snapshot, port_label
             )
             if isinstance(exc, ControllerError):
                 raise
@@ -556,6 +1011,10 @@ class EditorController:
 
     def disconnect(self, *, silent: bool = False) -> None:
         client = self.client
+        if client is not None:
+            snapshot = self._snapshot_serial_diagnostics(client)
+            if snapshot:
+                self._last_serial_diagnostics = snapshot
         self.client = None
         self.connected = False
         self.bound = False
@@ -808,8 +1267,15 @@ class EditorController:
             calibrated=int(status.calibrated),
             fault=status.fault,
         )
+        if status.faulted:
+            self._log("WARN", f"任务故障 {status.fault}，停车后点击「清故障并检查」")
+            try:
+                self.board_calibration["turn"] = self.read_turn_parameters()
+            except (ControllerError, ProtocolError) as exc:
+                self._log("WARN", f"转角参数回读失败 {exc.code}")
+            return
         if status.calibrated:
-            self._log("INFO", "板上 calibrated=1，直接使用板上校准，无需手动上传标定")
+            self._log("INFO", "板上 calibrated=1，直接使用板上参数，核对轮位与方向")
             try:
                 self.refresh_calibration_snapshot()
             except ControllerError as exc:
@@ -944,6 +1410,8 @@ class EditorController:
                 )
             raise ControllerError(code, f"STATUS 返回 {code}", stage="STATUS")
         status = self._parse_status_frame(result.response, from_open=False)
+        if status.faulted and (not self.status or self.status.fault != status.fault or self.status.state != status.state):
+            self._log("ERROR", f"STATUS run_id={status.run_id} point={status.point_index} fault={status.fault}")
         self.status = status
         if status.session_token != ZERO_SESSION and status.session_token != self.session_token and self.bound:
             # Board token changed unexpectedly.
@@ -1033,6 +1501,8 @@ class EditorController:
         status = self.refresh_status()
         if status.state in ("countdown", "running"):
             raise ControllerError("BUSY", "任务正在执行，不能上传/执行新路线", stage="EXECUTE")
+        if status.faulted:
+            raise ControllerError("FAULT", f"任务故障 {status.fault}，停车后点击「清故障并检查」", stage="EXECUTE")
         if not status.calibrated:
             self._log(
                 "ERROR",
@@ -1053,6 +1523,7 @@ class EditorController:
                         "用户未确认车辆重新摆到原点并朝 +Y",
                         stage="EXECUTE",
                     )
+        self._log("INFO", "ROUTE_INPUT " + json.dumps(route_obj.to_dict(), ensure_ascii=False))
         # 4. Allocate route_id > local highwater and board active route id.
         if status.route_id > self.run_state.route_id:
             self.run_state.route_id = status.route_id
@@ -1429,6 +1900,30 @@ class EditorController:
     # ------------------------------------------------------------------
     # RESULT paging
     # ------------------------------------------------------------------
+    def _record_run(self, snapshot: ResultSnapshot) -> None:
+        wheels = []
+        if snapshot.summary.fault == "WHEEL_NO_COUNT":
+            try:
+                frame = self._calibrate_send("GET", ["STALL"], stage="CALIBRATE.GET.STALL")
+                action, fields = parse_calibrate_ok(frame)
+                if action == "GET" and len(fields) == 2 and fields[0] == "STALL":
+                    mask = parse_uint(fields[1], "stall_mask", 0, 15)
+                    wheels = [name.upper() for i, name in enumerate(cal_mod.WHEEL_NAMES) if mask & (1 << i)]
+                    if wheels:
+                        self._log("WARN", "无编码器计数轮位 " + ", ".join(wheels))
+            except (ControllerError, ProtocolError) as exc:
+                self._log("WARN", f"轮位诊断不可用 {exc.code}")
+        if self.session_log_path:
+            path = self.session_log_path.with_suffix(f".run{snapshot.run_id}.json")
+            data = snapshot.to_dict()
+            data["stall_wheels"] = wheels
+            try:
+                atomic_write_text(path, json.dumps(data, ensure_ascii=False, indent=2))
+            except FileStoreError as exc:
+                self._log("WARN", f"保存轨迹失败 {exc}")
+            else:
+                self._log("INFO", f"轨迹记录 {path.name}")
+
     def fetch_results(
         self, run_id: Optional[int] = None, *, auto_status: bool = True, max_rounds: int = 4
     ) -> ResultSnapshot:
@@ -1463,8 +1958,10 @@ class EditorController:
                 self._log(
                     "INFO",
                     f"结果回读完成：run_id={run_id} state={snapshot.summary.state} "
-                    f"samples={len(snapshot.samples)} trace={len(snapshot.trace)}",
+                    f"samples={len(snapshot.samples)} trace={len(snapshot.trace)} "
+                    f"fault={snapshot.summary.fault} reached={snapshot.summary.reached_count}",
                 )
+                self._record_run(snapshot)
                 self._notify("result", snapshot=snapshot.to_dict())
                 return snapshot
             except _ResultChanged:
@@ -1753,8 +2250,44 @@ class EditorController:
         self._notify("calibration_status", status=info.to_dict())
         return info
 
+    def read_turn_parameters(self) -> dict[str, int]:
+        self._bound_required()
+        frame = self._calibrate_send("GET", ["TURN"], stage="CALIBRATE.GET.TURN")
+        action, rest = parse_calibrate_ok(frame)
+        if action != "GET" or len(rest) != 4 or rest[0] != "TURN":
+            raise ControllerError("BAD_FRAME", "GET TURN 回读异常", stage="CALIBRATE.GET.TURN")
+        return {
+            "forward_scale_permille": parse_uint(rest[1], "forward_scale", 800, 1200),
+            "effective_track_mm": parse_uint(rest[2], "track", cal_mod.TRACK_MIN, cal_mod.TRACK_MAX),
+            "scale_permille": parse_uint(rest[3], "turn_scale", cal_mod.TURN_SCALE_MIN, cal_mod.TURN_SCALE_MAX),
+        }
+
+    def trial_turn_track(self, track: int) -> dict[str, int]:
+        self._bound_required()
+        if not cal_mod.TRACK_MIN <= track <= cal_mod.TRACK_MAX:
+            raise ControllerError("RANGE", "等效轮距范围为 50–1000 mm", stage="CALIBRATE.SET_TURN")
+        status = self.refresh_status()
+        if status.faulted or not status.calibrated or status.state not in ("idle", "ready"):
+            raise ControllerError("NOT_READY", "请停车并确认标定有效，清除任务故障", stage="CALIBRATE.SET_TURN")
+        current = self.read_turn_parameters()
+        expected = dict(current, effective_track_mm=track)
+        if current != expected:
+            args = [current["forward_scale_permille"], track, current["scale_permille"]]
+            frame = self._calibrate_send("SET_TURN", args, stage="CALIBRATE.SET_TURN")
+            action, _ = parse_calibrate_ok(frame)
+            self.calibration_status.calibrated = 0
+            status.calibrated = 0
+            if action != "SET_TURN" or self.read_turn_parameters() != expected:
+                raise ControllerError("READBACK_MISMATCH", "转角参数回读异常", stage="CALIBRATE.GET.TURN")
+            check = self.calibration_check()
+            if not check["calibrated"] or not self.refresh_status().calibrated:
+                raise ControllerError("NOT_CALIBRATED", "转角参数检查失败", stage="CALIBRATE.CHECK")
+        self.board_calibration["turn"] = expected
+        self.turn_observation = None
+        self._log("INFO", f"TURN_TRIAL before={current} after={expected}")
+        return expected
+
     def refresh_calibration_snapshot(self) -> dict[str, Any]:
-        """Read GET LIMITS/WHEEL and CALIBRATE DIAG to populate diagnostics."""
         self._bound_required()
         snapshot: dict[str, Any] = {}
         frame = self._calibrate_send("GET", ["LIMITS"], stage="CALIBRATE.GET.LIMITS")
@@ -1779,6 +2312,16 @@ class EditorController:
                 }
         if wheels:
             snapshot["wheels"] = wheels
+        for section, keys in (("MAP", ("wheel_map",)), ("SIGNS", ("encoder_sign", "motor_sign"))):
+            frame = self._calibrate_send("GET", [section], stage=f"CALIBRATE.GET.{section}")
+            action, rest = parse_calibrate_ok(frame)
+            if action != "GET" or len(rest) != 1 + 4 * len(keys) or rest[0] != section:
+                raise ControllerError("BAD_FRAME", f"GET {section} 响应异常", stage="CALIBRATE.GET")
+            for i, key in enumerate(keys):
+                snapshot[key] = {w: parse_int(rest[1 + i * 4 + j], key)
+                                 for j, w in enumerate(cal_mod.WHEEL_NAMES)}
+        snapshot["turn"] = self.read_turn_parameters()
+        self._log("INFO", "BOARD_CALIBRATION " + json.dumps(snapshot))
         self.board_calibration = snapshot
         try:
             self.read_calibration_diag()
@@ -2054,6 +2597,9 @@ class EditorController:
             status=self.calibration_status,
             flash_generation=flash_generation,
         )
+        if not mismatches and error is None:
+            for key in ("wheel_map", "encoder_sign", "motor_sign", "turn"):
+                self.board_calibration[key] = dict(getattr(cal, key))
         self.last_calibration_upload = result
         self.upload_progress = ""
         self._notify(
@@ -2119,6 +2665,8 @@ class EditorController:
             # Fall back to STATUS calibrated field.
             self.refresh_status()
             info = self.calibration_status
+        if info.calibrated:
+            self.board_calibration["turn"] = self.read_turn_parameters()
         if not auto:
             self._log(
                 "INFO",
@@ -2184,12 +2732,13 @@ class EditorController:
                 f"CLEAR_FAULT 响应 action={resp_action}",
                 stage="CALIBRATE.CLEAR_FAULT",
             )
-        try:
-            check = self.calibration_check()
-        except ControllerError as exc:
-            self._log("WARN", f"[CALIBRATE.CLEAR_FAULT] 随后 CHECK 失败：{exc.code}")
-            check = None
-        self._log("INFO", "CALIBRATE CLEAR_FAULT 完成")
+        check = self.calibration_check()
+        status = self.refresh_status()
+        if status.faulted:
+            raise ControllerError("FAULT", f"清除后仍有故障 {status.fault}", stage="CALIBRATE.CLEAR_FAULT")
+        if not check["calibrated"] or not status.calibrated:
+            raise ControllerError("NOT_CALIBRATED", "参数未通过 CHECK，请从 Flash 加载或重新标定", stage="CALIBRATE.CHECK")
+        self._log("INFO", f"CLEAR_FAULT + CHECK 通过，state={status.state} calibrated=1")
         return {"action": resp_action, "payload": list(rest), "check": check}
 
     def calibration_start_test(
@@ -2222,7 +2771,10 @@ class EditorController:
                 stage=f"CALIBRATE.{action}",
             )
         duration = parse_uint(rest[1], "duration_or_timeout", 0, 1000000)
-        self._log("INFO", f"CALIBRATE {action} 已受理，时长/超时={duration} ms")
+        self._pending_test = (action, tuple(map(str, args)))
+        self.turn_observation = None
+        self._turn_samples.clear()
+        self._log("INFO", f"CALIBRATE {action} 已受理，时长/超时={duration} ms args={list(args)}")
         self._notify("calibration_test_started", action=action, duration_ms=duration)
         return {"action": action, "accepted": True, "duration_ms": duration}
 
@@ -2240,10 +2792,31 @@ class EditorController:
             test = TestStatus.from_payload(rest)
         except ProtocolError as exc:
             raise ControllerError(exc.code, exc.message, stage="CALIBRATE.GET.TEST") from exc
-        prev_state = self.last_test.state
         self.last_test = test
         self._notify("calibration_test", test=test.to_dict())
+        if self._pending_test and self._pending_test[0] == test.test_action == "TURN_ANGLE":
+            if not self._turn_samples or self._turn_samples[-1][0] != test.elapsed_ms:
+                self._turn_samples.append([test.elapsed_ms, test.heading_delta_mdeg,
+                                           test.enc_fl, test.enc_fr, test.enc_rl, test.enc_rr])
         if test.state in ("COMPLETED", "ABORTED", "FAULT"):
+            if self._pending_test:
+                action, args = self._pending_test
+                self._pending_test = None
+                record = test.to_dict()
+                record.update(command=action, args=args, mean_speed_mm_s=test.mean_speed_mm_s)
+                if action == "WHEEL":
+                    record["target_mm_s"] = int(args[1])
+                elif action == "TURN_ANGLE":
+                    track = self.board_calibration.get("turn", {}).get("effective_track_mm")
+                    if (track and test.test_action == action and test.state == "COMPLETED"
+                            and test.fault == "NONE" and int(args[0]) * test.heading_delta_mdeg > 0):
+                        self.turn_observation = (track, test.heading_delta_mdeg)
+                    record.update(target_deg=int(args[0]) / 1000, rate_deg_s=int(args[1]) / 1000,
+                                  estimated_deg=test.heading_delta_mdeg / 1000,
+                                  columns=["ms", "mdeg", "FL", "FR", "RL", "RR"],
+                                  samples=self._turn_samples,
+                                  turn=self.board_calibration.get("turn"))
+                self._log("INFO", "TEST_RESULT " + json.dumps(record, ensure_ascii=False))
             # Terminal test updates verified_mask/fault on the board; refresh
             # calibration status even if the first GET TEST already sees the
             # terminal state.
@@ -2264,13 +2837,7 @@ class EditorController:
     # ------------------------------------------------------------------
     # Diagnostics
     # ------------------------------------------------------------------
-    def get_diagnostics(self) -> dict[str, Any]:
-        serial_stats: dict[str, Any] = {}
-        if self.client is not None:
-            try:
-                serial_stats = dict(self.client.get_stats())
-            except Exception:
-                serial_stats = {}
+    def _diagnostic_context(self) -> dict[str, Any]:
         logs = self.get_log_entries()
         return {
             "connected": self.connected,
@@ -2299,16 +2866,87 @@ class EditorController:
             },
             "flash_diag": dict(self.calibration_diag),
             "last_test": self.last_test.to_dict(),
-            "serial": serial_stats,
+            "session_log": str(self.session_log_path) if self.session_log_path else None,
             "run_state": {
                 "request_counter": self.run_state.request_counter,
                 "route_id": self.run_state.route_id,
                 "run_id": self.run_state.run_id,
                 "route_path": self.run_state.route_path,
                 "calibration_path": self.run_state.calibration_path,
+                "last_request": (
+                    dict(self.run_state.last_request)
+                    if isinstance(self.run_state.last_request, dict)
+                    else None
+                ),
+                "last_response": (
+                    dict(self.run_state.last_response)
+                    if isinstance(self.run_state.last_response, dict)
+                    else None
+                ),
             },
             "last_result": self.last_result.to_dict() if self.last_result else None,
             "events": [list(frame.fields) for frame in list(self.events)[-10:]],
             "log_count": len(logs),
             "recent_logs": [entry.format() for entry in logs[-30:]],
         }
+
+    def get_diagnostics(self) -> dict[str, Any]:
+        if self.client is not None:
+            serial_snapshot = self._snapshot_serial_diagnostics(self.client)
+        else:
+            serial_snapshot = dict(self._last_serial_diagnostics)
+        if not serial_snapshot and self.last_connection_failure is not None:
+            failure = self.last_connection_failure
+            serial_snapshot = {
+                "stats": dict(failure.get("serial") or {}),
+                "trace": list(failure.get("serial_trace") or []),
+                "recent_issues": list(failure.get("serial_issues") or []),
+                "last_error": failure.get("last_error"),
+                "last_disconnect_reason": None,
+                "trace_limit": None,
+                "trace_entry_bytes_limit": None,
+                "trace_dropped": None,
+            }
+        stats = serial_snapshot.get("stats")
+        if not isinstance(stats, dict):
+            stats = {}
+        trace = serial_snapshot.get("trace")
+        if not isinstance(trace, list):
+            trace = []
+        issues = serial_snapshot.get("recent_issues")
+        if not isinstance(issues, list):
+            issues = []
+        failure = self.last_connection_failure
+        if not stats and failure is not None:
+            stats = dict(failure.get("serial") or {})
+        if not trace and failure is not None:
+            trace = list(failure.get("serial_trace") or [])
+        if not issues and failure is not None:
+            issues = list(failure.get("serial_issues") or [])
+        meta = {
+            "trace_limit": serial_snapshot.get("trace_limit"),
+            "trace_entry_bytes_limit": serial_snapshot.get(
+                "trace_entry_bytes_limit"
+            ),
+            "trace_dropped": serial_snapshot.get(
+                "trace_dropped", stats.get("trace_dropped", 0)
+            ),
+            "last_error": serial_snapshot.get("last_error")
+            or (failure.get("last_error") if failure else None),
+            "last_disconnect_reason": serial_snapshot.get(
+                "last_disconnect_reason"
+            ),
+        }
+        diag = self._diagnostic_context()
+        diag.update(
+            {
+                "serial": stats,
+                "serial_trace": trace,
+                "serial_issues": issues,
+                "serial_meta": meta,
+                "last_connection_failure": failure,
+                "last_diagnostics_path": self.last_diagnostics_path,
+                "diagnostics_dir": str(self._resolve_diagnostics_dir()),
+            }
+        )
+        return diag

@@ -5,7 +5,7 @@
 本设计以 `docs/contracts.md`、`docs/source-map.md`、`docs/acceptance.md`、`ROADMAP.md` 与 `01-establish-controller-foundation/design.md` 为输入。项目路径相对 `project/`，课程来源路径相对仓库根。
 
 - 依赖 01：单一 `route_car` 产品、启动创建并持续复用的运动线程与队列、资源表、USART1 双向底层通道、链接堆边界、96 KiB RAM 预算、256 KiB Flash 末两页 `0x0803F000`/`0x0803F800` 保留区与 `flash_store` 平台接口。
-- 课程来源：`exp_2/task4/runfix/motor_oen_fix.patch` 与 `RUN_FIX_REPORT.md` 修正 TMR2/4/9 的 OEN 误用并改用 CCTRL 通道使能校验；`exp_2/task4/src-course/vendor/hihope/HIHOPE-HH-SLHSP104/demo/motor/motor.{c,h}` 提供 TMR2/4/9 通道与 AM2857 真值表；`exp_2/task4/src-course/device/soc/artery/at32f4xx/bsp/bsp_encoder/` 提供四路 EXINT 强向量与 32 位带符号增量；`PIN_MAPPING_AND_ALGORITHM.md` 记录 M2/M3 A/B 相反、EXINT13 修正与 1232 counts/output-rev 理论值。
+- 课程来源：`exp_2/task4/runfix/motor_oen_fix.patch` 与 `RUN_FIX_REPORT.md` 修正 TMR2/4/9 的 OEN 误用并改用 CCTRL 通道使能校验；`exp_2/task4/src-course/vendor/hihope/HIHOPE-HH-SLHSP104/demo/motor/motor.{c,h}` 提供 PWM 通道、CH2C 互补配置与 AM2857 真值表；`下位机刷机/iCar.bin` Unicorn MMIO 分析确认实车 id0..id3=TMR4/PD14-15、TMR9/PE5-6、TMR2/PA0-1、TMR1/CH1+CH2C PE9-10，且未配置 PB10/PB11 与 `TMR2_MUX_10`；`exp_2/task4/src-course/device/soc/artery/at32f4xx/bsp/bsp_encoder/` 提供四路 EXINT 强向量与 32 位带符号增量；`PIN_MAPPING_AND_ALGORITHM.md` 记录 M2/M3 A/B 相反、EXINT13 修正与 1232 counts/output-rev 理论值。
 - 实板历史：task4 曾观察到三轮转动一轮停转，编码器第二通道有手转响应；停转根因、其余通道接线/方向、PWM 频率、1232 比例与死区均列入台架核对。
 - 协作边界：03 解析 `CALIBRATE` 帧并转发到本 change 的标定服务（含 `SAVE/LOAD/DEFAULTS/DIAG`）；04 在运动线程内读取运动目标接口、估计位姿、轮速请求与故障状态；06 通过 03 发送 `CALIBRATE` 动作，首次向导引导测轮/距离/角并显式 `SAVE`，启动后读取 `STATUS`/`DIAG` 确认自动加载状态。02 动作核心提供本地诊断入口供主机与台架独立验证，03 串口集成后同一核心回归；1 米/90° 最终验收基准使用 04 完整任务路线，参数迭代使用本 change 的闭环距离/角度标定动作。
 
@@ -29,14 +29,14 @@
 
 ### 1. 电机驱动与 OEN 修复
 
-- `firmware/src/motion/motor_driver.{c,h}` 基于课程 `motor.c` 与 `motor_oen_fix.patch` 形成独立产品驱动，在该驱动直接落实 CCTRL 校验和 OEN 修正；来源与通道差异记录在驱动 README。
-- 删除 TMR2/4/9 的 `tmr_output_enable()` 与 `brk_bit.oen` 读取；`motor_init()` 初始化时钟、GPIO、TMR2_MUX_10、TMR4_MUX、TMR9_MUX、PWM mode B/active low 通道和计数器后，按 `TMR2=0x1111`、`TMR4=0x1100`、`TMR9=0x0011` 校验 CCTRL 通道使能位、PR、DIV 与 TMREN。初始化失败时调用 `Motor_Stop(0)` 并保持 `ready=0`，启动流程不创建运动输出许可。
-- 物理映射固定为 M1=TMR2 CH1/CH2（PA0/PA1）、M2=TMR2 CH3/CH4（PB10/PB11）、M3=TMR4 CH3/CH4（PD14/PD15）、M4=TMR9 CH1/CH2（PE5/PE6）。驱动接口提供原始脉冲 `pulse ∈ [-pwm_max, +pwm_max]` 与统一停车 `Motor_Stop(0)`（两输入低，AM2857 滑行）；`Motor_Set_Pulse` 写通道前先将两路输出清零再写有效通道，换向经过零输出。课程 `Motor_Command_To_Pulse` 的固定 2000 死区抬升由本 change 的实测标定映射替代。
+- `firmware/src/motion/motor_driver.{c,h}` 基于课程 `motor.c`、`motor_oen_fix.patch` 与已完成的 `iCar.bin` Unicorn MMIO 分析形成独立产品驱动，在该驱动直接落实 CCTRL 校验和 OEN 修正；来源与通道差异记录在驱动 README。
+- TMR2/4/9 为通用定时器，不调用 `tmr_output_enable()`、不读取 `brk_bit.oen`；TMR1 为高级定时器，在配置 TMR1_MUX_11、CRM TMR1 时钟、CH1 主输出与 CH2C 互补输出后调用 `tmr_output_enable(TMR1, TRUE)` 并校验 `BRK.OEN=1`。`motor_init()` 初始化时钟、GPIO、TMR1_MUX_11、TMR4_MUX、TMR9_MUX、PWM mode B/active low 通道和计数器后，按 `TMR4=0x3300`、`TMR9=0x0033`、`TMR2=0x0033`、`TMR1=0x00C3` 校验 CCTRL 通道使能/极性位、PR、DIV、TMREN 与 TMR1 OEN；不启用 `TMR2_MUX_10`，不占用 PB10/PB11。初始化失败时调用 `Motor_Stop(0)` 并保持 `ready=0`，启动流程不创建运动输出许可。
+- 物理映射按 iCar id0..id3 顺序固定为 M1=TMR4 CH3/CH4（PD14/PD15）、M2=TMR9 CH1/CH2（PE5/PE6）、M3=TMR2 CH1/CH2（PA0/PA1）、M4=TMR1 CH1+CH2C（PE9/PE10，PE10 为互补输出，由 C2DT 驱动）。逻辑轮位 `FL/FR/RL/RR -> M1..M4` 的 `wheel_map` 语义保持不变。驱动接口提供原始脉冲 `pulse ∈ [-pwm_max, +pwm_max]` 与统一停车 `Motor_Stop(0)`（两输入低，AM2857 滑行）；`Motor_Set_Pulse` 写通道前先将两路输出清零再写有效通道，换向经过零输出。课程 `Motor_Command_To_Pulse` 的固定 2000 死区抬升由本 change 的实测标定映射替代。
 - 所有到点、标定结束、STOP 与故障停车路径输出 `Motor_Stop(0)`；`Motor_Stop(1)` 刹车保留在台架诊断代码中，默认运行路径不启用。
 
 ### 2. 轮位映射、符号与编码器
 
-- `firmware/src/motion/encoder.{c,h}` 复用课程 BSP：PA2/PA3 EXINT2、PB0/PB1 EXINT0、PB13/PB12 EXINT13、PB9/PB8 EXINT9，Flash 向量强符号覆盖弱向量，不调用 `LOS_HwiCreate`；每个中断只检查并清除本线标志，读取 A/B 相 `A == B ? +1 : -1` 累加到 `int32_t` 计数。
+- `firmware/src/motion/encoder.{c,h}` 按已知 `下位机刷机/iCar.bin` 的 id0..id3 电机与编码器通道对修正物理映射：M1/id0 PB14/PB15 EXINT14（共享 `EXINT15_10_IRQHandler` 只处理 line14）、M2/id1 PB8/PB9 EXINT8（共享 `EXINT9_5_IRQHandler` 只处理 line8）、M3/id2 PA2/PA3 EXINT2（`EXINT2_IRQHandler`）、M4/id3 PB0/PB1 EXINT0（`EXINT0_IRQHandler`）；不再使用旧 M1=PA2/PA3、M2=PB0/PB1、M3=PB13/PB12、M4=PB9/PB8 顺序。根因是前次只把电机重映射到 iCar id0..id3 而未同步编码器物理通道：M1/id0 实际编码器在 PB14/PB15，旧代码未配置该对，故 FL WHEEL 物理转动时四路逻辑计数仍为 0 并在 500 ms 锁存 `WHEEL_NO_COUNT`。Flash 向量强符号覆盖弱向量，不调用 `LOS_HwiCreate`；每个中断只检查并清除本线标志，读取 A/B 相 `A == B ? +1 : -1` 累加到 `int32_t` 计数。
 - `encoder_read_signed(int32_t out[4])` 在单一 `LOS_IntLock()/LOS_IntRestore()` 内完成四路拷贝与清零，随后在临界区外应用 `encoder_sign` 并计算速度/里程计；NVIC 优先级分组保持课程 `main()` 的 GROUP_2，EXINT 优先级 1，USART1 与 TMR3 低于 EXINT。
 - 逻辑轮位顺序 `0=FL, 1=FR, 2=RL, 3=RR`；`wheel_map[0..3]` 为 1..4 的排列，默认 `FL→M1, FR→M2, RL→M3, RR→M4`，实板按安装方向确认后写入标定 JSON。`motor_sign[4]` 在电机输出前应用，`encoder_sign[4]` 在编码器增量输出前应用，两者独立取 `+1/-1`；方向修正通过字段完成，速度与里程计公式按标定符号计算。
 - `counts_per_m` 逐轮把编码器计数换算为地面行程，初始参考值按课程 1232 counts/output-rev 与实测轮径计算，最终值以尺量标定为准。历史停轮通过逐轮手转、原始 PWM 200 脉冲起步、通道/接线/焊点与 EXINT 计数核对定位；每次测试记录轮位、逻辑映射、物理 M 通道、PWM 与计数到 `evidence/hardware/motion/`。

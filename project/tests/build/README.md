@@ -42,7 +42,7 @@ python3 tests/build/test_prepare_workspace.py -v
 2. **资源表导出（构建与 `verify_foundation.py` 读取）**
    - 首选 `firmware/src/platform/route_car_resources.json`（安装后 `vendor/hihope/route_car/demo/route_car/platform/route_car_resources.json`），顶层字段：`threads[]`、`queues[]`、`mutexes[]`、`buffers[]`、`peripherals[]`、`reserved_unused[]`。
    - 必需线程名：`motion`、`serial_rx_cmd`、`serial_tx`、`sampling`；必需队列名：`tx_control_q`、`tx_telemetry_slot`、`serial_cmd_q`、`sample_job_q`、`sample_result_q`；互斥锁名需覆盖 `state`/`result`/`calibration`/`adc`；缓冲 `rx_ring`。
-   - `peripherals[]` 每项建议字段：`resource`、`pins[]`、`owner`、`purpose`、`irq`、`vector`、`init_owner`、`status`；覆盖 TMR2 CH1/CH2、TMR2 CH3/CH4、TMR4 CH3/CH4、TMR9 CH1/CH2、四路 EXINT、USART1（PA9/PA10 + `USART1_IRQHandler`）、ADC2_IN4（PA4）、ADC2_IN6（PA6）、PC8、PC1、TMR3、SysTick/OsTickHandler；引脚、IRQ、向量不得重复。
+   - `peripherals[]` 每项建议字段：`resource`、`pins[]`、`owner`、`purpose`、`irq`、`vector`、`init_owner`、`status`；覆盖 TMR4 CH3/CH4（PD14/PD15）、TMR9 CH1/CH2（PE5/PE6）、TMR2 CH1/CH2（PA0/PA1，默认映射，无 `TMR2_MUX_10`）、TMR1 CH1/CH2C（PE9/PE10，`TMR1_MUX_11`，OEN）、四路 EXINT、USART1（PA9/PA10 + `USART1_IRQHandler`）、ADC2_IN4（PA4）、ADC2_IN6（PA6）、PC8、PC1、TMR3、SysTick/OsTickHandler；引脚、IRQ、向量不得重复。
    - 每个线程/队列/互斥锁/缓冲条目需有唯一的整数 `create_order`（verify 检查全局唯一）。
    - 01 阶段四路 EXINT 在资源表中保持 `reserved_for_02`（或等价非 implemented 状态），不要在 ELF 仅有弱默认处理时标记为已实现；02 实现强处理后再更新状态。
    - 若暂不提供 JSON，可提供 `platform/route_car_resources.h` 数值宏（`ROUTE_CAR_THREAD_<NAME>_STACK[_BYTES]`、`ROUTE_CAR_QUEUE_<NAME>_COUNT|DEPTH|CAPACITY|LEN`、`ROUTE_CAR_QUEUE_<NAME>_MSG_SIZE`、`ROUTE_CAR_RX_RING_BYTES|SIZE`），但会被标记 `export_complete=false`；建议最终提供完整 JSON。

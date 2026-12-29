@@ -6,9 +6,11 @@
 #define EXINT_LINE_0  (1UL << 0)
 #define EXINT_LINE_1  (1UL << 1)
 #define EXINT_LINE_2  (1UL << 2)
+#define EXINT_LINE_8  (1UL << 8)
 #define EXINT_LINE_9  (1UL << 9)
 #define EXINT_LINE_13 (1UL << 13)
 #define EXINT_LINE_14 (1UL << 14)
+#define EXINT_LINE_15 (1UL << 15)
 
 typedef enum {
     EXINT_LINE_INTERRUPUT = 0x00,

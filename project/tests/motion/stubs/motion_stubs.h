@@ -30,6 +30,7 @@ void stub_exint_set_flag(uint32_t lines);
 void stub_exint_clear_flag(uint32_t lines);
 uint32_t stub_exint_pending_flags(void);
 void stub_tmr_corrupt_cctrl(tmr_type *tmr, uint32_t clear_mask);
+void stub_tmr_corrupt_oen(tmr_type *tmr);
 uint32_t stub_tmr_output_enable_calls(void);
 uint32_t stub_tmr_channel_value(tmr_type *tmr,
                                 tmr_channel_select_type channel);

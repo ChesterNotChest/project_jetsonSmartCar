@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from collections import deque
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 import threading
 import time
-from typing import Callable, Deque, Iterable, Optional, Sequence, Union
+from typing import Any, Callable, Deque, Iterable, Optional, Sequence, Union
 
 from .protocol import (
     Frame,
@@ -26,6 +27,40 @@ try:  # pyserial is required for physical ports, not for --mock mode
     Pyserial = _serial_module
 except Exception:  # pragma: no cover - exercised on machines without pyserial
     _serial_module = None
+
+MAX_TRACE_ENTRIES = 200
+MAX_TRACE_ENTRY_BYTES = 256
+MAX_RECENT_ISSUES = 64
+
+
+def _trace_timestamp() -> str:
+    return (
+        datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+    )
+
+
+def _readable_bytes(data: bytes) -> str:
+    """Render raw bytes as bounded, single-line readable text."""
+    text = bytes(data).decode("utf-8", errors="backslashreplace")
+    chars: list[str] = []
+    for ch in text:
+        if ch == "\n":
+            chars.append("\\n")
+        elif ch == "\r":
+            chars.append("\\r")
+        elif ch == "\t":
+            chars.append("\\t")
+        elif ch.isprintable():
+            chars.append(ch)
+        else:
+            code = ord(ch)
+            if code <= 0xFF:
+                chars.append(f"\\x{code:02x}")
+            elif code <= 0xFFFF:
+                chars.append(f"\\u{code:04x}")
+            else:
+                chars.append(f"\\U{code:08x}")
+    return "".join(chars)
 
 
 class TransportError(Exception):
@@ -311,6 +346,8 @@ class SerialClient:
         on_disconnect: Optional[Callable[[str], None]] = None,
         serial_factory: Optional[Callable[..., object]] = None,
         fragment_size: Optional[int] = None,
+        trace_limit: Optional[int] = None,
+        trace_entry_bytes: Optional[int] = None,
     ) -> None:
         self.transport = transport
         self.port = port
@@ -322,6 +359,18 @@ class SerialClient:
         self._on_disconnect = on_disconnect
         self._serial_factory = serial_factory
         self._fragment_size = fragment_size
+        trace_limit_value = (
+            MAX_TRACE_ENTRIES if trace_limit is None else int(trace_limit)
+        )
+        if trace_limit_value < 1:
+            trace_limit_value = 1
+        trace_entry_bytes_value = (
+            MAX_TRACE_ENTRY_BYTES
+            if trace_entry_bytes is None
+            else int(trace_entry_bytes)
+        )
+        if trace_entry_bytes_value < 1:
+            trace_entry_bytes_value = 1
 
         self._lock = threading.RLock()
         self._condition = threading.Condition(self._lock)
@@ -333,6 +382,14 @@ class SerialClient:
         self._decoder = FrameDecoder()
         self._events: Deque[Frame] = deque(maxlen=200)
         self._write_lock = threading.Lock()
+        self._trace: Deque[dict[str, Any]] = deque(maxlen=trace_limit_value)
+        self._trace_entry_bytes = trace_entry_bytes_value
+        self._trace_dropped = 0
+        self._recent_issues: Deque[dict[str, Any]] = deque(
+            maxlen=MAX_RECENT_ISSUES
+        )
+        self._last_error: Optional[str] = None
+        self._last_disconnect_reason: Optional[str] = None
         self._stats = {
             "connects": 0,
             "disconnects": 0,
@@ -348,6 +405,11 @@ class SerialClient:
             "retries": 0,
             "timeouts": 0,
             "fallbacks": 0,
+            "rx_ok_frames": 0,
+            "rx_err_frames": 0,
+            "decode_errors": 0,
+            "io_errors": 0,
+            "trace_dropped": 0,
         }
 
     # ------------------------------------------------------------------
@@ -419,6 +481,61 @@ class SerialClient:
             pass
 
     # ------------------------------------------------------------------
+    # Bounded raw trace / decode issue diagnostics
+    # ------------------------------------------------------------------
+    def _record_trace(self, direction: str, data: bytes) -> None:
+        if not data:
+            return
+        raw = bytes(data)
+        preview = raw[: self._trace_entry_bytes]
+        entry = {
+            "time": _trace_timestamp(),
+            "direction": direction,
+            "length": len(raw),
+            "hex": preview.hex(),
+            "text": _readable_bytes(preview),
+            "truncated": len(raw) > len(preview),
+        }
+        with self._lock:
+            if (
+                self._trace.maxlen is not None
+                and len(self._trace) >= self._trace.maxlen
+            ):
+                self._trace_dropped += 1
+                self._stats["trace_dropped"] = self._trace_dropped
+            self._trace.append(entry)
+
+    def _make_issue_entry(
+        self, code: str, message: str, raw: bytes = b""
+    ) -> dict[str, Any]:
+        raw_bytes = bytes(raw) if raw else b""
+        preview = raw_bytes[: self._trace_entry_bytes]
+        return {
+            "time": _trace_timestamp(),
+            "code": str(code),
+            "message": str(message),
+            "length": len(raw_bytes),
+            "hex": preview.hex(),
+            "text": _readable_bytes(preview),
+            "truncated": len(raw_bytes) > len(preview),
+        }
+
+    def _record_decoder_issues(self, previous_ids: set[int]) -> None:
+        new_entries: list[dict[str, Any]] = []
+        for issue in self._decoder.issues:
+            if id(issue) in previous_ids:
+                continue
+            raw = getattr(issue, "raw", b"") or b""
+            new_entries.append(
+                self._make_issue_entry(issue.code, issue.message, raw)
+            )
+        if not new_entries:
+            return
+        with self._lock:
+            for entry in new_entries:
+                self._recent_issues.append(entry)
+
+    # ------------------------------------------------------------------
     # Reader thread
     # ------------------------------------------------------------------
     def _reader_loop(self) -> None:
@@ -433,10 +550,33 @@ class SerialClient:
                 self._handle_disconnect(f"串口读取线程异常：{exc}")
                 return
             if not data:
-                # Avoid busy-spin when transport returns immediately.
+                # Avoid busy-spin when transport returns immediately; a serial
+                # read timeout is an ordinary empty read.
                 time.sleep(0.002)
                 continue
-            frames = self._decoder.feed(data)
+            self._record_trace("RX", data)
+            with self._lock:
+                previous_ids = {
+                    id(issue) for issue in self._decoder.issues
+                }
+            try:
+                frames = self._decoder.feed(data)
+            except Exception as exc:  # noqa: BLE001 - keep reader alive
+                entry = self._make_issue_entry(
+                    "DECODE_EXCEPTION",
+                    f"解码异常：{type(exc).__name__}: {exc}",
+                    data,
+                )
+                with self._lock:
+                    self._stats["decode_errors"] += 1
+                    self._last_error = entry["message"]
+                    self._recent_issues.append(entry)
+                try:
+                    self._decoder.reset()
+                except Exception:
+                    pass
+                continue
+            self._record_decoder_issues(previous_ids)
             with self._lock:
                 self._stats["bad_crc"] = self._decoder.stats["bad_crc"]
                 self._stats["bad_frame"] = self._decoder.stats["bad_frame"]
@@ -445,13 +585,17 @@ class SerialClient:
                 self._dispatch(frame)
         # Normal stop via close(); waiters are released by close().
 
-    def _handle_disconnect(self, message: str) -> None:
+    def _handle_disconnect(self, message: str, *, io_error: bool = True) -> None:
         callback = None
         with self._lock:
             if self._closing or not self._connected:
                 return
             self._connected = False
             self._stats["disconnects"] += 1
+            if io_error:
+                self._stats["io_errors"] += 1
+                self._last_error = message
+            self._last_disconnect_reason = message
             for p in self._pending.values():
                 p.responses.clear()
             self._condition.notify_all()
@@ -471,6 +615,10 @@ class SerialClient:
                 event_callback = self._on_event
             else:
                 self._stats["rx_frames"] += 1
+                if frame.is_err:
+                    self._stats["rx_err_frames"] += 1
+                elif frame.is_ok:
+                    self._stats["rx_ok_frames"] += 1
                 pending = self._pending.get(frame.request)
                 if pending is None:
                     self._stats["unsolicited"] += 1
@@ -598,6 +746,7 @@ class SerialClient:
                         pass
                 try:
                     with self._write_lock:
+                        self._record_trace("TX", frame_bytes)
                         self.transport.write(frame_bytes)  # type: ignore[union-attr]
                 except TransportError as exc:
                     self._handle_disconnect(exc.message)
@@ -697,7 +846,37 @@ class SerialClient:
             stats.update(self._decoder.stats)
             stats["connected"] = self._connected
             stats["pending"] = len(self._pending)
+            stats["trace_dropped"] = self._trace_dropped
         return stats
+
+    def get_trace(self) -> list[dict[str, Any]]:
+        with self._lock:
+            return [dict(entry) for entry in self._trace]
+
+    def get_recent_issues(self) -> list[dict[str, Any]]:
+        with self._lock:
+            return [dict(entry) for entry in self._recent_issues]
+
+    def get_diagnostics(self) -> dict[str, Any]:
+        """Return a bounded, JSON-serializable serial diagnostics snapshot."""
+        stats = self.get_stats()
+        with self._lock:
+            trace = [dict(entry) for entry in self._trace]
+            issues = [dict(entry) for entry in self._recent_issues]
+            metadata = {
+                "trace_limit": self._trace.maxlen,
+                "trace_entry_bytes_limit": self._trace_entry_bytes,
+                "trace_dropped": self._trace_dropped,
+                "last_error": self._last_error,
+                "last_disconnect_reason": self._last_disconnect_reason,
+            }
+        return {
+            "connected": bool(stats.get("connected", False)),
+            "stats": stats,
+            "trace": trace,
+            "recent_issues": issues,
+            **metadata,
+        }
 
     def get_issues(self) -> list:
         with self._lock:
@@ -706,3 +885,4 @@ class SerialClient:
     def clear_issue_log(self) -> None:
         with self._lock:
             self._decoder.issues.clear()
+            self._recent_issues.clear()

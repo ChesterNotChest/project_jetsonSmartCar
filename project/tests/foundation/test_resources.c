@@ -180,6 +180,8 @@ static int test_static_buffer_table(void)
         {"sampling_state", "05", 189U},
         {"platform_state", "01/02", 30U},
         {"platform_resources_state", "01", 88U},
+        {"protocol_debug_state", "03", 48U},
+        {"platform_debug_state", "01", 160U},
     };
     const route_car_static_buffer_desc_t *table;
     size_t count = 0U;
@@ -199,7 +201,7 @@ static int test_static_buffer_table(void)
         sum += table[i].bytes;
     }
     CHECK(sum == ROUTE_CAR_STATIC_BUFFER_BYTES);
-    CHECK(sum == 24596U);
+    CHECK(sum == 24804U);
     CHECK(route_car_static_buffer_total_bytes() == sum);
     /* Nested route/segment/page arrays must be counted only in their
      * containing top-level symbol, never repeated as a second buffer entry. */
@@ -216,6 +218,12 @@ static int test_static_buffer_table(void)
                  "serial/route_service.c:s_priority_line") != NULL);
     CHECK(strstr(table[ROUTE_CAR_STATIC_BUF_PROTOCOL_WORK_STATE].symbols,
                  "serial/route_service.c:s_priority_state") != NULL);
+    CHECK(strcmp(table[ROUTE_CAR_STATIC_BUF_PROTOCOL_DEBUG_STATE].symbols,
+                 "serial/route_service.c:s_protocol_debug") == 0);
+    CHECK(table[ROUTE_CAR_STATIC_BUF_PROTOCOL_DEBUG_STATE].bytes == 48U);
+    CHECK(strcmp(table[ROUTE_CAR_STATIC_BUF_PLATFORM_DEBUG_STATE].symbols,
+                 "platform/route_car_debug.c:s_debug_state") == 0);
+    CHECK(table[ROUTE_CAR_STATIC_BUF_PLATFORM_DEBUG_STATE].bytes == 160U);
     CHECK(strcmp(table[ROUTE_CAR_STATIC_BUF_MOTION_CALIBRATION_DIAG_STATE].symbols,
                  "motion/calibration_diag.c:s_dispatcher") == 0);
     CHECK(strcmp(table[ROUTE_CAR_STATIC_BUF_TX_RING].symbols,
@@ -287,9 +295,9 @@ static int test_table_and_budget(void)
 
     CHECK(ROUTE_CAR_THREAD_STACK_TOTAL_BYTES == 16384U);
     CHECK(ROUTE_CAR_QUEUE_PAYLOAD_TOTAL_BYTES == 3200U);
-    CHECK(ROUTE_CAR_STATIC_BUFFER_BYTES == 24596U);
-    CHECK(ROUTE_CAR_FIXED_TABLE_BYTES == 44180U);
-    CHECK(ROUTE_CAR_FIXED_BUFFER_BYTES == 44180U);
+    CHECK(ROUTE_CAR_STATIC_BUFFER_BYTES == 24804U);
+    CHECK(ROUTE_CAR_FIXED_TABLE_BYTES == 44388U);
+    CHECK(ROUTE_CAR_FIXED_BUFFER_BYTES == 44388U);
     CHECK(test_static_buffer_table() == 0);
     /* Size contracts consumed by the resource table / samples tests. */
     CHECK(sizeof(trace_record_t) == 16U);
@@ -456,10 +464,10 @@ static int child_success(void)
     {
         bool motor_pins_configured_before_create[8] = {false};
         static const struct { gpio_type *port; uint16_t pin; } pins[8] = {
-            {GPIOA, GPIO_PINS_0}, {GPIOA, GPIO_PINS_1},
-            {GPIOB, GPIO_PINS_10}, {GPIOB, GPIO_PINS_11},
             {GPIOD, GPIO_PINS_14}, {GPIOD, GPIO_PINS_15},
             {GPIOE, GPIO_PINS_5}, {GPIOE, GPIO_PINS_6},
+            {GPIOA, GPIO_PINS_0}, {GPIOA, GPIO_PINS_1},
+            {GPIOE, GPIO_PINS_9}, {GPIOE, GPIO_PINS_10},
         };
         for (i = 0U; i + 1U < first_create_event && i < stub_event_count(); i++) {
             const stub_event_t *ev = stub_event_at(i);
@@ -567,7 +575,7 @@ static int child_abort(void)
     CHECK(route_car_resources_init() == 0);
     route_car_resources_start();
     CHECK(route_car_resources_started());
-    gpio_bits_set(GPIOB, GPIO_PINS_10);
+    gpio_bits_set(GPIOE, GPIO_PINS_10);
     route_car_resources_abort();
     CHECK(!route_car_resources_started());
     CHECK(route_car_resources_failed());

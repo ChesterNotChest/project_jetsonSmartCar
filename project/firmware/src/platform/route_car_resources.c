@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "route_car_hooks.h"
+#include "route_car_debug.h"
 #include "los_memory.h"
 
 extern unsigned int __heap_start;
@@ -63,27 +64,32 @@ static const route_car_resource_desc_t s_resource_table[ROUTE_CAR_RES_COUNT] = {
 };
 
 static const route_car_hw_owner_t s_hw_owner_table[] = {
-    {"TMR2 CH1/CH2", "PA0,PA1", "02", "", "", "motor",
-     "M1 PWM (PWM mode B, active low)", "", "reserved_for_02"},
-    {"TMR2 CH3/CH4", "PB10,PB11", "02", "", "", "motor",
-     "M2 PWM (shared TMR2, CCTRL 0x1111)", "", "reserved_for_02"},
     {"TMR4 CH3/CH4", "PD14,PD15", "02", "", "", "motor",
-     "M3 PWM (CCTRL 0x1100)", "", "reserved_for_02"},
+     "M1/iCar id0 PWM (TMR4_MUX, PWM mode B, active low, CCTRL 0x3300)",
+     "", "reserved_for_02"},
     {"TMR9 CH1/CH2", "PE5,PE6", "02", "", "", "motor",
-     "M4 PWM (CCTRL 0x0011)", "", "reserved_for_02"},
-    {"EXINT2 encoder M1", "PA2,PA3", "02", "EXINT2", "EXINT2_IRQHandler",
-     "encoder", "M1 encoder strong Flash vector, NVIC priority 1",
-     "1", "static_strong_vector_hw_unverified"},
-    {"EXINT0 encoder M2", "PB0,PB1", "02", "EXINT0", "EXINT0_IRQHandler",
-     "encoder", "M2 encoder strong Flash vector, NVIC priority 1",
-     "1", "static_strong_vector_hw_unverified"},
-    {"EXINT15_10 encoder M3", "PB13,PB12", "02", "EXINT15_10",
+     "M2/iCar id1 PWM (TMR9_MUX, CCTRL 0x0033)", "", "reserved_for_02"},
+    {"TMR2 CH1/CH2", "PA0,PA1", "02", "", "", "motor",
+     "M3/iCar id2 PWM (default TMR2 mapping, no TMR2_MUX_10, CCTRL 0x0033)",
+     "", "reserved_for_02"},
+    {"TMR1 CH1/CH2C", "PE9,PE10", "02", "", "", "motor",
+     "M4/iCar id3 PWM (TMR1_MUX_11, CH1 main + CH2C complementary PE10, "
+     "OEN, CCTRL 0x00C3)", "", "reserved_for_02"},
+    {"EXINT15_10 encoder M1", "PB14,PB15", "02", "EXINT15_10",
      "EXINT15_10_IRQHandler", "encoder",
-     "M3 encoder strong Flash vector, shared lines 10-15, NVIC priority 1",
+     "M1/iCar id0 encoder strong Flash vector, line 14 A/PB14 + B/PB15, "
+     "shared lines 10-15, NVIC priority 1",
      "1", "static_strong_vector_hw_unverified"},
-    {"EXINT9_5 encoder M4", "PB9,PB8", "02", "EXINT9_5",
+    {"EXINT9_5 encoder M2", "PB8,PB9", "02", "EXINT9_5",
      "EXINT9_5_IRQHandler", "encoder",
-     "M4 encoder strong Flash vector, shared lines 5-9, NVIC priority 1",
+     "M2/iCar id1 encoder strong Flash vector, line 8 A/PB8 + B/PB9, "
+     "shared lines 5-9, NVIC priority 1",
+     "1", "static_strong_vector_hw_unverified"},
+    {"EXINT2 encoder M3", "PA2,PA3", "02", "EXINT2", "EXINT2_IRQHandler",
+     "encoder", "M3/iCar id2 encoder strong Flash vector, line 2, NVIC priority 1",
+     "1", "static_strong_vector_hw_unverified"},
+    {"EXINT0 encoder M4", "PB0,PB1", "02", "EXINT0", "EXINT0_IRQHandler",
+     "encoder", "M4/iCar id3 encoder strong Flash vector, line 0, NVIC priority 1",
      "1", "static_strong_vector_hw_unverified"},
     {"USART1", "PA9,PA10", "01/03", "USART1", "USART1_IRQHandler",
      "uart1_port", "CH340 bidirectional command/result 115200 8N1",
@@ -221,6 +227,10 @@ static const route_car_static_buffer_desc_t s_static_buffer_table[] = {
     {ROUTE_CAR_STATIC_BUF_PLATFORM_RESOURCES_STATE,
      "platform_resources_state", "01",
      "platform/route_car_resources.c:s_state", 88U, NULL},
+    {ROUTE_CAR_STATIC_BUF_PROTOCOL_DEBUG_STATE, "protocol_debug_state", "03",
+     "serial/route_service.c:s_protocol_debug", 48U, NULL},
+    {ROUTE_CAR_STATIC_BUF_PLATFORM_DEBUG_STATE, "platform_debug_state", "01",
+     "platform/route_car_debug.c:s_debug_state", 160U, NULL},
 };
 
 typedef struct {
@@ -267,6 +277,30 @@ static bool capture_heap(uint32_t *used, uint32_t *total, uint32_t *max_free)
     *total = pool_total;
     *max_free = status.maxFreeNodeSize;
     return true;
+}
+
+static void publish_debug_resources(void)
+{
+    route_car_debug_resources_t info;
+
+    memset(&info, 0, sizeof(info));
+    info.threads = ROUTE_CAR_THREAD_COUNT;
+    info.queues = ROUTE_CAR_QUEUE_COUNT;
+    info.mutexes = ROUTE_CAR_MUTEX_COUNT;
+    info.rx_ring_bytes = ROUTE_CAR_RX_RING_BYTES;
+    info.tx_ring_bytes = UART1_PORT_TX_RING_BYTES;
+    info.static_buffer_bytes = ROUTE_CAR_STATIC_BUFFER_BYTES;
+    info.ram_limit_bytes = ROUTE_CAR_RAM_LIMIT_BYTES;
+    info.resources_initialized = s_state.initialized;
+    info.resources_started = s_state.gate_open;
+    info.resources_failed = s_state.failed;
+    info.resources_failed_mask = s_state.failed_mask;
+    info.heap_valid = s_state.heap.valid;
+    info.heap_total_bytes = s_state.heap.total_bytes;
+    info.heap_used_bytes = s_state.heap.used_after;
+    info.heap_free_bytes = s_state.heap.free_after;
+    info.heap_max_free_node = s_state.heap.max_free_node_after;
+    route_car_debug_record_resources(&info);
 }
 
 static void failed_safe_state(void)
@@ -431,6 +465,7 @@ int route_car_resources_init(void)
     before_ok = capture_heap(&used_before, &total, &max_free);
     s_state.heap.used_before = before_ok ? used_before : 0U;
     s_state.heap.total_bytes = total;
+    publish_debug_resources();
 
     for (i = 0U; i < ROUTE_CAR_RES_COUNT; i++) {
         const route_car_resource_desc_t *desc = &s_resource_table[i];
@@ -439,6 +474,7 @@ int route_car_resources_init(void)
             s_state.failed_mask = (1UL << (uint32_t)desc->id);
             s_state.gate_open = false;
             failed_safe_state();
+            publish_debug_resources();
             return -1;
         }
     }
@@ -452,6 +488,7 @@ int route_car_resources_init(void)
     } else {
         s_state.heap.valid = false;
     }
+    publish_debug_resources();
     return 0;
 }
 
@@ -461,6 +498,7 @@ void route_car_resources_start(void)
         return;
     }
     s_state.gate_open = true;
+    publish_debug_resources();
 }
 
 void route_car_resources_abort(void)
@@ -468,6 +506,7 @@ void route_car_resources_abort(void)
     s_state.failed = true;
     s_state.gate_open = false;
     failed_safe_state();
+    publish_debug_resources();
 }
 
 bool route_car_resources_initialized(void)

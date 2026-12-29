@@ -27,6 +27,7 @@ echo "[build] test_uart_port"
 echo "[build] test_resources"
 "$CC" "${CFLAGS[@]}" test_resources.c \
   ../../firmware/src/platform/board_init.c \
+  ../../firmware/src/platform/route_car_debug.c \
   ../../firmware/src/platform/route_car_resources.c \
   ../../firmware/src/platform/route_car_hooks.c \
   ../../firmware/src/serial/uart1_port.c \
@@ -36,6 +37,7 @@ echo "[build] test_startup"
 "$CC" "${CFLAGS[@]}" test_startup.c \
   ../../firmware/src/app/route_car_main.c \
   ../../firmware/src/platform/board_init.c \
+  ../../firmware/src/platform/route_car_debug.c \
   ../../firmware/src/platform/route_car_resources.c \
   ../../firmware/src/platform/route_car_hooks.c \
   ../../firmware/src/serial/uart1_port.c \
@@ -45,10 +47,21 @@ echo "[build] test_heap_link"
 "$CC" "${CFLAGS[@]}" test_heap_link.c \
   ../../firmware/src/app/route_car_main.c \
   ../../firmware/src/platform/board_init.c \
+  ../../firmware/src/platform/route_car_debug.c \
   ../../firmware/src/platform/route_car_resources.c \
   ../../firmware/src/platform/route_car_hooks.c \
   ../../firmware/src/serial/uart1_port.c \
   stubs/stubs.c "${BAD_DEFS[@]}" -o build/test_heap_link
+
+echo "[build] test_debug_boot (ROUTE_CAR_DEBUG via ROUTE_CAR_TEST_HOOKS)"
+"$CC" "${CFLAGS[@]}" -DROUTE_CAR_TEST_HOOKS test_debug_boot.c \
+  ../../firmware/src/app/route_car_main.c \
+  ../../firmware/src/platform/board_init.c \
+  ../../firmware/src/platform/route_car_debug.c \
+  ../../firmware/src/platform/route_car_resources.c \
+  ../../firmware/src/platform/route_car_hooks.c \
+  ../../firmware/src/serial/uart1_port.c \
+  stubs/stubs.c "${GOOD_DEFS[@]}" -o build/test_debug_boot
 
 echo "[run] test_uart_port"
 ./build/test_uart_port
@@ -58,4 +71,6 @@ echo "[run] test_startup"
 ./build/test_startup
 echo "[run] test_heap_link"
 ./build/test_heap_link
+echo "[run] test_debug_boot"
+./build/test_debug_boot
 echo "ALL FOUNDATION HOST TESTS PASSED"

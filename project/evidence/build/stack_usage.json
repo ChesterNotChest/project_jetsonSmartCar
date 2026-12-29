@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "product": "route_car",
-  "generated_at": "2026-12-22T11:17:07+08:00",
+  "generated_at": "2026-12-22T16:30:39+08:00",
   "pass": true,
   "root": "/home/chest/ohos-route-car",
   "project_root": "/mnt/e/project_jetsonSmartCar/project",
@@ -28,11 +28,11 @@
       "detail": "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/BUILD.gn"
     },
     {
-      "name": "build_gn_sources_27",
+      "name": "build_gn_sources_28",
       "ok": true,
       "detail": {
-        "count": 27,
-        "expected": 27,
+        "count": 28,
+        "expected": 28,
         "sources": [
           "app/route_car_main.c",
           "mission/mission_hal.c",
@@ -48,6 +48,7 @@
           "motion/route_car_motion_hooks.c",
           "motion/wheel_map.c",
           "platform/board_init.c",
+          "platform/route_car_debug.c",
           "platform/route_car_hooks.c",
           "platform/route_car_resources.c",
           "platform/flash_store.c",
@@ -136,8 +137,8 @@
       "ok": true,
       "detail": {
         "missing_su_files": [],
-        "records_total": 366,
-        "record_files": 27
+        "records_total": 378,
+        "record_files": 28
       }
     },
     {
@@ -180,8 +181,8 @@
     "rtos_context_reserve_bytes": 256,
     "rtos_api_reserve_bytes": 256,
     "unresolved_indirect_call_reserve_bytes": 256,
-    "statement": "libc 与 RTOS/内核调用使用显式保守预算。应用代码栈帧来自课程 ARM GCC 10.3 对当前 27 源的 -fstack-usage 记录。间接调用由 objdump 检测，已审查目标按目标函数栈帧计入，未解析的间接调用按次数加保守余量并在报告中列出。",
-    "measured_scope": "27 application .c files only (firmware/src), not libc/kernel"
+    "statement": "libc 与 RTOS/内核调用使用显式保守预算。应用代码栈帧来自课程 ARM GCC 10.3 对当前 28 源的 -fstack-usage 记录。间接调用由 objdump 检测，已审查目标按目标函数栈帧计入，未解析的间接调用按次数加保守余量并在报告中列出。",
+    "measured_scope": "28 application .c files only (firmware/src), not libc/kernel"
   },
   "focus_operations": [
     "LOAD",
@@ -201,7 +202,7 @@
           "function": "route_car_thread_entry",
           "bytes": 24,
           "qualifier": "static",
-          "source_line": 316
+          "source_line": 348
         },
         {
           "file": "motion/route_car_motion_hooks.c",
@@ -318,7 +319,7 @@
           "function": "route_car_thread_entry",
           "bytes": 24,
           "qualifier": "static",
-          "source_line": 316
+          "source_line": 348
         },
         {
           "file": "motion/route_car_motion_hooks.c",
@@ -394,7 +395,7 @@
           "function": "route_car_thread_entry",
           "bytes": 24,
           "qualifier": "static",
-          "source_line": 316
+          "source_line": 348
         },
         {
           "file": "motion/route_car_motion_hooks.c",
@@ -474,7 +475,7 @@
           "function": "route_car_thread_entry",
           "bytes": 24,
           "qualifier": "static",
-          "source_line": 316
+          "source_line": 348
         },
         {
           "file": "motion/route_car_motion_hooks.c",
@@ -536,7 +537,7 @@
           "function": "route_car_thread_entry",
           "bytes": 24,
           "qualifier": "static",
-          "source_line": 316
+          "source_line": 348
         },
         {
           "file": "motion/route_car_motion_hooks.c",
@@ -653,35 +654,35 @@
           "function": "route_car_thread_entry",
           "bytes": 24,
           "qualifier": "static",
-          "source_line": 316
+          "source_line": 348
         },
         {
           "file": "serial/route_service.c",
           "function": "route_car_serial_rx_thread_body",
           "bytes": 16,
           "qualifier": "static",
-          "source_line": 1886
+          "source_line": 2307
         },
         {
           "file": "serial/route_service.c",
           "function": "route_service_poll",
           "bytes": 80,
           "qualifier": "static",
-          "source_line": 1639
+          "source_line": 1950
         },
         {
           "file": "serial/route_service.c",
           "function": "route_service_feed_byte",
           "bytes": 24,
           "qualifier": "static",
-          "source_line": 1520
+          "source_line": 1831
         },
         {
           "file": "serial/route_service.c",
           "function": "process_frame.constprop",
           "bytes": 752,
           "qualifier": "static",
-          "source_line": 1110
+          "source_line": 1385
         },
         {
           "file": "serial/protocol_port.c",
@@ -740,67 +741,67 @@
           "function": "route_car_thread_entry",
           "bytes": 24,
           "qualifier": "static",
-          "source_line": 316
+          "source_line": 348
         },
         {
           "file": "serial/route_service.c",
           "function": "route_car_serial_rx_thread_body",
           "bytes": 16,
           "qualifier": "static",
-          "source_line": 1886
+          "source_line": 2307
         },
         {
           "file": "serial/route_service.c",
           "function": "route_service_poll",
           "bytes": 80,
           "qualifier": "static",
-          "source_line": 1639
+          "source_line": 1950
         },
         {
           "file": "serial/route_service.c",
           "function": "route_service_feed_byte",
           "bytes": 24,
           "qualifier": "static",
-          "source_line": 1520
+          "source_line": 1831
         },
         {
           "file": "serial/route_service.c",
           "function": "process_frame.constprop",
           "bytes": 752,
           "qualifier": "static",
-          "source_line": 1110
+          "source_line": 1385
         },
         {
           "file": "serial/route_service.c",
           "function": "send_ok.constprop",
           "bytes": 72,
           "qualifier": "static",
-          "source_line": 326
+          "source_line": 370
         },
         {
           "file": "serial/route_service.c",
           "function": "format_reply.constprop",
           "bytes": 48,
           "qualifier": "static",
-          "source_line": 251
+          "source_line": 281
         },
         {
           "file": "serial/protocol_codec.c",
           "function": "protocol_encode_frame",
-          "bytes": 312,
+          "bytes": 328,
           "qualifier": "static",
-          "source_line": 216
+          "source_line": 228
         }
       ],
-      "frame_sum_bytes": 1328,
+      "frame_sum_bytes": 1344,
       "libc_format_reserve_bytes": 512,
       "rtos_context_reserve_bytes": 256,
       "rtos_api_reserve_bytes": 256,
       "unresolved_indirect_call_count": 0,
       "unresolved_indirect_call_reserve_bytes": 0,
-      "required_bytes": 2352,
+      "required_bytes": 2368,
       "declared_stack_bytes": 4096,
-      "headroom_bytes": 1744,
+      "headroom_bytes": 1728,
       "pass": true,
       "resolved_indirect_calls": [],
       "unresolved_indirect_calls": [],
@@ -816,35 +817,35 @@
           "function": "route_car_thread_entry",
           "bytes": 24,
           "qualifier": "static",
-          "source_line": 316
+          "source_line": 348
         },
         {
           "file": "serial/route_service.c",
           "function": "route_car_serial_rx_thread_body",
           "bytes": 16,
           "qualifier": "static",
-          "source_line": 1886
+          "source_line": 2307
         },
         {
           "file": "serial/route_service.c",
           "function": "route_service_poll",
           "bytes": 80,
           "qualifier": "static",
-          "source_line": 1639
+          "source_line": 1950
         },
         {
           "file": "serial/route_service.c",
           "function": "route_service_feed_byte",
           "bytes": 24,
           "qualifier": "static",
-          "source_line": 1520
+          "source_line": 1831
         },
         {
           "file": "serial/route_service.c",
           "function": "process_frame.constprop",
           "bytes": 752,
           "qualifier": "static",
-          "source_line": 1110
+          "source_line": 1385
         },
         {
           "file": "serial/protocol_port.c",
@@ -1194,7 +1195,7 @@
     ]
   },
   "source_sha256": {
-    "app/route_car_main.c": "d885b90fa5aa4d289ecc224205ccfbf662e50fd4eecede85cd8451e64a55bf5e",
+    "app/route_car_main.c": "b88d08356fe697d24b6e3e935f6cd2a5f17a66aa40d7ca218ae624dc31f462fd",
     "mission/mission_hal.c": "e1398283c8bb066e432172178607a3c110145538c11a58a30f0b48abade5f03f",
     "mission/mission_types.c": "7454375817cad9dec263f0a208a33f31ae7b6c0b654bdc442efa25f2cec75a32",
     "mission/polyline_mission.c": "028e2eec729f7df6b5526592468835e4f0ed6bf9c0c2b39bb479b214ecdbc331",
@@ -1204,12 +1205,13 @@
     "motion/calibration_diag.c": "13b849463df6a1dedcd6c30d99f63b7adcd5f48b9f8137d3cd4b705b11bf89fb",
     "motion/encoder.c": "8621da93532e52ef640eace637f29b2847429f23e32746442cf807eba07d892e",
     "motion/motion_control.c": "dcae2749f9345da54a02d66839f45d5d68fc2aff3ec415f4e21885f2533e85cc",
-    "motion/motor_driver.c": "51685f23694f7bc6c79fc07fd4990935c202beafe7c10ea2a9adb46a7daa4838",
+    "motion/motor_driver.c": "8b79e59368d284b99d43370908d2e9fe60dd738c439efbcb9991282c06205187",
     "motion/route_car_motion_hooks.c": "b40270ef75dfa0e5bc89810f78d5c5a67b1ce1613eb206bad0871b8b7bb2b24f",
     "motion/wheel_map.c": "8b518f72ce8942b987ba3ab9482df439d337de9462a71825ceacafcf5da22dc0",
-    "platform/board_init.c": "f6e33b6c8c20f88f9851d891f120ef6ad4b8ab5563a7bbe23e9928c9f0ee6108",
-    "platform/route_car_hooks.c": "0ac9ce57c35e5f375dc22fd347ed3f35a70cf728f1fb918226e7cdd7fbdb9057",
-    "platform/route_car_resources.c": "94598661b51a64bbdba14ccfdf884c40f9ff766fbc7a56e1643ff6cc989802fd",
+    "platform/board_init.c": "3a266f72757faa89b076276bfcc9742641452d8b175824d5459878f6de42dbaf",
+    "platform/route_car_debug.c": "28adeb6afaf18966b5c82d14985d8c17c393db863cb78de4a6236062a050134a",
+    "platform/route_car_hooks.c": "c097b738e84d433f02eee41ab1ddee8f4ab2319b53c01af6865e5bc8a831814f",
+    "platform/route_car_resources.c": "7237bfa00db1aa0284c9f176a52e76412c0882042b4539e26ce0f70ca1b58dcb",
     "platform/flash_store.c": "0db873cf9e6dac545c292bd63b483275d4802af2dc64d33effec0039c8bd2039",
     "platform/flash_store_at32.c": "bc19380a212435a75ef4dacce12dc427c247375b9b944d95927392f34c959bd0",
     "platform/calibration_persist.c": "5eed9d0e43066afca643bcd6b960fd85a18eb2894b93013af2bfb026783c2b3d",
@@ -1217,149 +1219,154 @@
     "sampling/sensor_adc.c": "982614dba28378628e8c2bf9628ecf55230495fddbb02adacc7fd11641391966",
     "sampling/sensor_mq2.c": "733f69c565821c8e16b6e725d1ebcb7865df0641da9d0a05dfd6ede6e5ae98cc",
     "sampling/sensor_pm25.c": "38f21843e728b68cd2954610e2a993e1c1bd78ccb55aeac2ee84a88b98d3cf9e",
-    "serial/protocol_codec.c": "ad77828f30a567019d888fc5ad958a1f59ee982a1ca79356c43afb276fff309a",
+    "serial/protocol_codec.c": "6b23aa63ca1e6db075a88c49e87b34359dbdd975247795f4e54e026abc70d7dc",
     "serial/protocol_port.c": "92bf57cd44a4390c183b5b7ce773d085d437b0167f16aa3c60e8e5277674bd37",
-    "serial/route_service.c": "ab1721418a58767bd37f753d800cc3c299b44d7112063579bbd6e897dafcc1a5",
+    "serial/route_service.c": "6b11b805a6c918191da9fcfdf272e8acfcfbd86aa5523d9a3f58a3cdbe334fad",
     "serial/uart1_port.c": "439cfc5e3126ed3e5499c5ab523697a50e3e090f7f5b064e78b4d5af6553bdf5"
   },
   "compiled_sources": {
-    "count": 27,
-    "success_count": 27,
-    "records_total": 366,
+    "count": 28,
+    "success_count": 28,
+    "records_total": 378,
     "record_files": [
       {
         "source": "app/route_car_main.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/app__route_car_main.c.su",
-        "record_count": 3
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/app__route_car_main.c.su",
+        "record_count": 4
       },
       {
         "source": "mission/mission_hal.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/mission__mission_hal.c.su",
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/mission__mission_hal.c.su",
         "record_count": 21
       },
       {
         "source": "mission/mission_types.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/mission__mission_types.c.su",
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/mission__mission_types.c.su",
         "record_count": 3
       },
       {
         "source": "mission/polyline_mission.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/mission__polyline_mission.c.su",
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/mission__polyline_mission.c.su",
         "record_count": 31
       },
       {
         "source": "mission/result_store.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/mission__result_store.c.su",
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/mission__result_store.c.su",
         "record_count": 28
       },
       {
         "source": "mission/route_store.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/mission__route_store.c.su",
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/mission__route_store.c.su",
         "record_count": 19
       },
       {
         "source": "motion/calibration.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/motion__calibration.c.su",
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/motion__calibration.c.su",
         "record_count": 36
       },
       {
         "source": "motion/calibration_diag.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/motion__calibration_diag.c.su",
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/motion__calibration_diag.c.su",
         "record_count": 8
       },
       {
         "source": "motion/encoder.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/motion__encoder.c.su",
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/motion__encoder.c.su",
         "record_count": 10
       },
       {
         "source": "motion/motion_control.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/motion__motion_control.c.su",
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/motion__motion_control.c.su",
         "record_count": 26
       },
       {
         "source": "motion/motor_driver.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/motion__motor_driver.c.su",
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/motion__motor_driver.c.su",
         "record_count": 6
       },
       {
         "source": "motion/route_car_motion_hooks.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/motion__route_car_motion_hooks.c.su",
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/motion__route_car_motion_hooks.c.su",
         "record_count": 3
       },
       {
         "source": "motion/wheel_map.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/motion__wheel_map.c.su",
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/motion__wheel_map.c.su",
         "record_count": 6
       },
       {
         "source": "platform/board_init.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/platform__board_init.c.su",
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/platform__board_init.c.su",
         "record_count": 12
       },
       {
+        "source": "platform/route_car_debug.c",
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/platform__route_car_debug.c.su",
+        "record_count": 10
+      },
+      {
         "source": "platform/route_car_hooks.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/platform__route_car_hooks.c.su",
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/platform__route_car_hooks.c.su",
         "record_count": 9
       },
       {
         "source": "platform/route_car_resources.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/platform__route_car_resources.c.su",
-        "record_count": 32
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/platform__route_car_resources.c.su",
+        "record_count": 33
       },
       {
         "source": "platform/flash_store.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/platform__flash_store.c.su",
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/platform__flash_store.c.su",
         "record_count": 7
       },
       {
         "source": "platform/flash_store_at32.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/platform__flash_store_at32.c.su",
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/platform__flash_store_at32.c.su",
         "record_count": 4
       },
       {
         "source": "platform/calibration_persist.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/platform__calibration_persist.c.su",
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/platform__calibration_persist.c.su",
         "record_count": 4
       },
       {
         "source": "sampling/sampling_service.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/sampling__sampling_service.c.su",
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/sampling__sampling_service.c.su",
         "record_count": 13
       },
       {
         "source": "sampling/sensor_adc.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/sampling__sensor_adc.c.su",
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/sampling__sensor_adc.c.su",
         "record_count": 12
       },
       {
         "source": "sampling/sensor_mq2.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/sampling__sensor_mq2.c.su",
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/sampling__sensor_mq2.c.su",
         "record_count": 1
       },
       {
         "source": "sampling/sensor_pm25.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/sampling__sensor_pm25.c.su",
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/sampling__sensor_pm25.c.su",
         "record_count": 4
       },
       {
         "source": "serial/protocol_codec.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/serial__protocol_codec.c.su",
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/serial__protocol_codec.c.su",
         "record_count": 9
       },
       {
         "source": "serial/protocol_port.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/serial__protocol_port.c.su",
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/serial__protocol_port.c.su",
         "record_count": 11
       },
       {
         "source": "serial/route_service.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/serial__route_service.c.su",
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/serial__route_service.c.su",
         "record_count": 32
       },
       {
         "source": "serial/uart1_port.c",
-        "su_file": "/tmp/route_car_stack_usage_ji1ho2eu/serial__uart1_port.c.su",
+        "su_file": "/tmp/route_car_stack_usage_0qcfcdw6/serial__uart1_port.c.su",
         "record_count": 16
       }
     ],

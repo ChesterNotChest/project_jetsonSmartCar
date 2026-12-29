@@ -498,7 +498,13 @@ static void test_sampling_order_timeout_and_policy(void)
         }
     }
     drive_time = now;
-    assert(drive_time != 0U && host_sim_last_straight_speed() == 200);
+    assert(drive_time != 0U && host_sim_last_straight_speed() == 50);
+    for (i = 1U; i <= 30U; ++i) {
+        now += 10U;
+        mission_step(now);
+        assert(host_sim_last_straight_speed() == 50 + (int32_t)i * 5);
+    }
+    assert(host_sim_last_straight_speed() == 200);
     host_sim_set_pose(0, 800, 90000);
     now += 10U;
     mission_step(now);
@@ -1046,8 +1052,31 @@ static void test_task_faults_and_priority(void)
     (void)h;
 }
 
+static void test_five_waypoints(void)
+{
+    route_point_t pts[] = {
+        wp(0, 0, 0, 0), wp(309, 318, 0, 0), wp(-5, 475, 0, 0),
+        wp(-377, 338, 0, 0), wp(-24, 34, 0, 0)
+    };
+    for (unsigned fast = 0; fast < 2; ++fast) {
+        uint32_t now = 1000U;
+        result_summary_t summary;
+        route_data_t route = make_route(1U, 5U, fast ? 150U : 100U, ROUTE_POLICY_CONTINUE, pts);
+        route.turn_rate_mdeg_s = fast ? 30000U : 20000U;
+        reset_all();
+        commit_route(&route, now);
+        assert(start_run(1U, 1U, now, true) == MISSION_EXEC_OK);
+        assert(advance_auto(&now, 6000U, NULL) == MISSION_STATE_COMPLETED);
+        assert(result_store_get_summary(&summary));
+        assert(summary.reached_count == 5 && summary.fault == MISSION_FAULT_NONE);
+        printf("five points %u mm/s %u mdeg/s completed at %u ms\n",
+               route.speed_mm_s, route.turn_rate_mdeg_s, now - 1000U);
+    }
+}
+
 int main(void)
 {
+    test_five_waypoints();
     test_line_and_l_routes();
     test_countdown_wrap_and_duplicate_execute();
     test_pending_ack_stop_and_tx_fault();

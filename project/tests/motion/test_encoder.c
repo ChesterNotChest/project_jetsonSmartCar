@@ -6,20 +6,24 @@
 
 static int test_init_config(void)
 {
-    uint32_t lines = EXINT_LINE_0 | EXINT_LINE_2 | EXINT_LINE_9 |
-                     EXINT_LINE_13;
+    uint32_t lines = EXINT_LINE_0 | EXINT_LINE_2 | EXINT_LINE_8 |
+                     EXINT_LINE_14;
     stub_motion_reset_all();
     CHECK(encoder_init() == 0);
     CHECK(stub_gpio_configured(GPIOA, GPIO_PINS_2));
     CHECK(stub_gpio_configured(GPIOA, GPIO_PINS_3));
     CHECK(stub_gpio_configured(GPIOB, GPIO_PINS_0));
     CHECK(stub_gpio_configured(GPIOB, GPIO_PINS_1));
-    CHECK(stub_gpio_configured(GPIOB, GPIO_PINS_13));
-    CHECK(stub_gpio_configured(GPIOB, GPIO_PINS_12));
-    CHECK(stub_gpio_configured(GPIOB, GPIO_PINS_9));
     CHECK(stub_gpio_configured(GPIOB, GPIO_PINS_8));
+    CHECK(stub_gpio_configured(GPIOB, GPIO_PINS_9));
+    CHECK(stub_gpio_configured(GPIOB, GPIO_PINS_14));
+    CHECK(stub_gpio_configured(GPIOB, GPIO_PINS_15));
+    CHECK(!stub_gpio_configured(GPIOB, GPIO_PINS_13));
+    CHECK(!stub_gpio_configured(GPIOB, GPIO_PINS_12));
     CHECK(stub_gpio_mode(GPIOA, GPIO_PINS_2) == GPIO_MODE_INPUT);
+    CHECK(stub_gpio_mode(GPIOB, GPIO_PINS_14) == GPIO_MODE_INPUT);
     CHECK(stub_gpio_mode(GPIOB, GPIO_PINS_8) == GPIO_MODE_INPUT);
+    CHECK(stub_gpio_mode(GPIOB, GPIO_PINS_0) == GPIO_MODE_INPUT);
     CHECK((EXINT->inten & lines) == lines);
     CHECK((EXINT->polcfg1 & lines) == lines);
     CHECK((EXINT->polcfg2 & lines) == lines);
@@ -82,20 +86,53 @@ static int test_flag_isolation(void)
     EXINT2_IRQHandler();
     CHECK(stub_exint_pending_flags() == EXINT_LINE_0);
     encoder_read_and_clear(counts);
-    CHECK(counts[0] == 0 && counts[1] == 0);
+    CHECK(counts[0] == 0 && counts[1] == 0 && counts[2] == 0 && counts[3] == 0);
 
     stub_exint_set_flag(EXINT_LINE_0);
     EXINT0_IRQHandler();
     CHECK(stub_exint_pending_flags() == 0U);
     encoder_read_and_clear(counts);
-    CHECK(counts[1] == 1);
+    CHECK(counts[3] == 1);
+    CHECK(counts[0] == 0 && counts[1] == 0 && counts[2] == 0);
 
-    /* Shared EXINT15_10 handler only handles line 13, not line 14. */
+    /* Shared EXINT15_10 handler only handles line 14, not line 15. */
+    stub_gpio_set_input(GPIOB, GPIO_PINS_14, false);
+    stub_gpio_set_input(GPIOB, GPIO_PINS_15, false);
+    stub_exint_set_flag(EXINT_LINE_15);
+    EXINT15_10_IRQHandler();
+    CHECK(stub_exint_pending_flags() == EXINT_LINE_15);
+    encoder_read_and_clear(counts);
+    CHECK(counts[0] == 0);
+
+    stub_exint_clear_flag(EXINT_LINE_15);
     stub_exint_set_flag(EXINT_LINE_14);
     EXINT15_10_IRQHandler();
-    CHECK(stub_exint_pending_flags() == EXINT_LINE_14);
+    CHECK(stub_exint_pending_flags() == 0U);
     encoder_read_and_clear(counts);
-    CHECK(counts[2] == 0);
+    CHECK(counts[0] == 1);
+
+    /* Shared EXINT9_5 handler only handles line 8, not line 9. */
+    stub_gpio_set_input(GPIOB, GPIO_PINS_8, false);
+    stub_gpio_set_input(GPIOB, GPIO_PINS_9, false);
+    stub_exint_set_flag(EXINT_LINE_9);
+    EXINT9_5_IRQHandler();
+    CHECK(stub_exint_pending_flags() == EXINT_LINE_9);
+    encoder_read_and_clear(counts);
+    CHECK(counts[1] == 0);
+
+    stub_exint_clear_flag(EXINT_LINE_9);
+    stub_exint_set_flag(EXINT_LINE_8);
+    EXINT9_5_IRQHandler();
+    CHECK(stub_exint_pending_flags() == 0U);
+    encoder_read_and_clear(counts);
+    CHECK(counts[1] == 1);
+
+    stub_gpio_set_input(GPIOA, GPIO_PINS_2, false);
+    stub_gpio_set_input(GPIOA, GPIO_PINS_3, false);
+    stub_exint_set_flag(EXINT_LINE_2);
+    EXINT2_IRQHandler();
+    encoder_read_and_clear(counts);
+    CHECK(counts[2] == 1);
     return 0;
 }
 

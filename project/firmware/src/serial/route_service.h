@@ -59,6 +59,15 @@ void route_service_get_stats(route_service_stats_t *out);
 void route_service_set_telemetry_enabled(bool enabled);
 bool route_service_telemetry_enabled(void);
 
+#ifdef ROUTE_CAR_HOST_TEST
+/* Host-test-only deterministic counter injection for frame length/CRC and
+ * health-field assertions. Not compiled into firmware images. */
+void route_service_test_set_debug_stats(const route_service_stats_t *stats,
+                                        uint32_t rx_loops, uint32_t tx_loops,
+                                        uint32_t tx_frames, uint32_t tx_done,
+                                        uint32_t tx_timeouts);
+#endif
+
 /* Strong platform hooks. Thread bodies never return. */
 int route_car_serial_init(void);
 void route_car_serial_rx_thread_body(void);

@@ -1,7 +1,7 @@
 {
-  "timestamp_utc": "2026-12-22T03:15:16Z",
+  "timestamp_utc": "2026-12-22T09:13:00Z",
   "command": [
-    "E:\\project_jetsonSmartCar\\project\\.venv\\Scripts\\python.exe",
+    "E:\\Miniconda3\\python.exe",
     "-m",
     "unittest",
     "discover",
@@ -14,6 +14,6 @@
   "python": "3.13.13",
   "platform": "Windows-11-10.0.26300-SP0",
   "exit_code": 0,
-  "tests_run": 126,
+  "tests_run": 148,
   "result": "OK"
 }

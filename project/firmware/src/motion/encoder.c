@@ -1,5 +1,10 @@
 /*
  * route_car four-channel quadrature encoder using EXINT strong vectors.
+ * Physical M1..M4 follow the known iCar id0..id3 channel pairs:
+ *   M1/id0 PB14/PB15 EXINT14 (shared EXINT15_10)
+ *   M2/id1 PB8/PB9   EXINT8  (shared EXINT9_5)
+ *   M3/id2 PA2/PA3   EXINT2  (own EXINT2)
+ *   M4/id3 PB0/PB1   EXINT0  (own EXINT0)
  * Only the A phase is on EXINT (both edges); B is sampled in the handler.
  * Counts are int32_t per physical M channel and are cleared in one short
  * interrupt-locked section. encoder_sign/wheel_map are applied outside it.
@@ -17,7 +22,7 @@
 #include "wheel_map.h"
 
 #define ENCODER_EXINT_LINES \
-    (EXINT_LINE_0 | EXINT_LINE_2 | EXINT_LINE_9 | EXINT_LINE_13)
+    (EXINT_LINE_0 | EXINT_LINE_2 | EXINT_LINE_8 | EXINT_LINE_14)
 
 typedef struct {
     uint32_t line;
@@ -44,24 +49,28 @@ static inline void encoder_edge(uint32_t line, gpio_type *port,
     s_encoder_counts[channel] += (a == b) ? 1 : -1;
 }
 
-__attribute__((used)) void EXINT2_IRQHandler(void)
-{
-    encoder_edge(EXINT_LINE_2, GPIOA, GPIO_PINS_2, GPIO_PINS_3, 0U);
-}
-
-__attribute__((used)) void EXINT0_IRQHandler(void)
-{
-    encoder_edge(EXINT_LINE_0, GPIOB, GPIO_PINS_0, GPIO_PINS_1, 1U);
-}
-
 __attribute__((used)) void EXINT15_10_IRQHandler(void)
 {
-    encoder_edge(EXINT_LINE_13, GPIOB, GPIO_PINS_13, GPIO_PINS_12, 2U);
+    /* M1/id0 encoder: PB14/PB15 on line 14 (shared handler, own flag only). */
+    encoder_edge(EXINT_LINE_14, GPIOB, GPIO_PINS_14, GPIO_PINS_15, 0U);
 }
 
 __attribute__((used)) void EXINT9_5_IRQHandler(void)
 {
-    encoder_edge(EXINT_LINE_9, GPIOB, GPIO_PINS_9, GPIO_PINS_8, 3U);
+    /* M2/id1 encoder: PB8/PB9 on line 8 (shared handler, own flag only). */
+    encoder_edge(EXINT_LINE_8, GPIOB, GPIO_PINS_8, GPIO_PINS_9, 1U);
+}
+
+__attribute__((used)) void EXINT2_IRQHandler(void)
+{
+    /* M3/id2 encoder: PA2/PA3 on line 2. */
+    encoder_edge(EXINT_LINE_2, GPIOA, GPIO_PINS_2, GPIO_PINS_3, 2U);
+}
+
+__attribute__((used)) void EXINT0_IRQHandler(void)
+{
+    /* M4/id3 encoder: PB0/PB1 on line 0. */
+    encoder_edge(EXINT_LINE_0, GPIOB, GPIO_PINS_0, GPIO_PINS_1, 3U);
 }
 
 int encoder_init(void)
@@ -79,13 +88,13 @@ int encoder_init(void)
     gpio.gpio_pins = GPIO_PINS_2 | GPIO_PINS_3;
     gpio_init(GPIOA, &gpio);
     gpio.gpio_pins = GPIO_PINS_0 | GPIO_PINS_1 | GPIO_PINS_8 |
-                     GPIO_PINS_9 | GPIO_PINS_12 | GPIO_PINS_13;
+                     GPIO_PINS_9 | GPIO_PINS_14 | GPIO_PINS_15;
     gpio_init(GPIOB, &gpio);
 
-    gpio_exint_line_config(GPIO_PORT_SOURCE_GPIOA, GPIO_PINS_SOURCE2);
     gpio_exint_line_config(GPIO_PORT_SOURCE_GPIOB, GPIO_PINS_SOURCE0);
-    gpio_exint_line_config(GPIO_PORT_SOURCE_GPIOB, GPIO_PINS_SOURCE9);
-    gpio_exint_line_config(GPIO_PORT_SOURCE_GPIOB, GPIO_PINS_SOURCE13);
+    gpio_exint_line_config(GPIO_PORT_SOURCE_GPIOA, GPIO_PINS_SOURCE2);
+    gpio_exint_line_config(GPIO_PORT_SOURCE_GPIOB, GPIO_PINS_SOURCE8);
+    gpio_exint_line_config(GPIO_PORT_SOURCE_GPIOB, GPIO_PINS_SOURCE14);
 
     exint_default_para_init(&exint);
     exint.line_enable = TRUE;

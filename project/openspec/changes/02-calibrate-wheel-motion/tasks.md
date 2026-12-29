@@ -2,9 +2,9 @@
 
 ## 1. 电机 OEN 修复与编码器软件
 
-- [x] 1.1 在 `firmware/src/motion/motor_driver.{c,h}` 实现 TMR2/4/9 初始化、CCTRL 掩码 `0x1111`/`0x1100`/`0x0011` 与 PR/DIV/TMREN 校验、`TMR2_MUX_10`/`TMR4_MUX`/`TMR9_MUX`、PWM mode B active low 与 `Motor_Stop(0)` 停车；用 `tests/motion/test_motor_driver.c` 虚拟寄存器验证 OEN 读取与 `tmr_output_enable` 不存在、通道掩码失败返回错误并停车，交叉编译反汇编核对校验掩码与初始化失败未创建驱动线程。
-- [x] 1.2 在 `firmware/src/motion/motor_driver.{c,h}` 实现原始脉冲输出、换向先清零两路与停车接口，并让运行路径使用实测标定映射替代课程固定 2000 死区抬升；用主机测试验证正/负脉宽写入对应通道、换向序列先两路为零、`pwm_max` 饱和与停车时两输入低，并核对映射为 M1=TMR2 CH1/2、M2=TMR2 CH3/4、M3=TMR4 CH3/4、M4=TMR9 CH1/2。
-- [x] 1.3 在 `firmware/src/motion/encoder.{c,h}` 接入四路 EXINT 强向量、A/B 相计数 `A==B?+1:-1`、`int32_t` 累加与单一短临界区读清，并提供应用 `encoder_sign` 的有符号增量接口；用 `tests/motion/test_encoder.c` 虚拟 GPIO/EXINT 注入验证四路独立计数、清零、标志只清本线、符号独立与临界区外计算，交叉编译核对四个强向量符号与向量表项。
+- [x] 1.1 在 `firmware/src/motion/motor_driver.{c,h}` 按 iCar id 顺序实现 M1=TMR4 CH3/4 PD14/15、M2=TMR9 CH1/2 PE5/6、M3=TMR2 CH1/2 PA0/1、M4=TMR1 CH1/CH2C PE9/10 初始化、CCTRL 掩码 `0x3300`/`0x0033`/`0x0033`/`0x00C3` 与 PR/DIV/TMREN 校验、`TMR4_MUX`/`TMR9_MUX`/`TMR1_MUX_11`、CRM TMR1 时钟、PWM mode B active low、TMR1 主输出 `tmr_output_enable(TMR1, TRUE)`/`BRK.OEN` 及 `Motor_Stop(0)` 停车；不再配置 PB10/PB11 或 `TMR2_MUX_10`，TMR2/4/9 不调用 `tmr_output_enable`；用 `tests/motion/test_motor_driver.c` 虚拟寄存器验证 TMR1 OEN/CCTRL 与 TMR2/4/9 无 OEN、通道掩码失败返回错误并停车，交叉编译反汇编核对校验掩码与初始化失败未创建驱动线程。
+- [x] 1.2 在 `firmware/src/motion/motor_driver.{c,h}` 实现原始脉冲输出、换向先清零两路与停车接口，并让运行路径使用实测标定映射替代课程固定 2000 死区抬升；用主机测试验证正/负脉宽写入对应通道、换向序列先两路为零、`pwm_max` 饱和与停车时两输入低，并核对 iCar id 映射 M1=TMR4 CH3/4（PD14/15）、M2=TMR9 CH1/2（PE5/6）、M3=TMR2 CH1/2（PA0/1）、M4=TMR1 CH1/CH2C（PE9/10，CH2C 经 C2DT 驱动）。
+- [x] 1.3 在 `firmware/src/motion/encoder.{c,h}` 按已知 `iCar.bin` id0..id3 通道对接入四路 EXINT 强向量：M1/id0=PB14/PB15 line14（`EXINT15_10_IRQHandler`）、M2/id1=PB8/PB9 line8（`EXINT9_5_IRQHandler`）、M3/id2=PA2/PA3 line2（`EXINT2_IRQHandler`）、M4/id3=PB0/PB1 line0（`EXINT0_IRQHandler`），移除旧 PB13/PB12 与旧 M1/M2 顺序；A/B 相计数 `A==B?+1:-1`、`int32_t` 累加与单一短临界区读清，并提供应用 `encoder_sign` 的有符号增量接口；用 `tests/motion/test_encoder.c` 虚拟 GPIO/EXINT 注入验证四路独立计数、清零、共享 IRQ 标志只清本线、旧引脚/旧 line 不再使用、符号独立与临界区外计算，交叉编译核对四个强向量符号与向量表项。
 - [x] 1.4 编写 `firmware/src/motion/README.md` 的电机/编码器章节，记录 OEN 修复来源、通道与引脚、停止语义、符号字段与测试命令；按文档运行主机测试并核对与 `exp_2/task4/PIN_MAPPING_AND_ALGORITHM.md`、`RUN_FIX_REPORT.md` 的差异记录一致。
 
 ## 2. 轮位映射、实际 dt 闭环与里程计软件
@@ -28,8 +28,8 @@
 ## 4. 标定 JSON、主机验证与交叉编译
 
 - [x] 4.1 实现 `tools/route_editor/calibration.py` 的标定 JSON 严格校验、规范化、上传动作序列生成、`GET` 读回比对、`CHECK` 校准恢复判定与缺失字段报告，并提供首次向导参数生成、`SAVE`/`LOAD`/`DEFAULTS`/`DIAG` 动作与响应解析、CAL1 持久化字段校验、闭环标定动作参数/本地诊断序列生成，在 `examples/calibration/calibration.example.json` 提供合法示例；用 `tests/editor/test_calibration_editor.py` 覆盖合法/越界/重复映射/符号/`pwm_max<pwm_start`/固件 hash/日期错误、动作序列顺序、已验收文件上传 `verified_mask=0` 时 `CHECK` 仍可恢复校准、读回差异报告、`SAVE/LOAD/DEFAULTS/DIAG` 字段顺序与 `docs/contracts.md` 扩展节一致进行验证。
-- [x] 4.2 运行 `tests/motion/` 完整主机测试，核对电机 OEN、映射/符号、tick 换算变 dt、速度环余数/浮点累计与航向修正、里程计、标定模型、台架与闭环动作异步/派生超时、500 ms 故障、本地诊断入口、JSON 与固定向量用例全部通过且可重复；保存命令、退出码、用例计数与日志到 `evidence/host/motion/`。
-- [x] 4.3 将 `firmware/src/motion/`、`route_service`/`protocol_port`、`calibration_diag` 与 `0003` 补丁接入 `route_car` 构建入口和资源表，执行交叉编译并检查 ELF 含电机/编码器/标定入口、OEN 校验掩码、四个 EXINT 强向量、MAP 静态占用与堆边界；核对构建退出码 0 与资源表更新，保存报告到 `evidence/build/`。
+- [x] 4.2 运行 `tests/motion/` 完整主机测试，核对 iCar id0..id3 电机与编码器通道对映射（含 PB14/PB15、PB8/PB9、PA2/PA3、PB0/PB1 与 EXINT14/8/2/0）与 TMR1 OEN/CCTRL、映射/符号、tick 换算变 dt、速度环余数/浮点累计与航向修正、里程计、标定模型、台架与闭环动作异步/派生超时、500 ms 故障、本地诊断入口、JSON 与固定向量用例全部通过且可重复；保存命令、退出码、用例计数与日志到 `evidence/host/motion/`。
+- [x] 4.3 将 `firmware/src/motion/`、`route_service`/`protocol_port`、`calibration_diag` 与 `0003` 补丁接入 `route_car` 构建入口和资源表，执行交叉编译并检查 ELF 含电机/编码器/标定入口、TMR1 OEN 与通道极性/使能校验掩码、四个 EXINT 强向量、MAP 静态占用与堆边界；核对构建退出码 0 与资源表更新，保存报告到 `evidence/build/`。
 - [x] 4.4 编写 `firmware/src/motion/README.md` 的标定 JSON/证据章节，记录示例路径、首次向导与 `SAVE/LOAD/DEFAULTS/DIAG` 流程、本地诊断与 03 串口回归边界、测量模板与回退方式；按文档验证 `calibration.py` 生成的序列与固件 `test_calibration.c` 预期一致，并核对 `examples/calibration/` 可被 06 导入校验。
 - [x] 4.5 编写持久化与启动自动加载的主机串口回归：模拟 USB 重连、DTR/RTS 变化与 MCU 复位，发送 `CALIBRATE GET STATUS`/`DIAG`/`LOAD`，验证初始无记录未校准、显式 `SAVE` 后复位自动 `calibrated=1`、`verified_mask` 与 generation 恢复、写失败旧页仍可加载、`FLASH_IO`/`NO_SAVED` 错误码、默认 USB 保持连接完成流程以及可选脱线分支；保存日志到 `evidence/host/motion/`。
 

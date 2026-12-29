@@ -39,10 +39,10 @@ class FirstRunWizardTests(TempEnvMixin, unittest.TestCase):
         self.assertTrue(app.btn_save_flash.instate(["disabled"]))
         for wheel in ("fl", "fr", "rl", "rr"):
             app.test_wheel_var.set(wheel)
-            app.wizard_test_raw_wheel()
+            app.wizard_test_wheel()
             self.assertTrue(app.wait_idle(5))
             self.cancel_test_polling(app)
-            mcu.advance(600)
+            mcu.advance(900)
             app.controller.calibration_get_test()
         app.wizard_test_straight()
         self.assertTrue(app.wait_idle(5))

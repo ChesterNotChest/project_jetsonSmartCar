@@ -44,3 +44,11 @@
 - [ ] 6.3 实板注入 EXECUTE ACK 丢失（或用串口中断/模拟工具复现）、重复执行、倒计时 STOP、运行 STOP、空 token 复位与非零异 token 占用、写失败保留旧页，核对窗口重试、STATUS/DIAG 查询、同一 run_id 结果读取、复位后仅重传路线并保留自动加载标定、`SESSION_BUSY` 与 `FLASH_IO` 提示；保存记录与错误提示截图到 `evidence/hardware/editor/`。
 - [ ] 6.4 可选脱线验收：默认 USB 流程完成后，在窗口保存并执行并收到 EXECUTE ACK 后于 2 秒倒计时内拔掉 USB，车辆由电池完成路线后接回串口，核对同 run_id 分页结果、采样、轨迹叠图与复位/重连后的自动加载标定；核对采样表显示原始值、课程换算值、质量、公式与标定状态，保存标定文件引用、截图与日志到 `evidence/hardware/editor/`。
 - [ ] 6.5 在实板窗口验证可选 JSON 导入恢复路径：导入标定 JSON、逐项 GET 读回、`CHECK` 后按需 `SAVE`，复位核对启动自动加载与 `verified_mask` 恢复；测试 `LOAD`、确认式 `DEFAULTS`（不写 Flash）与 `DIAG`，核对闭环 `STRAIGHT_DISTANCE`/`TURN_ANGLE` 测试可按需执行，保存标定文件引用、Flash 诊断与日志到 `evidence/hardware/editor/`。
+
+## 7. 自动基础标定与四轮自检 UI
+
+- [x] 7.1 在 `tools/route_editor/app.py` 将主轮测区改为只显示 FL/FR/RL/RR 四个独立 WHEEL 按钮（固定 `speed=100 mm/s`、`duration=800 ms`，`WHEEL_INDEX` 正确映射 0..3）；RAW 独立按钮（固定 `pulse=200`、`duration=500 ms`，保持独立单测语义）仅放在默认收起的高级台架区；名称/帮助/OpenSpec 不再把 RAW 作为自动或主轮测入口，折叠高级台架字段并保留 JSON 入口；测试完成后页面常驻显示测试状态与四路 encoder 计数。
+- [x] 7.2 自动下发 iCar 轮位与方向，回读核对，依次运行四轮 WHEEL，检查反馈与 CHECK、Flash SAVE、本地 JSON 写盘结果。
+- [x] 7.3 自检页显示四行轮测结果与简短下一步指引，详细事件自动写入会话日志。
+- [x] 7.4 覆盖方向、轮位互换、异常速度、无计数、取消、BUSY 重试和日志落盘测试。
+- [x] 7.5 在可运行 Python/Tk 的环境执行 `tests/editor/test_auto_calibration_flow.py`、`test_raw_wheel_buttons.py`、完整 `tests/editor` 主机测试与 `openspec validate --all --strict`，并将结果归档到 `evidence/host/editor/`。

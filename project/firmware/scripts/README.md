@@ -82,11 +82,11 @@ ROOT=~/ohos-route-car-test OHOS_SRC=~/ohos bash firmware/scripts/prepare_workspa
                    "owner": "01/03", "purpose": "...", "irq": "USART1",
                    "vector": "USART1_IRQHandler", "init_owner": "uart1_port",
                    "status": "implemented_01"}],
-  "reserved_unused": ["TMR1", "DMA", "USART2"]
+  "reserved_unused": ["TMR5", "DMA", "USART2"]
 }
 ```
 
-必需名称：线程 `motion`、`serial_rx_cmd`、`serial_tx`、`sampling`；队列 `tx_control_q`、`tx_telemetry_slot`、`serial_cmd_q`、`sample_job_q`、`sample_result_q`；互斥锁名称含 `state`/`result`/`calibration`/`adc`；缓冲 `rx_ring`；外设覆盖 TMR2 CH1/CH2、TMR2 CH3/CH4、TMR4 CH3/CH4、TMR9 CH1/CH2、四路 EXINT、USART1、ADC2_IN4/IN6、PC8、PC1、TMR3、SysTick 的唯一引脚/IRQ/向量。所有创建顺序号唯一。
+必需名称：线程 `motion`、`serial_rx_cmd`、`serial_tx`、`sampling`；队列 `tx_control_q`、`tx_telemetry_slot`、`serial_cmd_q`、`sample_job_q`、`sample_result_q`；互斥锁名称含 `state`/`result`/`calibration`/`adc`；缓冲 `rx_ring`；外设覆盖 TMR4 CH3/CH4（PD14/PD15，M1）、TMR9 CH1/CH2（PE5/PE6，M2）、TMR2 CH1/CH2（PA0/PA1，M3，默认映射且无 `TMR2_MUX_10`）、TMR1 CH1/CH2C（PE9/PE10，M4，`TMR1_MUX_11` 与 OEN）、四路 EXINT、USART1、ADC2_IN4/IN6、PC8、PC1、TMR3、SysTick 的唯一引脚/IRQ/向量；PB10/PB11 不再占用。所有创建顺序号唯一。
 
 2. 回退：若只有 `platform/route_car_resources.h`（或 `route_car_resources.h`），脚本解析 `#define ROUTE_CAR_*` 数值宏并合并到 01 设计基线，报告中 `source_export.format=header_macros`、`export_complete=false`。支持的宏名模式：`ROUTE_CAR_THREAD_<NAME>_STACK[_BYTES]`、`ROUTE_CAR_QUEUE_<NAME>_COUNT|DEPTH|CAPACITY|LEN`、`ROUTE_CAR_QUEUE_<NAME>_MSG_SIZE`、`ROUTE_CAR_RX_RING_BYTES|SIZE`。
 3. 两者都不存在时准备仍可完成，但构建失败并提示补齐导出接口。
@@ -163,7 +163,7 @@ python3 firmware/scripts/verify_foundation.py \
 - ELF 符号/字符串无课程 demo（`MainEntry`、`LED_Task`、`bsp_led_*`、`rtosv2_*`、`task8_*`、`led_demo` 等）；发布构建 `--variant release`（默认）严格无测试钩子符号/字符串；诊断构建 `--variant diagnostic` 允许并强制要求注入符号（至少 `route_car_test_sampling_set_adc_timeout` 与 `route_car_test_sampling_set_adc_raw` 均定义）。
 - BSP `uart_print_init` 反汇编调用 `route_uart_board_init`；`fputc` 调用 `route_uart_putchar`；`main` 中 `uart_print_init` 早于 `LOS_KernelInit`/`OHOS_SystemInit`，且 `board_early_park()` 早于 `at32_board_init`/串口/内核/OHOS；`board_early_park`/`board_park_motors` 确实执行电机引脚复位/初始化，`route_car_fail_safe` 路径调用 `board_park_motors`；`route_uart_board_init`/`route_uart_putchar` 符号存在；无 USART2/DMA 控制台强处理。
 - 长打印/串口复位：`device/.../system/dprintf.c` 的 `dputs` 及其 ELF 反汇编不得包含 `LOS_IntLock/LOS_IntRestore`，运行模块源码不得在控制路径调用 `printf`/`dputs`/控制台长打印；`route_uart_board_init` 反汇编必须在 `usart_init`/`usart_enable` 前调用 `usart_reset`（源码含 `usart_reset(USART1)`）。
-- 电机 OEN/CCTRL：`motor_driver.{c,h}` 及 ELF 不含 `tmr_output_enable`/`brk_bit`/OEN 误用，电机函数反汇编实际出现 CCTRL 屏蔽字 `0x1111`/`0x1100`/`0x0011`。
+- 电机 OEN/CCTRL：`motor_driver.{c,h}` 只对高级定时器 TMR1 调用 `tmr_output_enable(TMR1, TRUE)` 并校验 `BRK.OEN`，不对 TMR2/4/9 使用 OEN；`board_init.c` 与电机驱动不含 PB10/PB11 和 `TMR2_MUX_10`；电机函数反汇编实际出现 CCTRL 掩码 `0x00C3`（TMR1 CH1+CH2C）、`0x0033`（TMR2/9）、`0x3300`（TMR4）。
 - Flash 252 KiB/LMA 边界：解析 `readelf -lW` 的所有 `LOAD` 段（含 RAM `.data` 的 flash LMA）、`readelf -SW` 的 ALLOC 段与 MAP 段的 load address；`bin` 文件大小 <= 258048、`_flash_end <= 0x0803F000`、所有文件装载段/LMA 不越过 252 KiB 上限；`__calibration_start=0x0803F000` 且 `__calibration_end=0x08040000` 必须存在，任何 LOAD 段或独立段不得进入/重叠 `0x0803F000..0x08040000`。
 - 堆/栈：从 ELF 符号与 MAP 提取 `__heap_start/__heap_end/__heap_lenth/__stack_limit/__stack_end/_estack`，校验 `__heap_start < __heap_end <= __stack_limit < __stack_end = _estack <= 0x20018000`、96 KiB 预算分项核算、`OsMemSystemInit` 反汇编使用链接边界并相减且无 `0x32000`/`204800` 固定堆常量、MAP 与 ELF 符号一致。
 - 资源表与 MAP 大小记录：资源表导出/校验、USART1 引脚与向量、EXINT 向量/状态与强处理一致、创建顺序唯一；报告与 manifest 记录资源表声明静态预算（线程栈/队列/缓冲/总静态）及 MAP flash/RAM 段大小（`resource_table_map_size` / `memory.resource_table_map_size` / `resource_table.map_size`）。

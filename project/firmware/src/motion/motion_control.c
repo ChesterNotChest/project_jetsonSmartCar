@@ -15,6 +15,9 @@
 
 #define MOTION_KP_PULSE_PER_MM_S 20
 #define MOTION_KI_DIV 20
+#define MOTION_ASSIST_DELAY_US 80000U
+#define MOTION_ASSIST_RAMP_US 200000U
+#define MOTION_ASSIST_PWM 2200
 
 #define MICRO_MDEG_PER_MDEG 1000LL
 #define FULL_HEADING_MICRO_MDEG 360000000LL
@@ -1379,6 +1382,9 @@ uint32_t motion_control_step(void)
                       (target_milli >= 0 ? 500LL : -500LL)) / 1000LL;
         error_q12 = target_q12 - (int64_t)feedback_q12[i];
         integral = s_wheel_rt[i].integral_q12;
+        if ((int64_t)s_wheel_rt[i].logical_pulse * target_milli < 0) {
+            integral = 0;
+        }
         max_integral = (int64_t)cal.pwm_max * 4096LL * MOTION_KI_DIV;
         if (max_integral > 0) {
             integral += (error_q12 * (int64_t)dt_us) / 1000LL;
@@ -1405,6 +1411,21 @@ uint32_t motion_control_step(void)
         magnitude = (int64_t)pwm_start + effort;
         if (magnitude < (int64_t)pwm_start) {
             magnitude = pwm_start;
+        }
+        /* Raise the floor only while this wheel has no edges. The first
+         * edge drops the floor, and the 500 ms watchdog remains in force. */
+        uint32_t quiet_us = s_wheel_rt[i].nonzero_request_us;
+        if (quiet_us > MOTION_ASSIST_DELAY_US && pwm_start < MOTION_ASSIST_PWM &&
+            target_milli > -100000 && target_milli < 100000) {
+            uint32_t ramp_us = quiet_us - MOTION_ASSIST_DELAY_US;
+            if (ramp_us > MOTION_ASSIST_RAMP_US) {
+                ramp_us = MOTION_ASSIST_RAMP_US;
+            }
+            int32_t floor_pwm = pwm_start + (int32_t)(
+                (uint32_t)(MOTION_ASSIST_PWM - pwm_start) * ramp_us / MOTION_ASSIST_RAMP_US);
+            if (magnitude < floor_pwm) {
+                magnitude = floor_pwm;
+            }
         }
         if (magnitude > (int64_t)pwm_max) {
             magnitude = pwm_max;

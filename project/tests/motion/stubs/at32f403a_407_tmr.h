@@ -38,11 +38,27 @@ typedef struct {
     uint32_t ctrl1;
     uint32_t cctrl;
     uint32_t ccr[7];
+    union {
+        uint32_t brk;
+        struct {
+            uint32_t dtc : 8;
+            uint32_t wpc : 2;
+            uint32_t fcsodis : 1;
+            uint32_t fcsoen : 1;
+            uint32_t brken : 1;
+            uint32_t brkv : 1;
+            uint32_t aoen : 1;
+            uint32_t oen : 1;
+            uint32_t reserved : 16;
+        } brk_bit;
+    };
 } tmr_type;
 
+extern tmr_type g_stub_tmr1;
 extern tmr_type g_stub_tmr2;
 extern tmr_type g_stub_tmr4;
 extern tmr_type g_stub_tmr9;
+#define TMR1 (&g_stub_tmr1)
 #define TMR2 (&g_stub_tmr2)
 #define TMR4 (&g_stub_tmr4)
 #define TMR9 (&g_stub_tmr9)

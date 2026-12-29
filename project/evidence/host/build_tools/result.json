@@ -5,7 +5,7 @@
   ],
   "exit_code": 0,
   "log": "evidence/host/integrated/build_tools.log",
-  "log_sha256": "513e52067bc15be920d7543cb200bbaadc317e09f05246926767272cd7a98ebc",
+  "log_sha256": "57744e162074524ff340ce7754b9c248b8d8c65adb0c159e44ccd5ebb71328a8",
   "python_test_suites": [
     8,
     37,

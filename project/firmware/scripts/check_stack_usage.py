@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Verify thread stack budgets against real ARM stack-usage records.
 
-The gate compiles all 27 route_car application sources from the prepared
+The gate compiles all 28 route_car application sources from the prepared
 workspace/source tree with the course ARM GCC 10.3 toolchain and the real
 release flags (including the BUILD.gn cflags_c ordering that overrides the
 toolchain's global -O0), then collects GCC -fstack-usage records and checks
@@ -33,10 +33,10 @@ from typing import Any, Iterable
 
 SCHEMA_VERSION = 1
 PRODUCT = "route_car"
-EXPECTED_SOURCE_COUNT = 27
+EXPECTED_SOURCE_COUNT = 28
 
 # Conservative reserves.  These are deliberately documented as budget reserves,
-# not exact measurements of libc/kernel stacks; only the 27 application TUs are
+# not exact measurements of libc/kernel stacks; only the 28 application TUs are
 # compiled with -fstack-usage.
 LIBC_FORMAT_RESERVE_BYTES = 512
 # Cortex-M4F extended exception frame plus software-saved core/FP registers.
@@ -51,10 +51,10 @@ RESERVE_POLICY = {
     "unresolved_indirect_call_reserve_bytes": UNRESOLVED_INDIRECT_CALL_RESERVE_BYTES,
     "statement": (
         "libc 与 RTOS/内核调用使用显式保守预算。应用代码栈帧来自课程 ARM GCC 10.3 "
-        "对当前 27 源的 -fstack-usage 记录。间接调用由 objdump 检测，已审查"
+        "对当前 28 源的 -fstack-usage 记录。间接调用由 objdump 检测，已审查"
         "目标按目标函数栈帧计入，未解析的间接调用按次数加保守余量并在报告中列出。"
     ),
-    "measured_scope": "27 application .c files only (firmware/src), not libc/kernel",
+    "measured_scope": "28 application .c files only (firmware/src), not libc/kernel",
 }
 
 # Toolchain global defaults observed in the course OpenHarmony build.  Target
@@ -700,7 +700,7 @@ def build_report(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
             "note": "flag order mirrors OpenHarmony cc: target cflags, toolchain defaults (including -O0), then cflags_c last",
         }
         add_check(
-            "build_gn_sources_27",
+            "build_gn_sources_28",
             len(sources) == EXPECTED_SOURCE_COUNT,
             {"count": len(sources), "expected": EXPECTED_SOURCE_COUNT, "sources": sources},
         )
@@ -830,7 +830,7 @@ def build_report(args: argparse.Namespace) -> tuple[dict[str, Any], int]:
                 f"effective optimization is {effective_opt!r}, not '-Os'; check BUILD.gn cflags_c ordering"
             )
 
-        # Compile all 27 sources.
+        # Compile all 28 sources.
         records: list[dict[str, Any]] = []
         record_files: list[dict[str, Any]] = []
         disasm_by_file: dict[str, dict[str, list[str]]] = {}
@@ -1049,7 +1049,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--source-root",
         default=os.environ.get("ROUTE_CAR_SOURCE_ROOT", ""),
-        help="optional 27-source tree override (default: prepared installed route_car source, else project/firmware/src)",
+        help="optional 28-source tree override (default: prepared installed route_car source, else project/firmware/src)",
     )
     parser.add_argument(
         "--compiler",

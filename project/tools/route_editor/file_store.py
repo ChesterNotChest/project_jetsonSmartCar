@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import time
 from typing import Any, Callable, Optional
 
 from .route_model import Route, RouteValidationError
@@ -79,7 +80,16 @@ def atomic_write_text(
         (fsync_func or os.fsync)(tmp_file.fileno())
         tmp_file.close()
         tmp_file = None
-        (replace_func or os.replace)(temp_path, str(target))
+        # Windows readers can temporarily hold the destination without FILE_SHARE_DELETE.
+        replace = replace_func or os.replace
+        for delay in (0.01, 0.02, 0.04, 0.08, 0.16, None):
+            try:
+                replace(temp_path, str(target))
+                break
+            except OSError as exc:
+                if delay is None or getattr(exc, "winerror", None) not in (5, 32, 33):
+                    raise
+                time.sleep(delay)
         temp_path = None
     except FileStoreError:
         raise

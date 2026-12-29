@@ -7,6 +7,7 @@
 #include "mission/polyline_mission.h"
 #include "mission/result_store.h"
 #include "mission/route_store.h"
+#include "platform/route_car_debug.h"
 #include "serial/protocol_codec.h"
 #include "serial/route_service.h"
 
@@ -1553,6 +1554,46 @@ static void test_stop_response_priority_under_tx_saturation(void)
     (void)second_stop;
 }
 
+static void test_debug_disabled_in_release_build(void)
+{
+    char rsp[257];
+    char line[257];
+    batch_t b;
+    uint32_t now = 1000U;
+    int i;
+
+#if ROUTE_CAR_DEBUG
+#error "release protocol test must not enable ROUTE_CAR_DEBUG"
+#endif
+    init_all();
+    open_session(now);
+    request_one("DEBUG|GET|UART", SESSION, next_req(), now, rsp, sizeof(rsp));
+    assert(strstr(rsp, "|ERR|DEBUG|DEBUG_DISABLED|") != NULL);
+    request_one("DEBUG|GET|BOOT", SESSION, next_req(), now, rsp, sizeof(rsp));
+    assert(strstr(rsp, "|ERR|DEBUG|DEBUG_DISABLED|") != NULL);
+    request_one("DEBUG|ON", SESSION, next_req(), now, rsp, sizeof(rsp));
+    assert(strstr(rsp, "|ERR|DEBUG|DEBUG_DISABLED|") != NULL);
+    request_one("DEBUG|OFF", SESSION, next_req(), now, rsp, sizeof(rsp));
+    assert(strstr(rsp, "|ERR|DEBUG|DEBUG_DISABLED|") != NULL);
+    request_one("DEBUG|BOGUS", SESSION, next_req(), now, rsp, sizeof(rsp));
+    assert(strstr(rsp, "|ERR|DEBUG|DEBUG_DISABLED|") != NULL);
+
+    /* Release build emits no periodic debug health frames. */
+    route_service_set_telemetry_enabled(false);
+    for (i = 0; i < 6; ++i) {
+        uint32_t t = now + (uint32_t)i * 1000U;
+        route_service_poll(t);
+        route_service_tx_poll(t);
+        while (host_sim_pop_tx_line(line, sizeof(line))) {
+            assert(strstr(line, "|EVENT|DEBUG|HEALTH|") == NULL);
+        }
+    }
+    /* Ordinary STATUS framing remains intact. */
+    request_one("STATUS", SESSION, next_req(), now, rsp, sizeof(rsp));
+    assert(strstr(rsp, "|OK|STATUS|idle|") != NULL);
+    (void)b;
+}
+
 int main(void)
 {
     test_crc_fixture();
@@ -1569,6 +1610,7 @@ int main(void)
     test_foreign_open_and_zero_status_session_rules();
     test_diag_args_and_persistence_concurrency_guard();
     test_stop_response_priority_under_tx_saturation();
+    test_debug_disabled_in_release_build();
     puts("test_route_service PASS");
     return 0;
 }

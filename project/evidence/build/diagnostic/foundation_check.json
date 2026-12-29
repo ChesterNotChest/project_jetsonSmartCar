@@ -3,29 +3,29 @@
   "product": "route_car",
   "build_variant": "diagnostic",
   "diagnostic": true,
-  "generated_at": "2026-12-22T11:17:51+08:00",
+  "generated_at": "2026-12-22T17:15:48+08:00",
   "scope": "host-side ELF/MAP/resource verification of the integrated route_car image: four strong encoder EXINT vectors, 96 KiB RAM, 252 KiB flash with LMA/calibration-reserve gate, early parking, OEN/CCTRL, USART reset and bounded console output. Hardware observations are separate.",
   "root": "/home/chest/ohos-route-car",
   "artifacts": {
     "bin": {
-      "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_dnpk6tw5/route_car.bin",
-      "size": 219660,
-      "sha256": "0ffe16c298f1abca77e5e7e27caa8b4f31b7d2e2ec242904f870ae422ae02583"
+      "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_yl3wz_eg/route_car.bin",
+      "size": 224492,
+      "sha256": "4bfee35733d6513c57d8b9b6c95d049d1ea701a87f95b215d01c02284e2b0652"
     },
     "elf": {
-      "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_dnpk6tw5/route_car.elf",
-      "size": 2005048,
-      "sha256": "a6869f18de63c997f00ac0a4ee87a19b76f27b1fffcd249d1e7be1a70b389a24"
+      "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_yl3wz_eg/route_car.elf",
+      "size": 2028228,
+      "sha256": "82feea0377c80167269cb61313b63c6819ed3b3e4e44bbcba44a415b6edf15ec"
     },
     "hex": {
-      "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_dnpk6tw5/route_car.hex",
-      "size": 617914,
-      "sha256": "71ca23c981009b5ec6761515475518937452b318b0b3d0503b38dc9ca2683e33"
+      "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_yl3wz_eg/route_car.hex",
+      "size": 631504,
+      "sha256": "0cf92eff377cf724764276a93d4e2e3f15df9cc24fd341d243049d97971c0234"
     },
     "map": {
-      "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_dnpk6tw5/route_car.map",
-      "size": 1090142,
-      "sha256": "5415c828d70ecbb6cee9d9d6566fab4b4fd62b0f96cc17e3bf9f5fd59e812ebe"
+      "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_yl3wz_eg/route_car.map",
+      "size": 1094111,
+      "sha256": "1f6029dbbd38c8d416685f74ec68195cfb8f7dfab4d2c1c2f0ba4c3464bf8d15"
     }
   },
   "tools": {
@@ -36,7 +36,7 @@
     "gcc_version": "arm-none-eabi-gcc (GNU Arm Embedded Toolchain 10.3-2021.10) 10.3.1 20210824 (release)"
   },
   "elf": {
-    "entry_point": "0x0801a075",
+    "entry_point": "0x0801ad35",
     "sections": {
       "NULL": {
         "type": "00000000",
@@ -58,46 +58,46 @@
         "type": "PROGBITS",
         "address": 134218128,
         "offset": 65936,
-        "size": 176172,
+        "size": 179452,
         "entry_size": "00",
         "flags": "AX"
       },
       ".zinitcall_array": {
         "type": "PROGBITS",
-        "address": 134394300,
-        "offset": 242108,
+        "address": 134397580,
+        "offset": 245388,
         "size": 36,
         "entry_size": "00",
         "flags": "A"
       },
       ".rodata": {
         "type": "PROGBITS",
-        "address": 134394336,
-        "offset": 242144,
-        "size": 41612,
+        "address": 134397616,
+        "offset": 245424,
+        "size": 43164,
         "entry_size": "00",
         "flags": "A"
       },
       ".ARM": {
         "type": "ARM_EXIDX",
-        "address": 134435948,
-        "offset": 283756,
+        "address": 134440780,
+        "offset": 288588,
         "size": 8,
         "entry_size": "00",
         "flags": "AL"
       },
       ".init_array": {
         "type": "INIT_ARRAY",
-        "address": 134435956,
-        "offset": 283764,
+        "address": 134440788,
+        "offset": 288596,
         "size": 4,
         "entry_size": "04",
         "flags": "WA"
       },
       ".fini_array": {
         "type": "FINI_ARRAY",
-        "address": 134435960,
-        "offset": 283768,
+        "address": 134440792,
+        "offset": 288600,
         "size": 4,
         "entry_size": "04",
         "flags": "WA"
@@ -114,14 +114,14 @@
         "type": "NOBITS",
         "address": 536872336,
         "offset": 329104,
-        "size": 44928,
+        "size": 45104,
         "entry_size": "00",
         "flags": "WA"
       },
       "._user_heap_stack": {
         "type": "NOBITS",
-        "address": 536917264,
-        "offset": 374032,
+        "address": 536917440,
+        "offset": 374208,
         "size": 2048,
         "entry_size": "00",
         "flags": "WA"
@@ -138,54 +138,54 @@
         "type": "PROGBITS",
         "address": 0,
         "offset": 329152,
-        "size": 612023,
+        "size": 621759,
         "entry_size": "00",
         "flags": "0"
       },
       ".debug_abbrev": {
         "type": "PROGBITS",
         "address": 0,
-        "offset": 941175,
-        "size": 95042,
+        "offset": 950911,
+        "size": 95946,
         "entry_size": "00",
         "flags": "0"
       },
       ".debug_aranges": {
         "type": "PROGBITS",
         "address": 0,
-        "offset": 1036224,
-        "size": 15736,
+        "offset": 1046864,
+        "size": 15768,
         "entry_size": "00",
         "flags": "0"
       },
       ".debug_ranges": {
         "type": "PROGBITS",
         "address": 0,
-        "offset": 1051960,
-        "size": 32808,
+        "offset": 1062632,
+        "size": 33272,
         "entry_size": "00",
         "flags": "0"
       },
       ".debug_line": {
         "type": "PROGBITS",
         "address": 0,
-        "offset": 1084768,
-        "size": 328148,
+        "offset": 1095904,
+        "size": 331795,
         "entry_size": "00",
         "flags": "0"
       },
       ".debug_str": {
         "type": "PROGBITS",
         "address": 0,
-        "offset": 1412916,
-        "size": 119002,
+        "offset": 1427699,
+        "size": 120280,
         "entry_size": "01",
         "flags": "MS"
       },
       ".comment": {
         "type": "PROGBITS",
         "address": 0,
-        "offset": 1531918,
+        "offset": 1547979,
         "size": 73,
         "entry_size": "01",
         "flags": "MS"
@@ -193,23 +193,23 @@
       ".debug_frame": {
         "type": "PROGBITS",
         "address": 0,
-        "offset": 1531992,
-        "size": 73756,
+        "offset": 1548052,
+        "size": 74304,
         "entry_size": "00",
         "flags": "0"
       },
       ".debug_loc": {
         "type": "PROGBITS",
         "address": 0,
-        "offset": 1605748,
-        "size": 280735,
+        "offset": 1622356,
+        "size": 285828,
         "entry_size": "00",
         "flags": "0"
       },
       ".stab": {
         "type": "PROGBITS",
         "address": 0,
-        "offset": 1886484,
+        "offset": 1908184,
         "size": 180,
         "entry_size": "0c",
         "flags": "22"
@@ -217,7 +217,7 @@
       ".stabstr": {
         "type": "STRTAB",
         "address": 0,
-        "offset": 1886664,
+        "offset": 1908364,
         "size": 489,
         "entry_size": "00",
         "flags": "0"
@@ -225,23 +225,23 @@
       ".symtab": {
         "type": "SYMTAB",
         "address": 0,
-        "offset": 1887156,
-        "size": 81120,
+        "offset": 1908856,
+        "size": 82144,
         "entry_size": "10",
         "flags": "24"
       },
       ".strtab": {
         "type": "STRTAB",
         "address": 0,
-        "offset": 1968276,
-        "size": 35461,
+        "offset": 1991000,
+        "size": 35917,
         "entry_size": "00",
         "flags": "0"
       },
       ".shstrtab": {
         "type": "STRTAB",
         "address": 0,
-        "offset": 2003737,
+        "offset": 2026917,
         "size": 270,
         "entry_size": "00",
         "flags": "0"
@@ -258,15 +258,15 @@
         "expected_estack": "0x20018000"
       },
       "reset": {
-        "word": "0x0801a075",
-        "reset_handler": "0x0801a074",
-        "elf_entry": "0x0801a075"
+        "word": "0x0801ad35",
+        "reset_handler": "0x0801ad34",
+        "elf_entry": "0x0801ad35"
       },
       "handlers": {
         "USART1_IRQHandler": {
           "index": 53,
-          "word": "0x0800dcc1",
-          "address": "0x0800dcc0",
+          "word": "0x0800e975",
+          "address": "0x0800e974",
           "thumb_bit": true,
           "resolved_symbols": [
             "USART1_IRQHandler"
@@ -275,8 +275,8 @@
         },
         "EXINT0_IRQHandler": {
           "index": 22,
-          "word": "0x08005c79",
-          "address": "0x08005c78",
+          "word": "0x08005e31",
+          "address": "0x08005e30",
           "thumb_bit": true,
           "resolved_symbols": [
             "EXINT0_IRQHandler"
@@ -285,8 +285,8 @@
         },
         "EXINT2_IRQHandler": {
           "index": 24,
-          "word": "0x08005c3d",
-          "address": "0x08005c3c",
+          "word": "0x08005df5",
+          "address": "0x08005df4",
           "thumb_bit": true,
           "resolved_symbols": [
             "EXINT2_IRQHandler"
@@ -295,8 +295,8 @@
         },
         "EXINT9_5_IRQHandler": {
           "index": 39,
-          "word": "0x08005cf5",
-          "address": "0x08005cf4",
+          "word": "0x08005db5",
+          "address": "0x08005db4",
           "thumb_bit": true,
           "resolved_symbols": [
             "EXINT9_5_IRQHandler"
@@ -305,8 +305,8 @@
         },
         "EXINT15_10_IRQHandler": {
           "index": 56,
-          "word": "0x08005cb5",
-          "address": "0x08005cb4",
+          "word": "0x08005d75",
+          "address": "0x08005d74",
           "thumb_bit": true,
           "resolved_symbols": [
             "EXINT15_10_IRQHandler"
@@ -316,8 +316,8 @@
       },
       "sys_tick": {
         "index": 15,
-        "word": "0x08014905",
-        "address": "0x08014904",
+        "word": "0x080155c5",
+        "address": "0x080155c4",
         "thumb_bit": true,
         "resolved_symbols": [
           "OsTickHandler"
@@ -336,8 +336,8 @@
           "weak_count": 0,
           "vector": {
             "index": 22,
-            "word": "0x08005c79",
-            "address": "0x08005c78",
+            "word": "0x08005e31",
+            "address": "0x08005e30",
             "thumb_bit": true,
             "resolved_symbols": [
               "EXINT0_IRQHandler"
@@ -355,8 +355,8 @@
           "weak_count": 0,
           "vector": {
             "index": 24,
-            "word": "0x08005c3d",
-            "address": "0x08005c3c",
+            "word": "0x08005df5",
+            "address": "0x08005df4",
             "thumb_bit": true,
             "resolved_symbols": [
               "EXINT2_IRQHandler"
@@ -374,8 +374,8 @@
           "weak_count": 0,
           "vector": {
             "index": 39,
-            "word": "0x08005cf5",
-            "address": "0x08005cf4",
+            "word": "0x08005db5",
+            "address": "0x08005db4",
             "thumb_bit": true,
             "resolved_symbols": [
               "EXINT9_5_IRQHandler"
@@ -393,8 +393,8 @@
           "weak_count": 0,
           "vector": {
             "index": 56,
-            "word": "0x08005cb5",
-            "address": "0x08005cb4",
+            "word": "0x08005d75",
+            "address": "0x08005d74",
             "thumb_bit": true,
             "resolved_symbols": [
               "EXINT15_10_IRQHandler"
@@ -414,55 +414,55 @@
       ],
       "expected_entry": "__zinitcall_app_feature_RouteCarEntry",
       "pointer_ok": true,
-      "function_address": "0x08000208"
+      "function_address": "0x08000248"
     },
     "symbols": {
       "Reset_Handler": {
-        "address": "0x0801a074",
+        "address": "0x0801ad34",
         "type": "W"
       },
       "RouteCarEntry": {
-        "address": "0x08000208",
+        "address": "0x08000248",
         "type": "T"
       },
       "USART1_IRQHandler": {
-        "address": "0x0800dcc0",
+        "address": "0x0800e974",
         "type": "T"
       },
       "OsTickHandler": {
-        "address": "0x08014904",
+        "address": "0x080155c4",
         "type": "T"
       },
       "route_uart_board_init": {
-        "address": "0x0800d6f0",
+        "address": "0x0800e3a4",
         "type": "T"
       },
       "route_uart_putchar": {
-        "address": "0x0800dc90",
+        "address": "0x0800e944",
         "type": "T"
       },
       "EXINT0_IRQHandler": {
-        "address": "0x08005c78",
+        "address": "0x08005e30",
         "type": "T"
       },
       "EXINT2_IRQHandler": {
-        "address": "0x08005c3c",
+        "address": "0x08005df4",
         "type": "T"
       },
       "EXINT9_5_IRQHandler": {
-        "address": "0x08005cf4",
+        "address": "0x08005db4",
         "type": "T"
       },
       "EXINT15_10_IRQHandler": {
-        "address": "0x08005cb4",
+        "address": "0x08005d74",
         "type": "T"
       },
       "Default_Handler": {
-        "address": "0x0801a0bc",
+        "address": "0x0801ad7c",
         "type": "T"
       },
       "__heap_start": {
-        "address": "0x2000b910",
+        "address": "0x2000b9c0",
         "type": "A"
       },
       "__heap_end": {
@@ -700,17 +700,33 @@
       "__stack_chk_fail"
     ],
     "route_car_entry_calls": [
+      "board_park_motors",
+      "board_led_set_mode",
       "__stack_chk_fail",
+      "route_car_resources_abort",
+      "route_car_debug_boot_init",
+      "route_car_debug_set_writer",
       "board_init",
+      "uart1_port_ensure_init",
+      "board_reset_flags",
+      "board_reset_reason",
+      "route_car_debug_record_board",
       "board_check_linker_heap",
       "route_car_budget_check",
+      "route_car_debug_stage_begin",
       "route_car_resources_init",
+      "route_car_debug_stage_end",
+      "route_car_debug_stage_end",
+      "route_car_debug_stage_begin",
       "route_car_modules_init",
+      "route_car_debug_stage_end",
+      "route_car_debug_stage_end",
       "board_led_set_mode",
       "route_car_resources_heap_snapshot",
       "sniprintf",
       "uart1_port_console_write",
-      "route_car_resources_start"
+      "route_car_resources_start",
+      "route_car_debug_boot_success"
     ],
     "uart_print_init_calls": [
       "route_uart_board_init"
@@ -755,8 +771,8 @@
     "usart1": {
       "vector": {
         "index": 53,
-        "word": "0x0800dcc1",
-        "address": "0x0800dcc0",
+        "word": "0x0800e975",
+        "address": "0x0800e974",
         "thumb_bit": true,
         "resolved_symbols": [
           "USART1_IRQHandler"
@@ -766,7 +782,7 @@
       "strong_bindings": [
         {
           "name": "USART1_IRQHandler",
-          "value": 134274241,
+          "value": 134277493,
           "size": 328,
           "type": "FUNC",
           "bind": "GLOBAL",
@@ -814,19 +830,19 @@
     }
   },
   "heap": {
-    "heap_start": 536918288,
+    "heap_start": 536918464,
     "heap_end": 536961024,
-    "heap_size": 42736,
-    "heap_length_symbol": 42736,
+    "heap_size": 42560,
+    "heap_length_symbol": 42560,
     "stack_limit": 536962048,
     "stack_end": 536969216,
     "estack": 536969216,
     "ram_base": 536870912,
     "ram_top": 536969216,
     "ram_size": 98304,
-    "static_ram_bytes": 46352,
+    "static_ram_bytes": 46528,
     "data_bytes": 1424,
-    "bss_bytes": 44928,
+    "bss_bytes": 45104,
     "stack_region_bytes": 7168,
     "gap_static_to_heap_bytes": 1024,
     "gap_heap_to_stack_bytes": 1024,
@@ -854,9 +870,9 @@
       "base": "0x08000000",
       "limit_bytes": 258048,
       "limit": "0x0803f000",
-      "flash_end_symbol": 134438912,
-      "bin_bytes": 219660,
-      "flash_used_bytes": 221184,
+      "flash_end_symbol": 134443008,
+      "bin_bytes": 224492,
+      "flash_used_bytes": 225280,
       "calibration_region": {
         "start": "0x0803f000",
         "end": "0x08040000",
@@ -886,9 +902,9 @@
       "top": "0x20018000",
       "size_bytes": 98304,
       "data_bytes": 1424,
-      "bss_bytes": 44928,
-      "static_bytes": 46352,
-      "heap_bytes": 42736,
+      "bss_bytes": 45104,
+      "static_bytes": 46528,
+      "heap_bytes": 42560,
       "stack_region_bytes": 7168,
       "accounted_bytes": 98304,
       "remaining_bytes": 0
@@ -901,42 +917,42 @@
         },
         ".text": {
           "address": 134218128,
-          "size": 176172
+          "size": 179452
         },
         ".vfp11_veneer": {
-          "address": 134394300,
+          "address": 134397580,
           "size": 0
         },
         ".v4_bx": {
-          "address": 134394300,
+          "address": 134397580,
           "size": 0
         },
         ".iplt": {
-          "address": 134394300,
+          "address": 134397580,
           "size": 0
         },
         ".rodata": {
-          "address": 134394336,
-          "size": 41612
+          "address": 134397616,
+          "size": 43164
         },
         ".ARM": {
-          "address": 134435948,
+          "address": 134440780,
           "size": 8
         },
         ".rel.dyn": {
-          "address": 134435956,
+          "address": 134440788,
           "size": 0
         },
         ".preinit_array": {
-          "address": 134435956,
+          "address": 134440788,
           "size": 0
         },
         ".init_array": {
-          "address": 134435956,
+          "address": 134440788,
           "size": 4
         },
         ".fini_array": {
-          "address": 134435960,
+          "address": 134440792,
           "size": 4
         },
         ".data": {
@@ -949,7 +965,7 @@
         },
         ".bss": {
           "address": 536872336,
-          "size": 44928
+          "size": 45104
         }
       },
       "ram": {
@@ -963,14 +979,14 @@
         },
         ".bss": {
           "address": 536872336,
-          "size": 44928
+          "size": 45104
         }
       }
     }
   },
   "map": {
-    "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_dnpk6tw5/route_car.map",
-    "sha256": "5415c828d70ecbb6cee9d9d6566fab4b4fd62b0f96cc17e3bf9f5fd59e812ebe",
+    "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_yl3wz_eg/route_car.map",
+    "sha256": "1f6029dbbd38c8d416685f74ec68195cfb8f7dfab4d2c1c2f0ba4c3464bf8d15",
     "sections": {
       ".isr_vector": {
         "address": 134217728,
@@ -979,97 +995,97 @@
       },
       ".text": {
         "address": 134218128,
-        "size": 176172,
+        "size": 179452,
         "load_address": null
       },
       ".vfp11_veneer": {
-        "address": 134394300,
+        "address": 134397580,
         "size": 0,
         "load_address": null
       },
       ".v4_bx": {
-        "address": 134394300,
+        "address": 134397580,
         "size": 0,
         "load_address": null
       },
       ".iplt": {
-        "address": 134394300,
+        "address": 134397580,
         "size": 0,
         "load_address": null
       },
       ".rodata": {
-        "address": 134394336,
-        "size": 41612,
+        "address": 134397616,
+        "size": 43164,
         "load_address": null
       },
       ".ARM": {
-        "address": 134435948,
+        "address": 134440780,
         "size": 8,
         "load_address": null
       },
       ".rel.dyn": {
-        "address": 134435956,
+        "address": 134440788,
         "size": 0,
         "load_address": null
       },
       ".preinit_array": {
-        "address": 134435956,
+        "address": 134440788,
         "size": 0,
         "load_address": null
       },
       ".init_array": {
-        "address": 134435956,
+        "address": 134440788,
         "size": 4,
         "load_address": null
       },
       ".fini_array": {
-        "address": 134435960,
+        "address": 134440792,
         "size": 4,
         "load_address": null
       },
       ".data": {
         "address": 536870912,
         "size": 1424,
-        "load_address": 134435964
+        "load_address": 134440796
       },
       ".igot.plt": {
         "address": 536872336,
         "size": 0,
-        "load_address": 134437388
+        "load_address": 134442220
       },
       ".bss": {
         "address": 536872336,
-        "size": 44928,
-        "load_address": 134437388
+        "size": 45104,
+        "load_address": 134442220
       },
       ".debug_info": {
         "address": 0,
-        "size": 612023,
+        "size": 621759,
         "load_address": null
       },
       ".debug_abbrev": {
         "address": 0,
-        "size": 95042,
+        "size": 95946,
         "load_address": null
       },
       ".debug_aranges": {
         "address": 0,
-        "size": 15736,
+        "size": 15768,
         "load_address": null
       },
       ".debug_ranges": {
         "address": 0,
-        "size": 32808,
+        "size": 33272,
         "load_address": null
       },
       ".debug_line": {
         "address": 0,
-        "size": 328148,
+        "size": 331795,
         "load_address": null
       },
       ".debug_str": {
         "address": 0,
-        "size": 119002,
+        "size": 120280,
         "load_address": null
       },
       ".comment": {
@@ -1079,12 +1095,12 @@
       },
       ".debug_frame": {
         "address": 0,
-        "size": 73756,
+        "size": 74304,
         "load_address": null
       },
       ".debug_loc": {
         "address": 0,
-        "size": 280735,
+        "size": 285828,
         "load_address": null
       },
       ".stab": {
@@ -1124,111 +1140,111 @@
         "expr": "."
       },
       "_hdf_drivers_start": {
-        "address": 134394272,
+        "address": 134397552,
         "expr": "."
       },
       "_hdf_drivers_end": {
-        "address": 134394276,
+        "address": 134397556,
         "expr": "."
       },
       "_etext": {
-        "address": 134394300,
+        "address": 134397580,
         "expr": "."
       },
       "__zinitcall_core_start": {
-        "address": 134394300,
+        "address": 134397580,
         "expr": ".)"
       },
       "__zinitcall_core_end": {
-        "address": 134394316,
+        "address": 134397596,
         "expr": ".)"
       },
       "__zinitcall_device_start": {
-        "address": 134394316,
+        "address": 134397596,
         "expr": ".)"
       },
       "__zinitcall_device_end": {
-        "address": 134394316,
+        "address": 134397596,
         "expr": ".)"
       },
       "__zinitcall_bsp_start": {
-        "address": 134394316,
+        "address": 134397596,
         "expr": ".)"
       },
       "__zinitcall_bsp_end": {
-        "address": 134394316,
+        "address": 134397596,
         "expr": ".)"
       },
       "__zinitcall_sys_service_start": {
-        "address": 134394316,
+        "address": 134397596,
         "expr": ".)"
       },
       "__zinitcall_sys_service_end": {
-        "address": 134394328,
+        "address": 134397608,
         "expr": ".)"
       },
       "__zinitcall_app_service_start": {
-        "address": 134394328,
+        "address": 134397608,
         "expr": ".)"
       },
       "__zinitcall_app_service_end": {
-        "address": 134394328,
+        "address": 134397608,
         "expr": ".)"
       },
       "__zinitcall_sys_feature_start": {
-        "address": 134394328,
+        "address": 134397608,
         "expr": ".)"
       },
       "__zinitcall_sys_feature_end": {
-        "address": 134394332,
+        "address": 134397612,
         "expr": ".)"
       },
       "__zinitcall_app_feature_start": {
-        "address": 134394332,
+        "address": 134397612,
         "expr": ".)"
       },
       "__zinitcall_app_feature_end": {
-        "address": 134394336,
+        "address": 134397616,
         "expr": ".)"
       },
       "__zinitcall_run_start": {
-        "address": 134394336,
+        "address": 134397616,
         "expr": ".)"
       },
       "__zinitcall_run_end": {
-        "address": 134394336,
+        "address": 134397616,
         "expr": ".)"
       },
       "__exidx_start": {
-        "address": 134435948,
+        "address": 134440780,
         "expr": "."
       },
       "__exidx_end": {
-        "address": 134435956,
+        "address": 134440788,
         "expr": "."
       },
       "__preinit_array_start": {
-        "address": 134435956,
+        "address": 134440788,
         "expr": ".)"
       },
       "__preinit_array_end": {
-        "address": 134435956,
+        "address": 134440788,
         "expr": ".)"
       },
       "__init_array_start": {
-        "address": 134435956,
+        "address": 134440788,
         "expr": ".)"
       },
       "__init_array_end": {
-        "address": 134435960,
+        "address": 134440792,
         "expr": ".)"
       },
       "_sidata": {
-        "address": 134435964,
+        "address": 134440796,
         "expr": "LOADADDR (.data)"
       },
       "_flash_end": {
-        "address": 134438912,
+        "address": 134443008,
         "expr": "."
       },
       "_sdata": {
@@ -1248,19 +1264,19 @@
         "expr": "_sbss"
       },
       "_ebss": {
-        "address": 536917264,
+        "address": 536917440,
         "expr": "."
       },
       "__bss_end__": {
-        "address": 536917264,
+        "address": 536917440,
         "expr": "_ebss"
       },
       "_sstack": {
-        "address": 536917264,
+        "address": 536917440,
         "expr": "."
       },
       "_end": {
-        "address": 536917264,
+        "address": 536917440,
         "expr": ".)"
       },
       "__stack_end": {
@@ -1272,7 +1288,7 @@
         "expr": "(((_estack - _Min_Heap_Size) - _Min_Stack_Size) - 0x1400)"
       },
       "__heap_start": {
-        "address": 536918288,
+        "address": 536918464,
         "expr": "(_end + _Min_Heap_Size)"
       },
       "__heap_end": {
@@ -1280,7 +1296,7 @@
         "expr": "(__stack_limit - _Min_Heap_Size)"
       },
       "__heap_lenth": {
-        "address": 42736,
+        "address": 42560,
         "expr": "(__heap_end - __heap_start)"
       }
     }
@@ -1319,13 +1335,13 @@
     "pass": true
   },
   "resource_table": {
-    "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_dnpk6tw5/resource_table.json",
-    "sha256": "a401947a04a575eccfc4c062bf8781d9d4995bcda89757aeb68e6a0d5dff1cfd",
+    "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_yl3wz_eg/resource_table.json",
+    "sha256": "353a620e723bd95f21138b71145e91ab27e54b7f175e5a58e49542418cad1de3",
     "source_export": {
       "format": "json",
       "path": "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/platform/route_car_resources.json",
       "relative_path": "platform/route_car_resources.json",
-      "sha256": "fd12d9365bed7b233da554efc05df5b38b34998db049e7aa144764b01294de6a",
+      "sha256": "2c7578ca9c35b1252363d2408c8f9bc2c19c3ce632a905587bca1c8ed2f3e283",
       "export_complete": true
     },
     "validation": {
@@ -1354,9 +1370,9 @@
         "duplicate_buffer_symbols": {},
         "invalid_buffer_layouts": [],
         "missing_buffer_symbols": [],
-        "registered_required_buffer_symbols": 114,
+        "registered_required_buffer_symbols": 116,
         "registered_optional_buffer_symbols": 2,
-        "registered_buffer_symbols": 116,
+        "registered_buffer_symbols": 118,
         "invalid_sizes": [],
         "duplicate_resources": [],
         "duplicate_pins": {},
@@ -1366,14 +1382,14 @@
         "missing_vectors": [],
         "missing_peripherals": [],
         "owners": {
-          "TMR2 CH1/CH2": "02",
-          "TMR2 CH3/CH4": "02",
           "TMR4 CH3/CH4": "02",
           "TMR9 CH1/CH2": "02",
-          "EXINT2 encoder M1": "02",
-          "EXINT0 encoder M2": "02",
-          "EXINT15_10 encoder M3": "02",
-          "EXINT9_5 encoder M4": "02",
+          "TMR2 CH1/CH2": "02",
+          "TMR1 CH1/CH2C": "02",
+          "EXINT15_10 encoder M1": "02",
+          "EXINT9_5 encoder M2": "02",
+          "EXINT2 encoder M3": "02",
+          "EXINT0 encoder M4": "02",
           "USART1": "01/03",
           "ADC2_IN4 MQ-2": "05",
           "ADC2_IN6 PM2.5": "05",
@@ -1424,7 +1440,9 @@
             "protocol_port_tx_messages",
             "sampling_state",
             "platform_state",
-            "platform_resources_state"
+            "platform_resources_state",
+            "protocol_debug_state",
+            "platform_debug_state"
           ],
           "peripheral_count": 15,
           "pin_count": 22,
@@ -1433,13 +1451,13 @@
         "static_budget_estimate": {
           "thread_stacks_bytes": 16384,
           "queue_storage_bytes": 3200,
-          "buffer_bytes": 24596,
-          "buffer_count": 22,
-          "buffer_symbol_count": 116,
-          "buffer_required_symbol_count": 114,
+          "buffer_bytes": 24804,
+          "buffer_count": 24,
+          "buffer_symbol_count": 118,
+          "buffer_required_symbol_count": 116,
           "buffer_optional_symbol_count": 2,
           "mutex_count": 4,
-          "static_total_bytes": 44180
+          "static_total_bytes": 44388
         }
       },
       "pass": true
@@ -1939,37 +1957,33 @@
             "platform/route_car_resources.c:s_state"
           ],
           "layout": "resource handles/failure mask/heap snapshot state 88 B; four thread stacks (8192 B) are counted in threads and not duplicated here"
+        },
+        {
+          "name": "protocol_debug_state",
+          "owner": "03",
+          "bytes": 48,
+          "kind": "bounded debug state",
+          "static_storage": true,
+          "storage": "serial/route_service.c:s_protocol_debug",
+          "symbols": [
+            "serial/route_service.c:s_protocol_debug"
+          ],
+          "layout": "bounded protocol health state"
+        },
+        {
+          "name": "platform_debug_state",
+          "owner": "01",
+          "bytes": 160,
+          "kind": "bounded debug state",
+          "static_storage": true,
+          "storage": "platform/route_car_debug.c:s_debug_state",
+          "symbols": [
+            "platform/route_car_debug.c:s_debug_state"
+          ],
+          "layout": "debug writer and boot/resource snapshot"
         }
       ],
       "peripherals": [
-        {
-          "resource": "TMR2 CH1/CH2",
-          "pins": [
-            "PA0",
-            "PA1"
-          ],
-          "owner": "02",
-          "purpose": "M1 PWM (PWM mode B, active low)",
-          "irq": null,
-          "vector": null,
-          "init_owner": "motor",
-          "priority": "",
-          "status": "reserved_for_02"
-        },
-        {
-          "resource": "TMR2 CH3/CH4",
-          "pins": [
-            "PB10",
-            "PB11"
-          ],
-          "owner": "02",
-          "purpose": "M2 PWM (shared TMR2, CCTRL 0x1111)",
-          "irq": null,
-          "vector": null,
-          "init_owner": "motor",
-          "priority": "",
-          "status": "reserved_for_02"
-        },
         {
           "resource": "TMR4 CH3/CH4",
           "pins": [
@@ -1977,7 +1991,7 @@
             "PD15"
           ],
           "owner": "02",
-          "purpose": "M3 PWM (CCTRL 0x1100)",
+          "purpose": "M1/iCar id0 PWM (TMR4_MUX, PWM mode B, active low, CCTRL 0x3300)",
           "irq": null,
           "vector": null,
           "init_owner": "motor",
@@ -1991,7 +2005,7 @@
             "PE6"
           ],
           "owner": "02",
-          "purpose": "M4 PWM (CCTRL 0x0011)",
+          "purpose": "M2/iCar id1 PWM (TMR9_MUX, CCTRL 0x0033)",
           "irq": null,
           "vector": null,
           "init_owner": "motor",
@@ -1999,43 +2013,41 @@
           "status": "reserved_for_02"
         },
         {
-          "resource": "EXINT2 encoder M1",
+          "resource": "TMR2 CH1/CH2",
           "pins": [
-            "PA2",
-            "PA3"
+            "PA0",
+            "PA1"
           ],
           "owner": "02",
-          "purpose": "M1 encoder strong Flash vector, NVIC priority 1",
-          "irq": "EXINT2",
-          "vector": "EXINT2_IRQHandler",
-          "init_owner": "encoder",
-          "priority": "1",
-          "status": "static_strong_vector_hw_unverified",
-          "hardware_verified": false
+          "purpose": "M3/iCar id2 PWM (default TMR2 mapping, no TMR2_MUX_10, CCTRL 0x0033)",
+          "irq": null,
+          "vector": null,
+          "init_owner": "motor",
+          "priority": "",
+          "status": "reserved_for_02"
         },
         {
-          "resource": "EXINT0 encoder M2",
+          "resource": "TMR1 CH1/CH2C",
           "pins": [
-            "PB0",
-            "PB1"
+            "PE9",
+            "PE10"
           ],
           "owner": "02",
-          "purpose": "M2 encoder strong Flash vector, NVIC priority 1",
-          "irq": "EXINT0",
-          "vector": "EXINT0_IRQHandler",
-          "init_owner": "encoder",
-          "priority": "1",
-          "status": "static_strong_vector_hw_unverified",
-          "hardware_verified": false
+          "purpose": "M4/iCar id3 PWM (TMR1_MUX_11, CH1 main + CH2C complementary PE10, OEN, CCTRL 0x00C3)",
+          "irq": null,
+          "vector": null,
+          "init_owner": "motor",
+          "priority": "",
+          "status": "reserved_for_02"
         },
         {
-          "resource": "EXINT15_10 encoder M3",
+          "resource": "EXINT15_10 encoder M1",
           "pins": [
-            "PB13",
-            "PB12"
+            "PB14",
+            "PB15"
           ],
           "owner": "02",
-          "purpose": "M3 encoder strong Flash vector, shared lines 10-15, NVIC priority 1",
+          "purpose": "M1/iCar id0 encoder strong Flash vector, line 14 A/PB14 + B/PB15, shared lines 10-15, NVIC priority 1",
           "irq": "EXINT15_10",
           "vector": "EXINT15_10_IRQHandler",
           "init_owner": "encoder",
@@ -2044,15 +2056,45 @@
           "hardware_verified": false
         },
         {
-          "resource": "EXINT9_5 encoder M4",
+          "resource": "EXINT9_5 encoder M2",
           "pins": [
-            "PB9",
-            "PB8"
+            "PB8",
+            "PB9"
           ],
           "owner": "02",
-          "purpose": "M4 encoder strong Flash vector, shared lines 5-9, NVIC priority 1",
+          "purpose": "M2/iCar id1 encoder strong Flash vector, line 8 A/PB8 + B/PB9, shared lines 5-9, NVIC priority 1",
           "irq": "EXINT9_5",
           "vector": "EXINT9_5_IRQHandler",
+          "init_owner": "encoder",
+          "priority": "1",
+          "status": "static_strong_vector_hw_unverified",
+          "hardware_verified": false
+        },
+        {
+          "resource": "EXINT2 encoder M3",
+          "pins": [
+            "PA2",
+            "PA3"
+          ],
+          "owner": "02",
+          "purpose": "M3/iCar id2 encoder strong Flash vector, line 2, NVIC priority 1",
+          "irq": "EXINT2",
+          "vector": "EXINT2_IRQHandler",
+          "init_owner": "encoder",
+          "priority": "1",
+          "status": "static_strong_vector_hw_unverified",
+          "hardware_verified": false
+        },
+        {
+          "resource": "EXINT0 encoder M4",
+          "pins": [
+            "PB0",
+            "PB1"
+          ],
+          "owner": "02",
+          "purpose": "M4/iCar id3 encoder strong Flash vector, line 0, NVIC priority 1",
+          "irq": "EXINT0",
+          "vector": "EXINT0_IRQHandler",
           "init_owner": "encoder",
           "priority": "1",
           "status": "static_strong_vector_hw_unverified",
@@ -2148,7 +2190,6 @@
         }
       ],
       "reserved_unused": [
-        "TMR1",
         "TMR5",
         "TMR6",
         "TMR7",
@@ -2165,7 +2206,7 @@
         "format": "json",
         "path": "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/platform/route_car_resources.json",
         "relative_path": "platform/route_car_resources.json",
-        "sha256": "fd12d9365bed7b233da554efc05df5b38b34998db049e7aa144764b01294de6a",
+        "sha256": "2c7578ca9c35b1252363d2408c8f9bc2c19c3ce632a905587bca1c8ed2f3e283",
         "export_complete": true
       }
     },
@@ -2173,24 +2214,24 @@
       "declared": {
         "thread_stacks_bytes": 16384,
         "queue_storage_bytes": 3200,
-        "buffer_bytes": 24596,
-        "buffer_count": 22,
-        "buffer_symbol_count": 116,
-        "buffer_required_symbol_count": 114,
+        "buffer_bytes": 24804,
+        "buffer_count": 24,
+        "buffer_symbol_count": 118,
+        "buffer_required_symbol_count": 116,
         "buffer_optional_symbol_count": 2,
         "mutex_count": 4,
-        "static_total_bytes": 44180
+        "static_total_bytes": 44388
       },
       "map": {
         "flash_base": "0x08000000",
         "flash_limit": "0x0803f000",
         "flash_limit_bytes": 258048,
-        "flash_bin_bytes": 219660,
-        "flash_used_bytes": 221184,
-        "flash_end_symbol": 134438912,
+        "flash_bin_bytes": 224492,
+        "flash_used_bytes": 225280,
+        "flash_end_symbol": 134443008,
         "ram_base": "0x20000000",
         "ram_size_bytes": 98304,
-        "ram_static_bytes": 46352,
+        "ram_static_bytes": 46528,
         "ram_accounted_bytes": 98304,
         "flash_sections": {
           ".isr_vector": {
@@ -2199,42 +2240,42 @@
           },
           ".text": {
             "address": 134218128,
-            "size": 176172
+            "size": 179452
           },
           ".vfp11_veneer": {
-            "address": 134394300,
+            "address": 134397580,
             "size": 0
           },
           ".v4_bx": {
-            "address": 134394300,
+            "address": 134397580,
             "size": 0
           },
           ".iplt": {
-            "address": 134394300,
+            "address": 134397580,
             "size": 0
           },
           ".rodata": {
-            "address": 134394336,
-            "size": 41612
+            "address": 134397616,
+            "size": 43164
           },
           ".ARM": {
-            "address": 134435948,
+            "address": 134440780,
             "size": 8
           },
           ".rel.dyn": {
-            "address": 134435956,
+            "address": 134440788,
             "size": 0
           },
           ".preinit_array": {
-            "address": 134435956,
+            "address": 134440788,
             "size": 0
           },
           ".init_array": {
-            "address": 134435956,
+            "address": 134440788,
             "size": 4
           },
           ".fini_array": {
-            "address": 134435960,
+            "address": 134440792,
             "size": 4
           },
           ".data": {
@@ -2247,7 +2288,7 @@
           },
           ".bss": {
             "address": 536872336,
-            "size": 44928
+            "size": 45104
           }
         },
         "ram_sections": {
@@ -2261,11 +2302,11 @@
           },
           ".bss": {
             "address": 536872336,
-            "size": 44928
+            "size": 45104
           }
         }
       },
-      "map_size_bytes": 46352
+      "map_size_bytes": 46528
     },
     "buffer_symbol_budgets": {
       "pass": true,
@@ -2277,9 +2318,9 @@
         "buffer_symbols_no_duplicate_counting": true
       },
       "symbol_source": "elf_file_local_symbols",
-      "elf_file_scopes": 93,
-      "resolved_symbol_count": 115,
-      "resolved_required_symbol_count": 114,
+      "elf_file_scopes": 94,
+      "resolved_symbol_count": 117,
+      "resolved_required_symbol_count": 116,
       "resolved_optional_symbol_count": 1,
       "missing_symbols": [],
       "missing_required_symbols": [],
@@ -2319,35 +2360,35 @@
         ]
       },
       "over_budget_errors": [],
-      "listed_symbol_bytes_total": 24128,
+      "listed_symbol_bytes_total": 24296,
       "compiler_local_bytes_total": 416,
-      "effective_buffer_bytes_total": 24544,
-      "registered_buffer_bytes": 24596,
-      "map_static_ram_bytes": 46352
+      "effective_buffer_bytes_total": 24712,
+      "registered_buffer_bytes": 24804,
+      "map_static_ram_bytes": 46528
     }
   },
   "resource_table_map_size": {
     "declared": {
       "thread_stacks_bytes": 16384,
       "queue_storage_bytes": 3200,
-      "buffer_bytes": 24596,
-      "buffer_count": 22,
-      "buffer_symbol_count": 116,
-      "buffer_required_symbol_count": 114,
+      "buffer_bytes": 24804,
+      "buffer_count": 24,
+      "buffer_symbol_count": 118,
+      "buffer_required_symbol_count": 116,
       "buffer_optional_symbol_count": 2,
       "mutex_count": 4,
-      "static_total_bytes": 44180
+      "static_total_bytes": 44388
     },
     "map": {
       "flash_base": "0x08000000",
       "flash_limit": "0x0803f000",
       "flash_limit_bytes": 258048,
-      "flash_bin_bytes": 219660,
-      "flash_used_bytes": 221184,
-      "flash_end_symbol": 134438912,
+      "flash_bin_bytes": 224492,
+      "flash_used_bytes": 225280,
+      "flash_end_symbol": 134443008,
       "ram_base": "0x20000000",
       "ram_size_bytes": 98304,
-      "ram_static_bytes": 46352,
+      "ram_static_bytes": 46528,
       "ram_accounted_bytes": 98304,
       "flash_sections": {
         ".isr_vector": {
@@ -2356,42 +2397,42 @@
         },
         ".text": {
           "address": 134218128,
-          "size": 176172
+          "size": 179452
         },
         ".vfp11_veneer": {
-          "address": 134394300,
+          "address": 134397580,
           "size": 0
         },
         ".v4_bx": {
-          "address": 134394300,
+          "address": 134397580,
           "size": 0
         },
         ".iplt": {
-          "address": 134394300,
+          "address": 134397580,
           "size": 0
         },
         ".rodata": {
-          "address": 134394336,
-          "size": 41612
+          "address": 134397616,
+          "size": 43164
         },
         ".ARM": {
-          "address": 134435948,
+          "address": 134440780,
           "size": 8
         },
         ".rel.dyn": {
-          "address": 134435956,
+          "address": 134440788,
           "size": 0
         },
         ".preinit_array": {
-          "address": 134435956,
+          "address": 134440788,
           "size": 0
         },
         ".init_array": {
-          "address": 134435956,
+          "address": 134440788,
           "size": 4
         },
         ".fini_array": {
-          "address": 134435960,
+          "address": 134440792,
           "size": 4
         },
         ".data": {
@@ -2404,7 +2445,7 @@
         },
         ".bss": {
           "address": 536872336,
-          "size": 44928
+          "size": 45104
         }
       },
       "ram_sections": {
@@ -2418,11 +2459,11 @@
         },
         ".bss": {
           "address": 536872336,
-          "size": 44928
+          "size": 45104
         }
       }
     },
-    "map_size_bytes": 46352
+    "map_size_bytes": 46528
   },
   "flash_layout": {
     "checks": {
@@ -2441,11 +2482,11 @@
       "flash_limit_bytes": 258048,
       "calibration_start": "0x0803f000",
       "calibration_end": "0x08040000",
-      "bin_bytes": 219660,
+      "bin_bytes": 224492,
       "symbols": {
         "__calibration_start": "0x0803f000",
         "__calibration_end": "0x08040000",
-        "_flash_end": "0x08036000"
+        "_flash_end": "0x08037000"
       },
       "load_segments": [
         {
@@ -2453,8 +2494,8 @@
           "offset": 65536,
           "vaddr": 134217728,
           "paddr": 134217728,
-          "filesz": 218236,
-          "memsz": 218236,
+          "filesz": 223068,
+          "memsz": 223068,
           "flags": "RWE",
           "align": 65536
         },
@@ -2462,17 +2503,17 @@
           "type": "LOAD",
           "offset": 327680,
           "vaddr": 536870912,
-          "paddr": 134435964,
+          "paddr": 134440796,
           "filesz": 1424,
-          "memsz": 46352,
+          "memsz": 46528,
           "flags": "RW",
           "align": 65536
         },
         {
           "type": "LOAD",
-          "offset": 46352,
-          "vaddr": 536917264,
-          "paddr": 134437388,
+          "offset": 46528,
+          "vaddr": 536917440,
+          "paddr": 134442220,
           "filesz": 0,
           "memsz": 2048,
           "flags": "RW",
@@ -2500,7 +2541,7 @@
     {
       "name": "elf_entry_and_reset_vector_match_reset_handler",
       "ok": true,
-      "detail": "elf_entry=0x0801a075 reset_vector=0x0801a075 Reset_Handler=0x0801a074"
+      "detail": "elf_entry=0x0801ad35 reset_vector=0x0801ad35 Reset_Handler=0x0801ad34"
     },
     {
       "name": "systick_handler_strong_unique_and_vectored",
@@ -2509,8 +2550,8 @@
         "strong_count": 1,
         "vector": {
           "index": 15,
-          "word": "0x08014905",
-          "address": "0x08014904",
+          "word": "0x080155c5",
+          "address": "0x080155c4",
           "thumb_bit": true,
           "resolved_symbols": [
             "OsTickHandler"
@@ -2527,7 +2568,7 @@
         "strong_definitions": [
           {
             "name": "USART1_IRQHandler",
-            "value": 134274241,
+            "value": 134277493,
             "size": 328,
             "type": "FUNC",
             "bind": "GLOBAL",
@@ -2539,8 +2580,8 @@
         "weak_definitions": [],
         "vector": {
           "index": 53,
-          "word": "0x0800dcc1",
-          "address": "0x0800dcc0",
+          "word": "0x0800e975",
+          "address": "0x0800e974",
           "thumb_bit": true,
           "resolved_symbols": [
             "USART1_IRQHandler"
@@ -2563,8 +2604,8 @@
             "weak_count": 0,
             "vector": {
               "index": 22,
-              "word": "0x08005c79",
-              "address": "0x08005c78",
+              "word": "0x08005e31",
+              "address": "0x08005e30",
               "thumb_bit": true,
               "resolved_symbols": [
                 "EXINT0_IRQHandler"
@@ -2582,8 +2623,8 @@
             "weak_count": 0,
             "vector": {
               "index": 24,
-              "word": "0x08005c3d",
-              "address": "0x08005c3c",
+              "word": "0x08005df5",
+              "address": "0x08005df4",
               "thumb_bit": true,
               "resolved_symbols": [
                 "EXINT2_IRQHandler"
@@ -2601,8 +2642,8 @@
             "weak_count": 0,
             "vector": {
               "index": 39,
-              "word": "0x08005cf5",
-              "address": "0x08005cf4",
+              "word": "0x08005db5",
+              "address": "0x08005db4",
               "thumb_bit": true,
               "resolved_symbols": [
                 "EXINT9_5_IRQHandler"
@@ -2620,8 +2661,8 @@
             "weak_count": 0,
             "vector": {
               "index": 56,
-              "word": "0x08005cb5",
-              "address": "0x08005cb4",
+              "word": "0x08005d75",
+              "address": "0x08005d74",
               "thumb_bit": true,
               "resolved_symbols": [
                 "EXINT15_10_IRQHandler"
@@ -2645,13 +2686,13 @@
           "__zinitcall_app_feature_RouteCarEntry"
         ],
         "expected": "__zinitcall_app_feature_RouteCarEntry",
-        "pointer_value": "0x08000209",
-        "function_address": "0x08000208",
+        "pointer_value": "0x08000249",
+        "function_address": "0x08000248",
         "route_entry_definitions": [
           {
             "name": "RouteCarEntry",
-            "value": 134218249,
-            "size": 212,
+            "value": 134218313,
+            "size": 460,
             "type": "FUNC",
             "bind": "GLOBAL",
             "vis": "DEFAULT",
@@ -2890,11 +2931,11 @@
       "ok": true,
       "detail": {
         "route_uart_board_init": {
-          "address": 134272752,
+          "address": 134276004,
           "type": "T"
         },
         "route_uart_putchar": {
-          "address": 134274192,
+          "address": 134277444,
           "type": "T"
         },
         "usart1_initialization_reference": true,
@@ -2985,24 +3026,35 @@
           "__stack_chk_fail"
         ],
         "route_car_entry_calls": [
+          "board_park_motors",
+          "board_led_set_mode",
           "__stack_chk_fail",
+          "route_car_resources_abort",
+          "route_car_debug_boot_init",
+          "route_car_debug_set_writer",
           "board_init",
+          "uart1_port_ensure_init",
+          "board_reset_flags",
+          "board_reset_reason",
+          "route_car_debug_record_board",
           "board_check_linker_heap",
           "route_car_budget_check",
+          "route_car_debug_stage_begin",
           "route_car_resources_init",
+          "route_car_debug_stage_end",
+          "route_car_debug_stage_end",
+          "route_car_debug_stage_begin",
           "route_car_modules_init",
+          "route_car_debug_stage_end",
+          "route_car_debug_stage_end",
           "board_led_set_mode",
           "route_car_resources_heap_snapshot",
           "sniprintf",
           "uart1_port_console_write",
-          "route_car_resources_start"
+          "route_car_resources_start",
+          "route_car_debug_boot_success"
         ],
-        "fail_safe_calls": [
-          "board_park_motors",
-          "board_led_set_mode",
-          "__stack_chk_fail",
-          "route_car_resources_abort"
-        ],
+        "fail_safe_calls": [],
         "early_park_reaches_motors": true,
         "park_motors_resets_eight_pins": true,
         "fail_safe_parks": true
@@ -3012,8 +3064,11 @@
       "name": "motor_driver_uses_cctrl_masks_and_no_oen_misuse",
       "ok": true,
       "detail": {
-        "source_oen_tokens": [],
-        "elf_oen_symbols": [],
+        "source_legacy_tokens": [],
+        "board_legacy_tokens": [],
+        "missing_tmr1_tokens": [],
+        "general_timer_oen_calls": [],
+        "has_tmr1_oen_symbol": true,
         "motor_functions": [
           "motor_driver_init",
           "motor_driver_ready",
@@ -3023,9 +3078,9 @@
           "motor_write_channel_pair"
         ],
         "required_cctrl_masks": [
-          "0x0011",
-          "0x1100",
-          "0x1111"
+          "0x0033",
+          "0x00c3",
+          "0x3300"
         ],
         "missing_cctrl_masks": []
       }
@@ -3081,9 +3136,9 @@
       "name": "flash_image_and_load_segments_within_252k",
       "ok": true,
       "detail": {
-        "bin_bytes": 219660,
+        "bin_bytes": 224492,
         "flash_limit_bytes": 258048,
-        "flash_end_symbol": "0x08036000",
+        "flash_end_symbol": "0x08037000",
         "out_of_bounds_load_segments": [],
         "out_of_bounds_sections": []
       }
@@ -3094,7 +3149,7 @@
       "detail": {
         "__calibration_start": "0x0803f000",
         "__calibration_end": "0x08040000",
-        "_flash_end": "0x08036000"
+        "_flash_end": "0x08037000"
       }
     },
     {
@@ -3123,26 +3178,26 @@
       "detail": {
         "start": "0x803f000",
         "end": "0x8040000",
-        "application_bytes": 219660
+        "application_bytes": 224492
       }
     },
     {
       "name": "heap_and_stack_linker_boundaries",
       "ok": true,
       "detail": {
-        "heap_start": 536918288,
+        "heap_start": 536918464,
         "heap_end": 536961024,
-        "heap_size": 42736,
-        "heap_length_symbol": 42736,
+        "heap_size": 42560,
+        "heap_length_symbol": 42560,
         "stack_limit": 536962048,
         "stack_end": 536969216,
         "estack": 536969216,
         "ram_base": 536870912,
         "ram_top": 536969216,
         "ram_size": 98304,
-        "static_ram_bytes": 46352,
+        "static_ram_bytes": 46528,
         "data_bytes": 1424,
-        "bss_bytes": 44928,
+        "bss_bytes": 45104,
         "stack_region_bytes": 7168,
         "gap_static_to_heap_bytes": 1024,
         "gap_heap_to_stack_bytes": 1024,
@@ -3170,9 +3225,9 @@
           "base": "0x08000000",
           "limit_bytes": 258048,
           "limit": "0x0803f000",
-          "flash_end_symbol": 134438912,
-          "bin_bytes": 219660,
-          "flash_used_bytes": 221184,
+          "flash_end_symbol": 134443008,
+          "bin_bytes": 224492,
+          "flash_used_bytes": 225280,
           "calibration_region": {
             "start": "0x0803f000",
             "end": "0x08040000",
@@ -3202,9 +3257,9 @@
           "top": "0x20018000",
           "size_bytes": 98304,
           "data_bytes": 1424,
-          "bss_bytes": 44928,
-          "static_bytes": 46352,
-          "heap_bytes": 42736,
+          "bss_bytes": 45104,
+          "static_bytes": 46528,
+          "heap_bytes": 42560,
           "stack_region_bytes": 7168,
           "accounted_bytes": 98304,
           "remaining_bytes": 0
@@ -3302,12 +3357,12 @@
       "name": "resource_table_exported_and_valid",
       "ok": true,
       "detail": {
-        "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_dnpk6tw5/resource_table.json",
+        "path": "/mnt/e/project_jetsonSmartCar/project/dist/.route_car_stage_yl3wz_eg/resource_table.json",
         "source_export": {
           "format": "json",
           "path": "/home/chest/ohos-route-car/vendor/hihope/route_car/demo/route_car/platform/route_car_resources.json",
           "relative_path": "platform/route_car_resources.json",
-          "sha256": "fd12d9365bed7b233da554efc05df5b38b34998db049e7aa144764b01294de6a",
+          "sha256": "2c7578ca9c35b1252363d2408c8f9bc2c19c3ce632a905587bca1c8ed2f3e283",
           "export_complete": true
         },
         "checks": {
@@ -3335,9 +3390,9 @@
           "duplicate_buffer_symbols": {},
           "invalid_buffer_layouts": [],
           "missing_buffer_symbols": [],
-          "registered_required_buffer_symbols": 114,
+          "registered_required_buffer_symbols": 116,
           "registered_optional_buffer_symbols": 2,
-          "registered_buffer_symbols": 116,
+          "registered_buffer_symbols": 118,
           "invalid_sizes": [],
           "duplicate_resources": [],
           "duplicate_pins": {},
@@ -3347,14 +3402,14 @@
           "missing_vectors": [],
           "missing_peripherals": [],
           "owners": {
-            "TMR2 CH1/CH2": "02",
-            "TMR2 CH3/CH4": "02",
             "TMR4 CH3/CH4": "02",
             "TMR9 CH1/CH2": "02",
-            "EXINT2 encoder M1": "02",
-            "EXINT0 encoder M2": "02",
-            "EXINT15_10 encoder M3": "02",
-            "EXINT9_5 encoder M4": "02",
+            "TMR2 CH1/CH2": "02",
+            "TMR1 CH1/CH2C": "02",
+            "EXINT15_10 encoder M1": "02",
+            "EXINT9_5 encoder M2": "02",
+            "EXINT2 encoder M3": "02",
+            "EXINT0 encoder M4": "02",
             "USART1": "01/03",
             "ADC2_IN4 MQ-2": "05",
             "ADC2_IN6 PM2.5": "05",
@@ -3405,7 +3460,9 @@
               "protocol_port_tx_messages",
               "sampling_state",
               "platform_state",
-              "platform_resources_state"
+              "platform_resources_state",
+              "protocol_debug_state",
+              "platform_debug_state"
             ],
             "peripheral_count": 15,
             "pin_count": 22,
@@ -3414,13 +3471,13 @@
           "static_budget_estimate": {
             "thread_stacks_bytes": 16384,
             "queue_storage_bytes": 3200,
-            "buffer_bytes": 24596,
-            "buffer_count": 22,
-            "buffer_symbol_count": 116,
-            "buffer_required_symbol_count": 114,
+            "buffer_bytes": 24804,
+            "buffer_count": 24,
+            "buffer_symbol_count": 118,
+            "buffer_required_symbol_count": 116,
             "buffer_optional_symbol_count": 2,
             "mutex_count": 4,
-            "static_total_bytes": 44180
+            "static_total_bytes": 44388
           }
         }
       }
@@ -3491,13 +3548,13 @@
       "ok": true,
       "detail": {
         "symbol_source": "elf_file_local_symbols",
-        "elf_entries_scanned": 422,
-        "elf_file_scopes": 93,
-        "declared_symbol_tokens": 116,
-        "declared_required_symbol_tokens": 114,
+        "elf_entries_scanned": 427,
+        "elf_file_scopes": 94,
+        "declared_symbol_tokens": 118,
+        "declared_required_symbol_tokens": 116,
         "declared_optional_symbol_tokens": 2,
-        "resolved_symbol_count": 115,
-        "resolved_required_symbol_count": 114,
+        "resolved_symbol_count": 117,
+        "resolved_required_symbol_count": 116,
         "resolved_optional_symbol_count": 1,
         "symbol_sizes": {
           "app/route_car_main.c:s_entry_called": 1,
@@ -3558,6 +3615,7 @@
           "platform/board_init.c:s_reset_flags": 4,
           "platform/calibration_persist.c:s_generation": 4,
           "platform/flash_store.c:s_io": 12,
+          "platform/route_car_debug.c:s_debug_state": 132,
           "platform/route_car_resources.c:s_state": 88,
           "sampling/sampling_service.c:s_busy": 1,
           "sampling/sampling_service.c:s_cancel_job_seq": 4,
@@ -3597,6 +3655,7 @@
           "serial/route_service.c:s_priority_len": 4,
           "serial/route_service.c:s_priority_line": 257,
           "serial/route_service.c:s_priority_state": 1,
+          "serial/route_service.c:s_protocol_debug": 36,
           "serial/route_service.c:s_result_replace_pending": 1,
           "serial/route_service.c:s_result_replace_run_id": 4,
           "serial/route_service.c:s_session": 8,
@@ -4180,7 +4239,7 @@
           "platform/calibration_persist.c:s_generation": {
             "elf_key": "calibration_persist.c:s_generation",
             "size": 4,
-            "address": "0x20007724",
+            "address": "0x200077ac",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4190,7 +4249,17 @@
           "platform/flash_store.c:s_io": {
             "elf_key": "flash_store.c:s_io",
             "size": 12,
-            "address": "0x20007718",
+            "address": "0x200077a0",
+            "type": "OBJECT",
+            "source": "elf_file_local_symbol",
+            "roles": [
+              "required"
+            ]
+          },
+          "platform/route_car_debug.c:s_debug_state": {
+            "elf_key": "route_car_debug.c:s_debug_state",
+            "size": 132,
+            "address": "0x200036c0",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4200,7 +4269,7 @@
           "platform/route_car_resources.c:s_state": {
             "elf_key": "route_car_resources.c:s_state",
             "size": 88,
-            "address": "0x200036c0",
+            "address": "0x20003748",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4210,7 +4279,7 @@
           "sampling/sampling_service.c:s_busy": {
             "elf_key": "sampling_service.c:s_busy",
             "size": 1,
-            "address": "0x200077ac",
+            "address": "0x20007834",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4220,7 +4289,7 @@
           "sampling/sampling_service.c:s_cancel_job_seq": {
             "elf_key": "sampling_service.c:s_cancel_job_seq",
             "size": 4,
-            "address": "0x20007730",
+            "address": "0x200077b8",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4230,7 +4299,7 @@
           "sampling/sampling_service.c:s_cancel_run_id": {
             "elf_key": "sampling_service.c:s_cancel_run_id",
             "size": 4,
-            "address": "0x2000772c",
+            "address": "0x200077b4",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4240,7 +4309,7 @@
           "sampling/sampling_service.c:s_cancel_valid": {
             "elf_key": "sampling_service.c:s_cancel_valid",
             "size": 1,
-            "address": "0x20007728",
+            "address": "0x200077b0",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4250,7 +4319,7 @@
           "sampling/sampling_service.c:s_diag": {
             "elf_key": "sampling_service.c:s_diag",
             "size": 116,
-            "address": "0x20007738",
+            "address": "0x200077c0",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4260,7 +4329,7 @@
           "sampling/sampling_service.c:s_initialized": {
             "elf_key": "sampling_service.c:s_initialized",
             "size": 1,
-            "address": "0x20007734",
+            "address": "0x200077bc",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4270,7 +4339,7 @@
           "sampling/sensor_adc.c:s_cpu_hz": {
             "elf_key": "sensor_adc.c:s_cpu_hz",
             "size": 4,
-            "address": "0x200077b0",
+            "address": "0x20007838",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4280,7 +4349,7 @@
           "sampling/sensor_adc.c:s_locked": {
             "elf_key": "sensor_adc.c:s_locked",
             "size": 1,
-            "address": "0x200077e1",
+            "address": "0x20007869",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4290,7 +4359,7 @@
           "sampling/sensor_adc.c:s_locked_channel": {
             "elf_key": "sensor_adc.c:s_locked_channel",
             "size": 1,
-            "address": "0x200077e2",
+            "address": "0x2000786a",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4300,7 +4369,7 @@
           "sampling/sensor_adc.c:s_ready": {
             "elf_key": "sensor_adc.c:s_ready",
             "size": 1,
-            "address": "0x200077e0",
+            "address": "0x20007868",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4310,7 +4379,7 @@
           "sampling/sensor_adc.c:s_session_budget_ms": {
             "elf_key": "sensor_adc.c:s_session_budget_ms",
             "size": 4,
-            "address": "0x200077e4",
+            "address": "0x2000786c",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4320,7 +4389,7 @@
           "sampling/sensor_adc.c:s_session_hz": {
             "elf_key": "sensor_adc.c:s_session_hz",
             "size": 4,
-            "address": "0x200077ec",
+            "address": "0x20007874",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4330,7 +4399,7 @@
           "sampling/sensor_adc.c:s_session_start_tick": {
             "elf_key": "sensor_adc.c:s_session_start_tick",
             "size": 4,
-            "address": "0x200077e8",
+            "address": "0x20007870",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4340,7 +4409,7 @@
           "sampling/sensor_adc.c:s_stats": {
             "elf_key": "sensor_adc.c:s_stats",
             "size": 40,
-            "address": "0x200077b8",
+            "address": "0x20007840",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4350,7 +4419,7 @@
           "sampling/sensor_adc.c:s_timer_ready": {
             "elf_key": "sensor_adc.c:s_timer_ready",
             "size": 1,
-            "address": "0x200077b4",
+            "address": "0x2000783c",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4360,7 +4429,7 @@
           "sampling/sensor_pm25.c:s_initialized": {
             "elf_key": "sensor_pm25.c:s_initialized",
             "size": 1,
-            "address": "0x200077f5",
+            "address": "0x2000787d",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4370,7 +4439,7 @@
           "serial/protocol_port.c:s_tx_control_msg": {
             "elf_key": "protocol_port.c:s_tx_control_msg",
             "size": 256,
-            "address": "0x200077f6",
+            "address": "0x2000787e",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4380,7 +4449,7 @@
           "serial/protocol_port.c:s_tx_telemetry_msg": {
             "elf_key": "protocol_port.c:s_tx_telemetry_msg",
             "size": 256,
-            "address": "0x200078f6",
+            "address": "0x2000797e",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4390,7 +4459,7 @@
           "serial/route_service.c:s_cache": {
             "elf_key": "route_service.c:s_cache",
             "size": 4448,
-            "address": "0x20008e4c",
+            "address": "0x20008efc",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4400,7 +4469,7 @@
           "serial/route_service.c:s_cache_next": {
             "elf_key": "route_service.c:s_cache_next",
             "size": 4,
-            "address": "0x200083ec",
+            "address": "0x20008498",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4410,7 +4479,7 @@
           "serial/route_service.c:s_deferred": {
             "elf_key": "route_service.c:s_deferred",
             "size": 1028,
-            "address": "0x20007db8",
+            "address": "0x20007e40",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4420,7 +4489,7 @@
           "serial/route_service.c:s_deferred_count": {
             "elf_key": "route_service.c:s_deferred_count",
             "size": 4,
-            "address": "0x20007d80",
+            "address": "0x20007e08",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4430,7 +4499,7 @@
           "serial/route_service.c:s_deferred_len": {
             "elf_key": "route_service.c:s_deferred_len",
             "size": 16,
-            "address": "0x200081bc",
+            "address": "0x20008244",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4440,7 +4509,7 @@
           "serial/route_service.c:s_fields": {
             "elf_key": "route_service.c:s_fields",
             "size": 640,
-            "address": "0x200079f8",
+            "address": "0x20007a80",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4450,7 +4519,7 @@
           "serial/route_service.c:s_frame": {
             "elf_key": "route_service.c:s_frame",
             "size": 257,
-            "address": "0x200083f0",
+            "address": "0x2000849c",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4460,7 +4529,7 @@
           "serial/route_service.c:s_have_telemetry_time": {
             "elf_key": "route_service.c:s_have_telemetry_time",
             "size": 1,
-            "address": "0x20008c50",
+            "address": "0x20008d00",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4470,7 +4539,7 @@
           "serial/route_service.c:s_high_water": {
             "elf_key": "route_service.c:s_high_water",
             "size": 4,
-            "address": "0x2000885c",
+            "address": "0x2000890c",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4480,7 +4549,7 @@
           "serial/route_service.c:s_input_body": {
             "elf_key": "route_service.c:s_input_body",
             "size": 256,
-            "address": "0x20007c78",
+            "address": "0x20007d00",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4490,7 +4559,7 @@
           "serial/route_service.c:s_last_result_run_id": {
             "elf_key": "route_service.c:s_last_result_run_id",
             "size": 4,
-            "address": "0x20008aa8",
+            "address": "0x20008b58",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4500,7 +4569,7 @@
           "serial/route_service.c:s_last_result_version": {
             "elf_key": "route_service.c:s_last_result_version",
             "size": 4,
-            "address": "0x20008aac",
+            "address": "0x20008b5c",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4510,7 +4579,7 @@
           "serial/route_service.c:s_last_telemetry_ms": {
             "elf_key": "route_service.c:s_last_telemetry_ms",
             "size": 4,
-            "address": "0x20008c54",
+            "address": "0x20008d04",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4520,7 +4589,7 @@
           "serial/route_service.c:s_parser": {
             "elf_key": "route_service.c:s_parser",
             "size": 276,
-            "address": "0x20008748",
+            "address": "0x200087f8",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4530,7 +4599,7 @@
           "serial/route_service.c:s_payload": {
             "elf_key": "route_service.c:s_payload",
             "size": 300,
-            "address": "0x200084f1",
+            "address": "0x2000859d",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4540,7 +4609,7 @@
           "serial/route_service.c:s_pending_persist": {
             "elf_key": "route_service.c:s_pending_persist",
             "size": 296,
-            "address": "0x20008620",
+            "address": "0x200086d0",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4550,7 +4619,7 @@
           "serial/route_service.c:s_pending_stops": {
             "elf_key": "route_service.c:s_pending_stops",
             "size": 576,
-            "address": "0x20008860",
+            "address": "0x20008910",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4560,7 +4629,7 @@
           "serial/route_service.c:s_priority_len": {
             "elf_key": "route_service.c:s_priority_len",
             "size": 4,
-            "address": "0x200082d0",
+            "address": "0x20008358",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4570,7 +4639,7 @@
           "serial/route_service.c:s_priority_line": {
             "elf_key": "route_service.c:s_priority_line",
             "size": 257,
-            "address": "0x200081cd",
+            "address": "0x20008255",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4580,7 +4649,17 @@
           "serial/route_service.c:s_priority_state": {
             "elf_key": "route_service.c:s_priority_state",
             "size": 1,
-            "address": "0x200081cc",
+            "address": "0x20008254",
+            "type": "OBJECT",
+            "source": "elf_file_local_symbol",
+            "roles": [
+              "required"
+            ]
+          },
+          "serial/route_service.c:s_protocol_debug": {
+            "elf_key": "route_service.c:s_protocol_debug",
+            "size": 36,
+            "address": "0x20008474",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4590,7 +4669,7 @@
           "serial/route_service.c:s_result_replace_pending": {
             "elf_key": "route_service.c:s_result_replace_pending",
             "size": 1,
-            "address": "0x20008aa0",
+            "address": "0x20008b50",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4600,7 +4679,7 @@
           "serial/route_service.c:s_result_replace_run_id": {
             "elf_key": "route_service.c:s_result_replace_run_id",
             "size": 4,
-            "address": "0x20008aa4",
+            "address": "0x20008b54",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4610,7 +4689,7 @@
           "serial/route_service.c:s_session": {
             "elf_key": "route_service.c:s_session",
             "size": 8,
-            "address": "0x20007d78",
+            "address": "0x20007e00",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4620,7 +4699,7 @@
           "serial/route_service.c:s_stats": {
             "elf_key": "route_service.c:s_stats",
             "size": 52,
-            "address": "0x20007d84",
+            "address": "0x20007e0c",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4640,7 +4719,7 @@
           "serial/route_service.c:s_tx": {
             "elf_key": "route_service.c:s_tx",
             "size": 280,
-            "address": "0x200082d4",
+            "address": "0x2000835c",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4650,7 +4729,7 @@
           "serial/route_service.c:s_tx_frame": {
             "elf_key": "route_service.c:s_tx_frame",
             "size": 257,
-            "address": "0x20008d48",
+            "address": "0x20008df8",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4660,7 +4739,7 @@
           "serial/route_service.c:s_tx_payload": {
             "elf_key": "route_service.c:s_tx_payload",
             "size": 240,
-            "address": "0x20008c58",
+            "address": "0x20008d08",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4670,7 +4749,7 @@
           "serial/uart1_port.c:s_initialized": {
             "elf_key": "uart1_port.c:s_initialized",
             "size": 1,
-            "address": "0x20009fac",
+            "address": "0x2000a05c",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4680,7 +4759,7 @@
           "serial/uart1_port.c:s_rx_head": {
             "elf_key": "uart1_port.c:s_rx_head",
             "size": 4,
-            "address": "0x20009fb0",
+            "address": "0x2000a060",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4690,7 +4769,7 @@
           "serial/uart1_port.c:s_rx_ring": {
             "elf_key": "uart1_port.c:s_rx_ring",
             "size": 1024,
-            "address": "0x2000a1f0",
+            "address": "0x2000a2a0",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4700,7 +4779,7 @@
           "serial/uart1_port.c:s_rx_tail": {
             "elf_key": "uart1_port.c:s_rx_tail",
             "size": 4,
-            "address": "0x20009fb4",
+            "address": "0x2000a064",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4710,7 +4789,7 @@
           "serial/uart1_port.c:s_stats": {
             "elf_key": "uart1_port.c:s_stats",
             "size": 40,
-            "address": "0x20009fc8",
+            "address": "0x2000a078",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4720,7 +4799,7 @@
           "serial/uart1_port.c:s_tx_head": {
             "elf_key": "uart1_port.c:s_tx_head",
             "size": 4,
-            "address": "0x20009fb8",
+            "address": "0x2000a068",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4730,7 +4809,7 @@
           "serial/uart1_port.c:s_tx_inflight": {
             "elf_key": "uart1_port.c:s_tx_inflight",
             "size": 4,
-            "address": "0x20009fc0",
+            "address": "0x2000a070",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4740,7 +4819,7 @@
           "serial/uart1_port.c:s_tx_ring": {
             "elf_key": "uart1_port.c:s_tx_ring",
             "size": 512,
-            "address": "0x20009ff0",
+            "address": "0x2000a0a0",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4750,7 +4829,7 @@
           "serial/uart1_port.c:s_tx_tail": {
             "elf_key": "uart1_port.c:s_tx_tail",
             "size": 4,
-            "address": "0x20009fbc",
+            "address": "0x2000a06c",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -4760,7 +4839,7 @@
           "serial/uart1_port.c:s_tx_writer_busy": {
             "elf_key": "uart1_port.c:s_tx_writer_busy",
             "size": 4,
-            "address": "0x20009fc4",
+            "address": "0x2000a074",
             "type": "OBJECT",
             "source": "elf_file_local_symbol",
             "roles": [
@@ -5032,13 +5111,33 @@
             "required_symbols_missing": [],
             "optional_symbols_present": [],
             "optional_symbols_absent": []
+          },
+          {
+            "name": "protocol_debug_state",
+            "bytes": 48,
+            "listed_symbol_bytes": 36,
+            "compiler_local_bytes": 0,
+            "slack_bytes": 12,
+            "required_symbols_missing": [],
+            "optional_symbols_present": [],
+            "optional_symbols_absent": []
+          },
+          {
+            "name": "platform_debug_state",
+            "bytes": 160,
+            "listed_symbol_bytes": 132,
+            "compiler_local_bytes": 0,
+            "slack_bytes": 28,
+            "required_symbols_missing": [],
+            "optional_symbols_present": [],
+            "optional_symbols_absent": []
           }
         ],
-        "listed_symbol_bytes_total": 24128,
+        "listed_symbol_bytes_total": 24296,
         "compiler_local_bytes_total": 416,
-        "effective_buffer_bytes_total": 24544,
-        "registered_buffer_bytes": 24596,
-        "map_static_ram_bytes": 46352,
+        "effective_buffer_bytes_total": 24712,
+        "registered_buffer_bytes": 24804,
+        "map_static_ram_bytes": 46528,
         "budget_check_pass": true,
         "budget_check": {
           "pass": true,
@@ -5271,10 +5370,30 @@
               "required_symbols_missing": [],
               "optional_symbols_present": [],
               "optional_symbols_absent": []
+            },
+            {
+              "name": "protocol_debug_state",
+              "bytes": 48,
+              "listed_symbol_bytes": 36,
+              "compiler_local_bytes": 0,
+              "slack_bytes": 12,
+              "required_symbols_missing": [],
+              "optional_symbols_present": [],
+              "optional_symbols_absent": []
+            },
+            {
+              "name": "platform_debug_state",
+              "bytes": 160,
+              "listed_symbol_bytes": 132,
+              "compiler_local_bytes": 0,
+              "slack_bytes": 28,
+              "required_symbols_missing": [],
+              "optional_symbols_present": [],
+              "optional_symbols_absent": []
             }
           ],
-          "listed_symbol_bytes_total": 24128,
-          "registered_buffer_bytes": 24596
+          "listed_symbol_bytes_total": 24296,
+          "registered_buffer_bytes": 24804
         }
       }
     },
@@ -5285,24 +5404,24 @@
         "declared": {
           "thread_stacks_bytes": 16384,
           "queue_storage_bytes": 3200,
-          "buffer_bytes": 24596,
-          "buffer_count": 22,
-          "buffer_symbol_count": 116,
-          "buffer_required_symbol_count": 114,
+          "buffer_bytes": 24804,
+          "buffer_count": 24,
+          "buffer_symbol_count": 118,
+          "buffer_required_symbol_count": 116,
           "buffer_optional_symbol_count": 2,
           "mutex_count": 4,
-          "static_total_bytes": 44180
+          "static_total_bytes": 44388
         },
         "map": {
           "flash_base": "0x08000000",
           "flash_limit": "0x0803f000",
           "flash_limit_bytes": 258048,
-          "flash_bin_bytes": 219660,
-          "flash_used_bytes": 221184,
-          "flash_end_symbol": 134438912,
+          "flash_bin_bytes": 224492,
+          "flash_used_bytes": 225280,
+          "flash_end_symbol": 134443008,
           "ram_base": "0x20000000",
           "ram_size_bytes": 98304,
-          "ram_static_bytes": 46352,
+          "ram_static_bytes": 46528,
           "ram_accounted_bytes": 98304,
           "flash_sections": {
             ".isr_vector": {
@@ -5311,42 +5430,42 @@
             },
             ".text": {
               "address": 134218128,
-              "size": 176172
+              "size": 179452
             },
             ".vfp11_veneer": {
-              "address": 134394300,
+              "address": 134397580,
               "size": 0
             },
             ".v4_bx": {
-              "address": 134394300,
+              "address": 134397580,
               "size": 0
             },
             ".iplt": {
-              "address": 134394300,
+              "address": 134397580,
               "size": 0
             },
             ".rodata": {
-              "address": 134394336,
-              "size": 41612
+              "address": 134397616,
+              "size": 43164
             },
             ".ARM": {
-              "address": 134435948,
+              "address": 134440780,
               "size": 8
             },
             ".rel.dyn": {
-              "address": 134435956,
+              "address": 134440788,
               "size": 0
             },
             ".preinit_array": {
-              "address": 134435956,
+              "address": 134440788,
               "size": 0
             },
             ".init_array": {
-              "address": 134435956,
+              "address": 134440788,
               "size": 4
             },
             ".fini_array": {
-              "address": 134435960,
+              "address": 134440792,
               "size": 4
             },
             ".data": {
@@ -5359,7 +5478,7 @@
             },
             ".bss": {
               "address": 536872336,
-              "size": 44928
+              "size": 45104
             }
           },
           "ram_sections": {
@@ -5373,11 +5492,11 @@
             },
             ".bss": {
               "address": 536872336,
-              "size": 44928
+              "size": 45104
             }
           }
         },
-        "map_size_bytes": 46352
+        "map_size_bytes": 46528
       }
     }
   ],

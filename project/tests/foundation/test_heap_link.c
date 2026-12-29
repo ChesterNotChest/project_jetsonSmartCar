@@ -38,7 +38,9 @@ int main(void)
     CHECK(stub_all_motor_pins_low());
     CHECK(board_led_mode() == BOARD_LED_MODE_FAULT);
     CHECK(board_led_is_on());
-    CHECK(stub_uart_tx_count() == 0U);
+    CHECK(stub_uart_tx_count() > 0U);
+    CHECK(stub_uart_tx_contains("[ROUTE_CAR] boot fail "));
+    CHECK(stub_uart_tx_contains("stage=heap error=HEAP_RANGE rc=-1 mask=0x00000000"));
     printf("PASS startup.bad_linker_heap_fails_safe\n");
     return 0;
 }

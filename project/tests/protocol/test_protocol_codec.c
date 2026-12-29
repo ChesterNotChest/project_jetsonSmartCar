@@ -21,6 +21,25 @@ static void test_status_frame_vector(void)
                                  "STATUS") == 0U);
 }
 
+static void test_full_width_session_vectors(void)
+{
+    char frame[300];
+    size_t len;
+
+    len = protocol_encode_frame(frame, sizeof(frame), 0U, 1U, "STATUS");
+    assert(len == strlen("@1|0000000000000000|1|STATUS|3689\n"));
+    assert(strcmp(frame, "@1|0000000000000000|1|STATUS|3689\n") == 0);
+
+    len = protocol_encode_frame(frame, sizeof(frame), 0xB04B2C47CD7AD728ULL,
+                                1U, "STATUS");
+    assert(len == strlen("@1|B04B2C47CD7AD728|1|STATUS|095D\n"));
+    assert(strcmp(frame, "@1|B04B2C47CD7AD728|1|STATUS|095D\n") == 0);
+
+    len = protocol_encode_frame(frame, sizeof(frame), UINT64_MAX, 1U, "STATUS");
+    assert(len == strlen("@1|FFFFFFFFFFFFFFFF|1|STATUS|8820\n"));
+    assert(strcmp(frame, "@1|FFFFFFFFFFFFFFFF|1|STATUS|8820\n") == 0);
+}
+
 static void test_parse_numbers(void)
 {
     uint32_t u = 0U;
@@ -73,6 +92,7 @@ int main(void)
 {
     test_crc_vector();
     test_status_frame_vector();
+    test_full_width_session_vectors();
     test_parse_numbers();
     test_session_and_length();
     puts("test_protocol_codec PASS");

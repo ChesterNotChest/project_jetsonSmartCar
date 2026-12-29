@@ -56,6 +56,151 @@ class AppFlowTests(TempEnvMixin, unittest.TestCase):
         return app, mcu
 
     # ------------------------------------------------------------------
+    def test_fault_button_recovers_without_upload_or_motion(self):
+        app, mcu = self.connected_app()
+        mcu.mission_state = "fault"
+        mcu.mission_fault = "WHEEL_NO_COUNT"
+        mcu.cal_calibrated = 0
+        app.controller.refresh_status()
+        self.assertTrue(app.wait_idle(5))
+        self.assertEqual(app.btn_save_execute.cget("text"), "清故障并检查")
+        transport = app.controller.client.transport
+        start = len(self.tx_decoded(transport))
+        app.btn_save_execute.invoke()
+        self.assertTrue(app.wait_idle(5))
+        self.assertIsNone(app.last_error, app.last_error)
+        self.assertEqual(app.btn_save_execute.cget("text"), "保存并执行")
+        self.assertEqual(app.controller.status.calibrated, 1)
+        self.assertEqual(app.controller.status.fault, "NONE")
+        frames = self.tx_decoded(transport)[start:]
+        self.assertEqual([f.fields[0] for f in frames if f.verb == "CALIBRATE"],
+                         ["CLEAR_FAULT", "CHECK", "GET"])
+        self.assertEqual({f.verb for f in frames}, {"CALIBRATE", "STATUS"})
+
+    def test_quarter_turn_buttons_are_independent_of_route_and_flash(self):
+        app, mcu = self.connected_app()
+        transport = app.controller.client.transport
+        original = app.route.copy()
+        for button, angle, label in ((app.btn_turn_left, 90000, "左转"), (app.btn_turn_right, -90000, "右转")):
+            start = len(self.tx_decoded(transport))
+            button.invoke()
+            self.assertTrue(app.wait_idle(5))
+            self.assertEqual(mcu.test.angle_target_mdeg, angle)
+            self.assertTrue(app.btn_save_execute.instate(["disabled"]))
+            self.assertTrue(app.btn_turn_right.instate(["disabled"]))
+            self.assertTrue(app.btn_stop_turn.instate(["!disabled"]))
+            mcu.advance(2250)
+            app.on_read_test_clicked()
+            self.assertTrue(app.wait_idle(5))
+            self.assertIn(label + "45.0°", app.turn_result_var.get())
+            mcu.advance(2250)
+            app.on_read_test_clicked()
+            self.assertTrue(app.wait_idle(5))
+            self.assertIn(label + "90.0°", app.turn_result_var.get())
+            self.assertTrue(app.btn_save_execute.instate(["!disabled"]))
+            frames = self.tx_decoded(transport)[start:]
+            self.assertEqual([f.fields for f in frames if f.fields[0] != "GET"],
+                             [("TURN_ANGLE", str(angle), "20000")])
+            self.assertTrue(all(f.verb == "CALIBRATE" for f in frames))
+            log = app.controller.session_log_path.read_text(encoding="utf8")
+            result = json.loads(log.rsplit("TEST_RESULT ", 1)[1].splitlines()[0])
+            self.assertEqual(result["target_deg"], angle / 1000)
+            self.assertEqual(result["samples"][-1][1], angle)
+            self.assertIn(2250, [row[0] for row in result["samples"]])
+        self.assertIsNone(mcu.flash)
+        self.assertEqual(app.route, original)
+
+    def test_trial_track_preserves_scales_and_saves_only_on_request(self):
+        app, mcu = self.connected_app()
+        transport = app.controller.client.transport
+        before = dict(mcu.cal["turn"])
+        start = len(self.tx_decoded(transport))
+        self.assertEqual(app.track_trial_var.get(), "680")
+        app.btn_trial_track.invoke()
+        self.assertTrue(app.wait_idle(5))
+        self.assertIsNone(app.last_error, app.last_error)
+        self.assertEqual(mcu.cal["turn"], dict(before, effective_track_mm=680))
+        self.assertEqual(app._build_safe_default_calibration().turn["effective_track_mm"], 680)
+        self.assertIn("680", app.track_current_var.get())
+        self.assertIsNone(mcu.flash)
+        frames = self.tx_decoded(transport)[start:]
+        self.assertEqual([f.fields[0] for f in frames if f.verb == "CALIBRATE"],
+                         ["GET", "SET_TURN", "GET", "CHECK", "GET"])
+        app.btn_save_flash.invoke()
+        self.assertTrue(app.wait_idle(5))
+        self.assertIsNotNone(mcu.flash)
+        self.assertEqual(mcu.flash["cal"]["turn"]["effective_track_mm"], 680)
+        app.track_trial_var.set("490")
+        app.btn_trial_track.invoke()
+        self.assertTrue(app.wait_idle(5))
+        self.assertEqual(mcu.cal["turn"]["effective_track_mm"], 490)
+        app.btn_load_flash.invoke()
+        self.assertTrue(app.wait_idle(5))
+        self.assertIn("680", app.track_current_var.get())
+        self.assertEqual(mcu.cal["turn"]["effective_track_mm"], 680)
+
+    def test_measured_degrees_update_only_once_per_turn(self):
+        app, mcu = self.connected_app()
+        for button, measured, target in ((app.btn_turn_left, "37.5", 480), (app.btn_turn_right, "96", 450)):
+            button.invoke()
+            self.assertTrue(app.wait_idle(5))
+            mcu.advance(4600)
+            app.on_read_test_clicked()
+            self.assertTrue(app.wait_idle(5))
+            self.assertTrue(app.btn_correct_turn.instate(["!disabled"]))
+            app.turn_measured_deg.set(measured)
+            app.btn_correct_turn.invoke()
+            self.assertTrue(app.wait_idle(5))
+            self.assertIsNone(app.last_error, app.last_error)
+            self.assertEqual(mcu.cal["turn"]["effective_track_mm"], target)
+            self.assertTrue(app.btn_correct_turn.instate(["disabled"]))
+            self.assertIsNone(mcu.flash)
+
+    def test_quarter_turn_stop_and_fault(self):
+        app, mcu = self.connected_app()
+        app.btn_turn_left.invoke()
+        self.assertTrue(app.wait_idle(5))
+        mcu.advance(1000)
+        app.btn_stop_turn.invoke()
+        self.assertTrue(app.wait_idle(5))
+        self.assertEqual(mcu.test.state, "ABORTED")
+        self.assertIn("已停止", app.turn_result_var.get())
+        mcu.mission_state = "fault"
+        mcu.mission_fault = "ENDPOINT_MISS"
+        app.controller.refresh_status()
+        self.assertTrue(app.wait_idle(5))
+        self.assertTrue(app.btn_turn_left.instate(["disabled"]))
+        self.assertTrue(app.btn_turn_right.instate(["disabled"]))
+        app.btn_save_execute.invoke()
+        self.assertTrue(app.wait_idle(5))
+        self.assertTrue(app.btn_turn_left.instate(["!disabled"]))
+
+    def test_usb_resume_keeps_route_and_honors_manual_disconnect(self):
+        app, mcu = self.connected_app()
+        app.route = make_route()
+        original = app.route.to_dict()
+        port = {"device": "COM9", "description": "mock USB", "hwid": "board"}
+        app._com_ports = [port]
+        with mock.patch.object(app.controller, "connect_port", side_effect=lambda _: app.controller.connect_mock(mcu)) as connect:
+            app.connect_port("COM9")
+            self.assertTrue(app.wait_idle(5))
+            app.controller._on_client_disconnect("removed")
+            self.assertTrue(app.wait_idle(5))
+            with mock.patch.object(app_module, "list_com_ports", return_value=[dict(port, hwid="other")]):
+                app._resume_usb()
+                self.assertEqual(connect.call_count, 1)
+            with mock.patch.object(app_module, "list_com_ports", return_value=[port]):
+                app._resume_usb()
+                self.assertTrue(app.wait_idle(5))
+                self.assertTrue(app.controller.bound)
+                self.assertEqual(connect.call_count, 2)
+                self.assertEqual(app.route.to_dict(), original)
+                self.assertFalse(any(f.verb in ("EXECUTE", "BEGIN") for f in self.tx_decoded(app.controller.client.transport)))
+                app.disconnect_serial()
+                app._resume_usb()
+                self.assertTrue(app.wait_idle(5))
+                self.assertEqual(connect.call_count, 2)
+
     def test_canvas_click_adds_point_with_rounding_and_rejects_invalid(self):
         app, _ = self.make_app()
         canvas = app.edit_canvas
@@ -139,17 +284,17 @@ class AppFlowTests(TempEnvMixin, unittest.TestCase):
         # Route parameters: invalid values reverted, valid update model/summary.
         app.speed_var.set("999")
         self.assertFalse(app.apply_route_speed())
-        self.assertEqual(app.route.speed_mm_s, 100)
-        self.assertEqual(app.speed_var.get(), "100")
+        self.assertEqual(app.route.speed_mm_s, 150)
+        self.assertEqual(app.speed_var.get(), "150")
         app.speed_var.set("abc")
         self.assertFalse(app.apply_route_speed())
-        self.assertEqual(app.route.speed_mm_s, 100)
-        self.assertEqual(app.speed_var.get(), "100")
-        self.assertTrue(app.set_route_parameter("speed_mm_s", 150))
         self.assertEqual(app.route.speed_mm_s, 150)
+        self.assertEqual(app.speed_var.get(), "150")
+        self.assertTrue(app.set_route_parameter("speed_mm_s", 120))
+        self.assertEqual(app.route.speed_mm_s, 120)
         app.turn_rate_var.set("4000")
         self.assertFalse(app.apply_route_turn_rate())
-        self.assertEqual(app.route.turn_rate_mdeg_s, 20000)
+        self.assertEqual(app.route.turn_rate_mdeg_s, 30000)
         self.assertTrue(app.set_route_parameter("turn_rate_mdeg_s", 25000))
         app.name_var.set("   ")
         self.assertFalse(app.apply_route_name())
@@ -461,6 +606,20 @@ class AppFlowTests(TempEnvMixin, unittest.TestCase):
         self.assertTrue(app.load_calibration_from_path(good))
         self.assertEqual(app.cal_path_var.get(), str(good))
         self.assertEqual(len(transport.tx_writes), before)
+
+    def test_debug_snapshot_export_and_status_probe(self):
+        app, _ = self.make_app()
+        frame = app.copy_status_probe()
+        self.assertEqual(decode_frame(frame).verb, "STATUS")
+        self.assertEqual(decode_frame(frame).session, "0000000000000000")
+        self.assertIn("STATUS 探测帧已复制", app.last_status_message)
+
+        target = self.tmp_dir / "diagnostics.json"
+        self.assertTrue(app.export_diagnostics_to_path(target))
+        snapshot = json.loads(target.read_text(encoding="utf-8"))
+        self.assertIn("exported_at", snapshot)
+        self.assertIn("expected_firmware", snapshot)
+        self.assertIn("serial_trace", snapshot)
 
 
 if __name__ == "__main__":

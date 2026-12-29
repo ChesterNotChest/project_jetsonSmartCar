@@ -6,7 +6,7 @@
   ],
   "exit_code": 0,
   "log": "evidence/host/integrated/interop.log",
-  "log_sha256": "a84b11d7087187f789fac378364baf75bad133215fefb7c1d588536840ccd35d",
+  "log_sha256": "b18ffbb90dae969a4f6f69dcf7374dd4b1b360e643e37ada3dac6b6f419b2c11",
   "python_test_suites": [
     9,
     6

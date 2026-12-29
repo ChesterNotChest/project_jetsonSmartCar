@@ -131,6 +131,12 @@ static int test_board_and_heap_helpers(void)
     CHECK(stub_clock_enabled(CRM_GPIOD_PERIPH_CLOCK));
     CHECK(stub_clock_enabled(CRM_GPIOE_PERIPH_CLOCK));
     CHECK(stub_all_motor_pins_low());
+    CHECK(stub_gpio_is_configured(GPIOE, GPIO_PINS_9));
+    CHECK(stub_gpio_is_configured(GPIOE, GPIO_PINS_10));
+    CHECK(stub_gpio_mode(GPIOE, GPIO_PINS_9) == GPIO_MODE_OUTPUT);
+    CHECK(stub_gpio_mode(GPIOE, GPIO_PINS_10) == GPIO_MODE_OUTPUT);
+    CHECK(!stub_gpio_is_configured(GPIOB, GPIO_PINS_10));
+    CHECK(!stub_gpio_is_configured(GPIOB, GPIO_PINS_11));
     /* PC8 startup state contributed by yggdts (origin/ls@960261d). */
     CHECK(stub_gpio_is_configured(GPIOC, GPIO_PINS_8));
     CHECK(stub_gpio_mode(GPIOC, GPIO_PINS_8) == GPIO_MODE_OUTPUT);
@@ -191,8 +197,9 @@ static int test_board_and_heap_helpers(void)
     }
     CHECK(board_led_is_on());
 
-    /* Park again after a motor input was driven high. */
+    /* Park again after motor inputs were driven high (including PE9/PE10). */
     gpio_bits_set(GPIOE, GPIO_PINS_6);
+    gpio_bits_set(GPIOE, GPIO_PINS_10);
     board_park_motors();
     CHECK(stub_all_motor_pins_low());
 
@@ -372,6 +379,8 @@ static int child_fail_create(void)
     osThreadAttr_t attr;
     osThreadFunc_t motion_entry;
     void *motion_arg;
+    char expected_log[96];
+    uint32_t tx_after_fail;
 
     stub_reset_all();
     stub_uart_set_auto_tx(1U);
@@ -391,6 +400,12 @@ static int child_fail_create(void)
     CHECK(board_led_mode() == BOARD_LED_MODE_FAULT);
     CHECK(board_led_is_on());
     CHECK(stub_gpio_level(GPIOC, GPIO_PINS_1));
+    snprintf(expected_log, sizeof(expected_log),
+             "stage=resources error=RESOURCE_INIT rc=-1 mask=0x%08lX",
+             (unsigned long)(1UL << expected_id));
+    CHECK(stub_uart_tx_contains("[ROUTE_CAR] boot fail"));
+    CHECK(stub_uart_tx_contains(expected_log));
+    tx_after_fail = stub_uart_tx_count();
 
     /* Repeated entry keeps failure state and creates nothing new. */
     RouteCarEntry();
@@ -399,6 +414,7 @@ static int child_fail_create(void)
     CHECK(route_car_resources_failed_mask() == (1UL << expected_id));
     CHECK(stub_all_motor_pins_low());
     CHECK(board_led_mode() == BOARD_LED_MODE_FAULT);
+    CHECK(stub_uart_tx_count() == tx_after_fail);
 
     if (k > 1U) {
         /* Motion thread exists; scheduler entry must stay in safe fault loop,
@@ -433,6 +449,12 @@ static int child_fail_module(void)
     uint32_t expected_calls = g_fail_index == 1 ? 1U :
                               g_fail_index == 4 ? 2U :
                               (uint32_t)g_fail_index + 1U;
+    static const char *const module_error[5] = {
+        "", "MOTION_INIT", "SERIAL_INIT", "SAMPLING_INIT", "CALIBRATION_INIT",
+    };
+    static const int module_rc[5] = {0, -2, -3, -4, -5};
+    char expected_log[96];
+    uint32_t tx_after_fail;
 
     stub_reset_all();
     stub_uart_set_auto_tx(1U);
@@ -448,14 +470,20 @@ static int child_fail_module(void)
     CHECK(route_car_resources_failed_mask() == 0U);
     CHECK(stub_os_create_calls() == 13U);
     CHECK(g_module_init_count == expected_calls);
-    CHECK(stub_uart_tx_count() == 0U);
+    CHECK(stub_uart_tx_count() > 0U);
+    snprintf(expected_log, sizeof(expected_log),
+             "stage=modules error=%s rc=%d mask=0x%08lX",
+             module_error[g_fail_index], module_rc[g_fail_index], 0UL);
+    CHECK(stub_uart_tx_contains("[ROUTE_CAR] boot fail"));
+    CHECK(stub_uart_tx_contains(expected_log));
+    tx_after_fail = stub_uart_tx_count();
     CHECK(stub_all_motor_pins_low());
     CHECK(board_led_mode() == BOARD_LED_MODE_FAULT);
     CHECK(board_led_is_on());
 
     CHECK(stub_os_thread(0U, &attr, &motion_entry, &motion_arg));
     CHECK(strcmp(attr.name, "motion") == 0);
-    gpio_bits_set(GPIOB, GPIO_PINS_11);
+    gpio_bits_set(GPIOE, GPIO_PINS_10);
     stub_os_reset_time_counters();
     {
         jmp_buf env;
@@ -470,7 +498,7 @@ static int child_fail_module(void)
     CHECK(board_led_mode() == BOARD_LED_MODE_FAULT);
     CHECK(board_led_is_on());
     CHECK(stub_os_create_calls() == 13U);
-    CHECK(stub_uart_tx_count() == 0U);
+    CHECK(stub_uart_tx_count() == tx_after_fail);
     return 0;
 }
 

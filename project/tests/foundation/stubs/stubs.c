@@ -246,10 +246,10 @@ bool stub_all_motor_pins_low(void)
         gpio_type *port;
         uint16_t pin;
     } pins[] = {
-        {GPIOA, GPIO_PINS_0}, {GPIOA, GPIO_PINS_1},
-        {GPIOB, GPIO_PINS_10}, {GPIOB, GPIO_PINS_11},
         {GPIOD, GPIO_PINS_14}, {GPIOD, GPIO_PINS_15},
         {GPIOE, GPIO_PINS_5}, {GPIOE, GPIO_PINS_6},
+        {GPIOA, GPIO_PINS_0}, {GPIOA, GPIO_PINS_1},
+        {GPIOE, GPIO_PINS_9}, {GPIOE, GPIO_PINS_10},
     };
     uint32_t i;
 

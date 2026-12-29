@@ -4,6 +4,7 @@
 
 #include "los_interrupt.h"
 
+tmr_type g_stub_tmr1;
 tmr_type g_stub_tmr2;
 tmr_type g_stub_tmr4;
 tmr_type g_stub_tmr9;
@@ -21,7 +22,8 @@ static stub_gpio_state_t g_gpio;
 static uint32_t g_clock_mask;
 static uint32_t g_remap_mask;
 static uint32_t g_exint_flags;
-static uint32_t g_tmr_corrupt_mask[3];
+static uint32_t g_tmr_corrupt_mask[4];
+static bool g_tmr_oen_corrupt[4];
 static uint32_t g_tmr_output_enable_calls;
 static bool g_nvic_enabled[64];
 static uint32_t g_nvic_priority[64];
@@ -76,6 +78,9 @@ static int tmr_index(tmr_type *tmr)
     if (tmr == TMR9) {
         return 2;
     }
+    if (tmr == TMR1) {
+        return 3;
+    }
     return -1;
 }
 
@@ -85,11 +90,13 @@ void stub_motion_reset_all(void)
     g_clock_mask = 0U;
     g_remap_mask = 0U;
     g_exint_flags = 0U;
+    memset(&g_stub_tmr1, 0, sizeof(g_stub_tmr1));
     memset(&g_stub_tmr2, 0, sizeof(g_stub_tmr2));
     memset(&g_stub_tmr4, 0, sizeof(g_stub_tmr4));
     memset(&g_stub_tmr9, 0, sizeof(g_stub_tmr9));
     memset(&g_stub_exint, 0, sizeof(g_stub_exint));
     memset(g_tmr_corrupt_mask, 0, sizeof(g_tmr_corrupt_mask));
+    memset(g_tmr_oen_corrupt, 0, sizeof(g_tmr_oen_corrupt));
     g_tmr_output_enable_calls = 0U;
     memset(g_nvic_enabled, 0, sizeof(g_nvic_enabled));
     memset(g_nvic_priority, 0, sizeof(g_nvic_priority));
@@ -364,6 +371,21 @@ void tmr_output_channel_config(tmr_type *tmr_x,
     } else {
         tmr_x->cctrl &= ~bit;
     }
+    if (tmr_output_struct->occ_output_state == TRUE) {
+        tmr_x->cctrl |= (bit << 2);
+    } else {
+        tmr_x->cctrl &= ~(bit << 2);
+    }
+    if (tmr_output_struct->oc_polarity == TMR_OUTPUT_ACTIVE_LOW) {
+        tmr_x->cctrl |= (bit << 1);
+    } else {
+        tmr_x->cctrl &= ~(bit << 1);
+    }
+    if (tmr_output_struct->occ_polarity == TMR_OUTPUT_ACTIVE_LOW) {
+        tmr_x->cctrl |= (bit << 3);
+    } else {
+        tmr_x->cctrl &= ~(bit << 3);
+    }
     tmr_x->cctrl &= ~g_tmr_corrupt_mask[idx];
 }
 
@@ -395,9 +417,14 @@ void tmr_counter_enable(tmr_type *tmr_x, confirm_state new_state)
 
 void tmr_output_enable(tmr_type *tmr_x, confirm_state new_state)
 {
-    (void)tmr_x;
-    (void)new_state;
+    int idx = tmr_index(tmr_x);
     g_tmr_output_enable_calls++;
+    if (tmr_x == NULL) {
+        return;
+    }
+    if (idx < 0 || !g_tmr_oen_corrupt[idx]) {
+        tmr_x->brk_bit.oen = (new_state == TRUE) ? 1U : 0U;
+    }
 }
 
 void stub_tmr_corrupt_cctrl(tmr_type *tmr, uint32_t clear_mask)
@@ -405,6 +432,14 @@ void stub_tmr_corrupt_cctrl(tmr_type *tmr, uint32_t clear_mask)
     int idx = tmr_index(tmr);
     if (idx >= 0) {
         g_tmr_corrupt_mask[idx] = clear_mask;
+    }
+}
+
+void stub_tmr_corrupt_oen(tmr_type *tmr)
+{
+    int idx = tmr_index(tmr);
+    if (idx >= 0) {
+        g_tmr_oen_corrupt[idx] = true;
     }
 }
 

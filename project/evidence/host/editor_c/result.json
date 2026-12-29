@@ -12,7 +12,7 @@
   ],
   "exit_code": 0,
   "log": "evidence/host/integrated/editor_c.log",
-  "log_sha256": "5abcc60fc9981d5d4a9bb76d1fc74d53df2c1f831436f7489377eb980349599f",
+  "log_sha256": "803e9a6667aa065a13cbc058f7e8d921df1938f0a2067af0110bd9a70783de31",
   "python_test_suites": [
     6
   ],

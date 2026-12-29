@@ -9,7 +9,8 @@
 #include "mission/route_store.h"
 
 #define MISSION_PI 3.14159265358979323846
-#define MISSION_TURN_ACCEL_DIV_MS 50U /* reach max rate in about 50 ms */
+#define MISSION_TURN_ACCEL_DIV_MS 150U
+#define MISSION_DRIVE_ACCEL_MM_S2 500U
 #define MISSION_DRIVE_DECEL_MM_S2 500.0
 
 typedef struct {
@@ -691,6 +692,11 @@ static void worker_step_drive(uint32_t now_ms, const mission_pose_t *pose,
     double lateral = fabs((double)seg->ux * py - (double)seg->uy * px);
     double remaining = (double)seg->distance_mm - along;
     int32_t speed_cmd = (int32_t)s_worker.route.speed_mm_s;
+    uint32_t elapsed_ms = now_ms - s_worker.subphase_start_ms;
+    uint32_t ramp = MISSION_SPEED_MIN_MM_S + elapsed_ms * MISSION_DRIVE_ACCEL_MM_S2 / 1000U;
+    if (ramp < (uint32_t)speed_cmd) {
+        speed_cmd = (int32_t)ramp;
+    }
 
     *progressed = false;
     if (dist_end <= (double)MISSION_POSITION_TOLERANCE_MM) {
@@ -911,6 +917,7 @@ static void worker_step_running(uint32_t now_ms, uint32_t dt_ms)
             }
             if (worker_settle_satisfied(now_ms)) {
                 s_worker.subphase = SUB_DRIVE;
+                s_worker.subphase_start_ms = now_ms;
                 s_worker.settle_tracking = false;
                 continue;
             }

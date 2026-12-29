@@ -63,14 +63,16 @@ static int test_motor_map_and_sign(void)
     stub_motion_reset_all();
     CHECK(motor_driver_init() == 0);
     wheel_map_apply_motor(map, motor_sign, logical);
-    CHECK(stub_tmr_channel_value(TMR2, TMR_SELECT_CHANNEL_1) == 200U);
-    CHECK(stub_tmr_channel_value(TMR2, TMR_SELECT_CHANNEL_2) == 0U);
-    CHECK(stub_tmr_channel_value(TMR2, TMR_SELECT_CHANNEL_3) == 100U);
-    CHECK(stub_tmr_channel_value(TMR2, TMR_SELECT_CHANNEL_4) == 0U);
-    CHECK(stub_tmr_channel_value(TMR4, TMR_SELECT_CHANNEL_3) == 400U);
+    /* M1=TMR4 CH3/CH4, M2=TMR9 CH1/CH2, M3=TMR2 CH1/CH2,
+     * M4=TMR1 CH1/CH2C (driven through C2DT). */
+    CHECK(stub_tmr_channel_value(TMR4, TMR_SELECT_CHANNEL_3) == 200U);
     CHECK(stub_tmr_channel_value(TMR4, TMR_SELECT_CHANNEL_4) == 0U);
-    CHECK(stub_tmr_channel_value(TMR9, TMR_SELECT_CHANNEL_1) == 300U);
+    CHECK(stub_tmr_channel_value(TMR9, TMR_SELECT_CHANNEL_1) == 100U);
     CHECK(stub_tmr_channel_value(TMR9, TMR_SELECT_CHANNEL_2) == 0U);
+    CHECK(stub_tmr_channel_value(TMR2, TMR_SELECT_CHANNEL_1) == 400U);
+    CHECK(stub_tmr_channel_value(TMR2, TMR_SELECT_CHANNEL_2) == 0U);
+    CHECK(stub_tmr_channel_value(TMR1, TMR_SELECT_CHANNEL_1) == 300U);
+    CHECK(stub_tmr_channel_value(TMR1, TMR_SELECT_CHANNEL_2) == 0U);
 
     /* Historical stop-wheel replacement: swap FL/FR changes M1/M2 only. */
     {
@@ -78,10 +80,14 @@ static int test_motor_map_and_sign(void)
         const int8_t signs[4] = {1, 1, 1, 1};
         const int32_t pulse[4] = {250, 0, 0, 0};
         wheel_map_apply_motor(swapped, signs, pulse);
+        CHECK(stub_tmr_channel_value(TMR4, TMR_SELECT_CHANNEL_3) == 0U);
+        CHECK(stub_tmr_channel_value(TMR4, TMR_SELECT_CHANNEL_4) == 0U);
+        CHECK(stub_tmr_channel_value(TMR9, TMR_SELECT_CHANNEL_1) == 250U);
+        CHECK(stub_tmr_channel_value(TMR9, TMR_SELECT_CHANNEL_2) == 0U);
         CHECK(stub_tmr_channel_value(TMR2, TMR_SELECT_CHANNEL_1) == 0U);
         CHECK(stub_tmr_channel_value(TMR2, TMR_SELECT_CHANNEL_2) == 0U);
-        CHECK(stub_tmr_channel_value(TMR2, TMR_SELECT_CHANNEL_3) == 250U);
-        CHECK(stub_tmr_channel_value(TMR2, TMR_SELECT_CHANNEL_4) == 0U);
+        CHECK(stub_tmr_channel_value(TMR1, TMR_SELECT_CHANNEL_1) == 0U);
+        CHECK(stub_tmr_channel_value(TMR1, TMR_SELECT_CHANNEL_2) == 0U);
     }
     return 0;
 }
@@ -96,10 +102,14 @@ static int test_invalid_map_stops(void)
     stub_motion_reset_all();
     CHECK(motor_driver_init() == 0);
     wheel_map_apply_motor(dup, signs, logical);
-    CHECK(stub_tmr_channel_value(TMR2, TMR_SELECT_CHANNEL_1) == 0U);
-    CHECK(stub_tmr_channel_value(TMR2, TMR_SELECT_CHANNEL_3) == 0U);
+    CHECK(stub_tmr_channel_value(TMR4, TMR_SELECT_CHANNEL_3) == 0U);
     CHECK(stub_tmr_channel_value(TMR4, TMR_SELECT_CHANNEL_4) == 0U);
     CHECK(stub_tmr_channel_value(TMR9, TMR_SELECT_CHANNEL_1) == 0U);
+    CHECK(stub_tmr_channel_value(TMR9, TMR_SELECT_CHANNEL_2) == 0U);
+    CHECK(stub_tmr_channel_value(TMR2, TMR_SELECT_CHANNEL_1) == 0U);
+    CHECK(stub_tmr_channel_value(TMR2, TMR_SELECT_CHANNEL_2) == 0U);
+    CHECK(stub_tmr_channel_value(TMR1, TMR_SELECT_CHANNEL_1) == 0U);
+    CHECK(stub_tmr_channel_value(TMR1, TMR_SELECT_CHANNEL_2) == 0U);
 
     wheel_map_motor_from_logical(dup, signs, logical, physical);
     CHECK(physical[0] == 0 && physical[1] == 0 &&

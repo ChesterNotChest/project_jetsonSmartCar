@@ -1,6 +1,8 @@
 from pathlib import Path
 import sys
 import unittest
+from unittest import mock
+import json
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _helpers import PROJECT_ROOT, TempEnvMixin, make_calibration, make_route  # noqa: F401
@@ -27,6 +29,21 @@ class ResultPagesTests(TempEnvMixin, unittest.TestCase):
         )
         self.assertTrue(outcome.accepted)
         return ctl, mcu, transport, outcome
+
+    def test_fault_result_records_affected_wheels_and_trace(self):
+        ctl, mcu, _, outcome = self.ready()
+        mcu.advance(30000)
+        snap = ctl.fetch_results(outcome.run_id)
+        snap.summary.fault = "WHEEL_NO_COUNT"
+        snap.summary.state = "fault"
+        with mock.patch.object(ctl, "_calibrate_send") as send, mock.patch(
+            "tools.route_editor.controller.parse_calibrate_ok", return_value=("GET", ("STALL", "6"))
+        ):
+            ctl._record_run(snap)
+            send.assert_called_once_with("GET", ["STALL"], stage="CALIBRATE.GET.STALL")
+        data = json.loads(ctl.session_log_path.with_suffix(f".run{snap.run_id}.json").read_text(encoding="utf8"))
+        self.assertEqual(data["stall_wheels"], ["FR", "RL"])
+        self.assertEqual(data["trace"], [point.to_dict() for point in snap.trace])
 
     def test_multipage_samples_and_trace_full_readback(self):
         route = many_sample_route(12, 60)

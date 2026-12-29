@@ -8,7 +8,7 @@
 
 `app/route_car_main.c` 中唯一的 `RouteCarEntry`（`APP_FEATURE_INIT`）按以下顺序执行：
 
-1. `board_init()`：使能 IOMUX 与 GPIOA/B/C/D/E 时钟，将八个电机输入 PA0/PA1（M1）、PB10/PB11（M2）、PD14/PD15（M3）、PE5/PE6（M4）先写低电平再配置为推挽输出，配置 PC1 为推挽输出并点亮待机状态，记录 CRM 复位标识。
+1. `board_init()`：使能 IOMUX 与 GPIOA/B/C/D/E 时钟，按 iCar id 顺序将八个电机输入 PD14/PD15（M1/id0）、PE5/PE6（M2/id1）、PA0/PA1（M3/id2）、PE9/PE10（M4/id3，TMR1 CH2C）先写低电平再配置为推挽输出，不再占用 PB10/PB11；配置 PC1 为推挽输出并点亮待机状态，记录 CRM 复位标识。
 2. `board_check_linker_heap()` 与 `route_car_budget_check(0)`：校验 `__heap_start < __heap_end <= __stack_limit < __stack_end <= 0x20018000`，并核对固定静态缓冲预算。
 3. `route_car_resources_init()`：按资源表顺序一次性创建四个线程、五个队列和四个互斥锁，记录失败位和堆快照。
 4. `route_car_modules_init()`：确保 USART1 已初始化，依次调用 `route_car_motion_init()`、`route_car_calibration_restore()`、`route_car_serial_init()`、`route_car_sampling_init()`；Flash 后端初始化和标定恢复在启动门打开前完成。
@@ -77,7 +77,7 @@ PC1 为高电平点亮。状态由 `board_led_set_mode()` 设置，运动线程�
 
 ## 硬件资源冲突表
 
-`route_car_resources.c` 中的硬件归属表通过 `route_car_hw_owner_table()` 导出，覆盖 TMR2 CH1–CH4（PA0/PA1、PB10/PB11）、TMR4 CH3/CH4（PD14/PD15）、TMR9 CH1/CH2（PE5/PE6）、四路 EXINT 编码器引脚与向量、USART1 PA9/PA10 与 `USART1_IRQHandler`、ADC2 CH4 PA4、ADC2 CH6 PA6、PC8、PC1、TMR3 与 SysTick/1000 Hz tick。EXINT 强向量由 02 编码器驱动提供，01 保留内核弱默认向量。
+`route_car_resources.c` 中的硬件归属表通过 `route_car_hw_owner_table()` 导出，覆盖 TMR4 CH3/CH4（PD14/PD15，M1/id0）、TMR9 CH1/CH2（PE5/PE6，M2/id1）、TMR2 CH1/CH2（PA0/PA1，M3/id2，默认映射且不使用 `TMR2_MUX_10`）、TMR1 CH1/CH2C（PE9/PE10，M4/id3，`TMR1_MUX_11`、主输出 OEN 与 CCTRL 0x00C3）、四路 EXINT 编码器引脚与向量（M1/id0=PB14/PB15 line14 `EXINT15_10_IRQHandler`、M2/id1=PB8/PB9 line8 `EXINT9_5_IRQHandler`、M3/id2=PA2/PA3 line2 `EXINT2_IRQHandler`、M4/id3=PB0/PB1 line0 `EXINT0_IRQHandler`，按已知 iCar.bin id0..id3 通道对修正）、USART1 PA9/PA10 与 `USART1_IRQHandler`、ADC2 CH4 PA4、ADC2 CH6 PA6、PC8、PC1、TMR3 与 SysTick/1000 Hz tick；PB10/PB11 及旧编码器 PB13/PB12 不再登记为当前占用。EXINT 强向量由 02 编码器驱动提供，01 保留内核弱默认向量。
 
 ## 主机验证
 

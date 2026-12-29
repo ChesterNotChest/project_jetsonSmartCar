@@ -30,7 +30,7 @@ typedef struct {
 #define GPIO_PINS_14 (0x4000U)
 #define GPIO_PINS_15 (0x8000U)
 
-#define TMR2_MUX_10 (1UL << 20)
+#define TMR1_MUX_11 (1UL << 19)
 #define TMR4_MUX    (1UL << 21)
 #define TMR9_MUX    (1UL << 22)
 

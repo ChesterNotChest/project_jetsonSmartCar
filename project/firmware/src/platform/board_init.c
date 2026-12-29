@@ -15,12 +15,12 @@ typedef struct {
     uint16_t pin;
 } board_pin_t;
 
-/* M1 PA0/PA1, M2 PB10/PB11, M3 PD14/PD15, M4 PE5/PE6. */
+/* M1/id0 PD14/PD15, M2/id1 PE5/PE6, M3/id2 PA0/PA1, M4/id3 PE9/PE10. */
 static const board_pin_t s_motor_pins[] = {
-    {GPIOA, GPIO_PINS_0}, {GPIOA, GPIO_PINS_1},
-    {GPIOB, GPIO_PINS_10}, {GPIOB, GPIO_PINS_11},
     {GPIOD, GPIO_PINS_14}, {GPIOD, GPIO_PINS_15},
     {GPIOE, GPIO_PINS_5}, {GPIOE, GPIO_PINS_6},
+    {GPIOA, GPIO_PINS_0}, {GPIOA, GPIO_PINS_1},
+    {GPIOE, GPIO_PINS_9}, {GPIOE, GPIO_PINS_10},
 };
 
 static board_led_mode_t s_led_mode = BOARD_LED_MODE_STANDBY;

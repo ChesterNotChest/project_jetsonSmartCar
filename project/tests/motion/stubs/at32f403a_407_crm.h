@@ -11,6 +11,7 @@ typedef uint32_t crm_periph_clock_type;
 #define CRM_GPIOC_PERIPH_CLOCK  (1UL << 3)
 #define CRM_GPIOD_PERIPH_CLOCK  (1UL << 4)
 #define CRM_GPIOE_PERIPH_CLOCK  (1UL << 5)
+#define CRM_TMR1_PERIPH_CLOCK   (1UL << 9)
 #define CRM_TMR2_PERIPH_CLOCK   (1UL << 10)
 #define CRM_TMR4_PERIPH_CLOCK   (1UL << 11)
 #define CRM_TMR9_PERIPH_CLOCK   (1UL << 12)

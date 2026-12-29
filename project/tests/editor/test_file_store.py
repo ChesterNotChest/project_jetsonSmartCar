@@ -114,6 +114,41 @@ class FileStoreTests(TempEnvMixin, unittest.TestCase):
             load_route(path)
         self.assertEqual(ctx.exception.code, "BAD_JSON")
 
+    def test_windows_reader_releases_state_during_replace(self):
+        store = RunStateStore(self.tmp_dir / "last_run.json")
+        state = store.load()
+        store.save(state)
+        state.route_id = 9
+        real_replace = os.replace
+        failures = [5, 32, 33]
+
+        def busy_then_replace(src, dst):
+            if failures:
+                exc = PermissionError("reader busy")
+                exc.winerror = failures.pop(0)
+                raise exc
+            return real_replace(src, dst)
+
+        with mock.patch("os.replace", side_effect=busy_then_replace) as replace:
+            store.save(state)
+        self.assertEqual(replace.call_count, 4)
+        self.assertEqual(len({call.args[0] for call in replace.call_args_list}), 1)
+        self.assertEqual(store.load().route_id, 9)
+
+    def test_persistent_access_denied_preserves_original(self):
+        store = RunStateStore(self.tmp_dir / "last_run.json")
+        state = store.load()
+        store.save(state)
+        state.route_id = 9
+        exc = PermissionError("denied")
+        exc.winerror = 5
+        with mock.patch("os.replace", side_effect=exc) as replace:
+            with self.assertRaises(RunStateError):
+                store.save(state)
+        self.assertEqual(replace.call_count, 6)
+        self.assertEqual(store.load().route_id, 0)
+        self.assertFalse(list(self.tmp_dir.glob("*.tmp")))
+
     def test_run_state_roundtrip_and_token_generation(self):
         store = RunStateStore(self.tmp_dir / "state" / "last_run.json")
         state = store.load()

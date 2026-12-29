@@ -23,20 +23,14 @@ static int setup_motion(uint32_t tick_hz, uint32_t start_tick)
 
 static int all_motor_outputs_low(void)
 {
-    tmr_channel_select_type ch[] = {
-        TMR_SELECT_CHANNEL_1, TMR_SELECT_CHANNEL_2,
-        TMR_SELECT_CHANNEL_3, TMR_SELECT_CHANNEL_4,
-    };
-    uint32_t i;
-    for (i = 0U; i < 4U; i++) {
-        if (stub_tmr_channel_value(TMR2, ch[i]) != 0U) {
-            return 0;
-        }
-    }
     if (stub_tmr_channel_value(TMR4, TMR_SELECT_CHANNEL_3) != 0U ||
         stub_tmr_channel_value(TMR4, TMR_SELECT_CHANNEL_4) != 0U ||
         stub_tmr_channel_value(TMR9, TMR_SELECT_CHANNEL_1) != 0U ||
-        stub_tmr_channel_value(TMR9, TMR_SELECT_CHANNEL_2) != 0U) {
+        stub_tmr_channel_value(TMR9, TMR_SELECT_CHANNEL_2) != 0U ||
+        stub_tmr_channel_value(TMR2, TMR_SELECT_CHANNEL_1) != 0U ||
+        stub_tmr_channel_value(TMR2, TMR_SELECT_CHANNEL_2) != 0U ||
+        stub_tmr_channel_value(TMR1, TMR_SELECT_CHANNEL_1) != 0U ||
+        stub_tmr_channel_value(TMR1, TMR_SELECT_CHANNEL_2) != 0U) {
         return 0;
     }
     return 1;

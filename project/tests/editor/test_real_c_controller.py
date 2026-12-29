@@ -263,6 +263,17 @@ class RealCControllerTests(unittest.TestCase):
             any("REQUEST_CONFLICT" in e.message for e in ctl2.get_log_entries())
         )
 
+    def test_trial_track_roundtrip_without_flash_write(self):
+        ctl = self.new_controller()
+        ctl.connect_transport(self.new_pipe(), port_label="REAL_C")
+        self.assertTrue(ctl.upload_calibration(make_cal(), save_flash=True).success)
+        before = self.flash.read_bytes()
+        self.assertEqual(ctl.trial_turn_track(480)["effective_track_mm"], 480)
+        self.assertEqual(ctl.read_turn_parameters()["effective_track_mm"], 480)
+        self.assertEqual(self.flash.read_bytes(), before)
+        self.assertEqual(ctl.calibration_load().calibrated, 1)
+        self.assertEqual(ctl.board_calibration["turn"]["effective_track_mm"], 200)
+
     def test_real_c_calibration_upload_sequence_save_diag_defaults_load(self):
         ctl = self.new_controller()
         transport = self.new_pipe()
