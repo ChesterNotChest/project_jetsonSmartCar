@@ -1,14 +1,15 @@
 /*
  * Course task 16 (motor) adaptation for the real course package.
  *
- * Mapping source: exp_2/task4/media/16.../image7.png (MCU-AT32F403A sheet)
- *   M1: PA0 / PA1   -> TMR2_CH1 / TMR2_CH2
- *   M2: PB10 / PB11 -> TMR2_CH3 / TMR2_CH4
- *   M3: PD14 / PD15 -> TMR4_CH3 / TMR4_CH4
- *   M4: PE5 / PE6   -> TMR9_CH1 / TMR9_CH2
+ * Mapping source: working iCar.bin firmware pin/channel analysis (2026-12-22)
+ *   M1 / iCar id0: PD15 / PD14 -> TMR4_CH4 / TMR4_CH3 (TMR4_MUX)
+ *   M2 / iCar id1: PE5  / PE6  -> TMR9_CH1 / TMR9_CH2 (TMR9_MUX)
+ *   M3 / iCar id2: PA1  / PA0  -> TMR2_CH2 / TMR2_CH1 (default, no TMR2_MUX)
+ *   M4 / iCar id3: PE10 / PE9  -> TMR1_CH2C / TMR1_CH1 (TMR1_MUX_11 + OEN)
  *
- * The tutorial code uses a different, partly contradictory mapping.  See
- * exp_2/task4/PIN_MAPPING_AND_ALGORITHM.md for the comparison table.
+ * PB10/PB11 are not motor PWM pins (iCar uses them as headlight GPIO); the
+ * older schematic-derived M2=TMR2_CH3/CH4 PB10/PB11 mapping is superseded.
+ * See exp_2/task4/PIN_MAPPING_AND_ALGORITHM.md for the comparison table.
  *
  * This code is compile-verified only.  It has NOT been run on the car.
  */
@@ -41,7 +42,8 @@ typedef enum {
 } Motor_ID;
 
 /*
- * Initialise clocks, GPIO alternate functions, remaps and three TMRs.
+ * Initialise clocks, GPIO alternate functions, remaps and four timers
+ * (TMR1/2/4/9; TMR1 is the advanced timer and uses its main-output OEN).
  * Returns 0 on success.  On failure the outputs are left in the low/coast
  * state and a NG line is printed; the caller must not start a drive thread.
  */

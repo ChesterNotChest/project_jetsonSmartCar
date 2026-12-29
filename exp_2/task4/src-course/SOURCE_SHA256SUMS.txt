@@ -1,4 +1,4 @@
-96d358354e2af61fc84911116a4095ba15c7cc61d2f8d7457e82273c6b365a5e  ./README.md
+105b21f7124442f041f0732c657c312baa64ae3bc4a6519dd6dafb03efb8bd88  ./README.md
 b72cebd9b99cef2acde0fc635278a49308834189b31aebec488d7910e3411f56  ./device/soc/artery/at32f4xx/bsp/bsp_encoder/BUILD.gn
 3acef5205760cb06faf5fe43bfa29b84f79944357b10ae72d3e2e501928f2bed  ./device/soc/artery/at32f4xx/bsp/bsp_encoder/bsp_encoder.c
 1146713475d12cea1fcff8c78543db552a9798e510cac58afc70ffc0b9351f01  ./device/soc/artery/at32f4xx/bsp/bsp_encoder/bsp_encoder.h
@@ -7,9 +7,9 @@ b72cebd9b99cef2acde0fc635278a49308834189b31aebec488d7910e3411f56  ./device/soc/a
 0016656cea473c48f19c165c2b529ea4eeb6e1ca59868fa460ff474ed25f3ee2  ./vendor/hihope/HIHOPE-HH-SLHSP104/demo/encoder/encoder_demo.c
 157a245f289ce9209bcc39e4863a7b3bf3872a310fccd1c10e834b0e0b596a72  ./vendor/hihope/HIHOPE-HH-SLHSP104/demo/encoder/encoder_demo_config.h
 5f3007e3126b5cb9b420f4a398e085b319f82cf7b16dbcf84afd58859fd10826  ./vendor/hihope/HIHOPE-HH-SLHSP104/demo/motor/BUILD.gn
-e72f9f2044d8e676f41a5cb36a9de4864efd44d1297dd3bb4900d1c1210a0d3e  ./vendor/hihope/HIHOPE-HH-SLHSP104/demo/motor/motor.c
-47d67afa25127bbe216951365b87c047af1e9e12a3c3d817bba3a76240568066  ./vendor/hihope/HIHOPE-HH-SLHSP104/demo/motor/motor.h
-2b2ff609c7c56dedc52c62513bc24505aa4707fa21c05a2ebd0d6d1b704ca0b7  ./vendor/hihope/HIHOPE-HH-SLHSP104/demo/motor/motor_demo.c
+aa6891232fcbd27aa2d4c3d28871be738fa3d45cb5c05805369ace64206648a5  ./vendor/hihope/HIHOPE-HH-SLHSP104/demo/motor/motor.c
+47d7e36eb300fe7a89b1c35675f8a4416d5421e823b8c22a26c2858b4a7d8d59  ./vendor/hihope/HIHOPE-HH-SLHSP104/demo/motor/motor.h
+c8164ce0bbdecc927ea3b772067eac5295b740ce068055e43b02c0418bcada62  ./vendor/hihope/HIHOPE-HH-SLHSP104/demo/motor/motor_demo.c
 0854471e8a55ac3f17a458791a38d126efacd29b81a3a6160c660351907d5c77  ./vendor/task4/course_encoder/BUILD.gn
 a99a944f02f33eba7ddcf7d2e25d929f16153162ab711791cb969a6bab733010  ./vendor/task4/course_encoder/config.json
 4baf16cb2142185cefb1530a9870a6274361f981d6bda38269b6f621480f1f41  ./vendor/task4/course_encoder/kernel_configs/debug.config

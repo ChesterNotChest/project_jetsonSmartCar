@@ -1,5 +1,13 @@
 # Task4 电机初始化 OEN 阻断修复记录
 
+> **历史说明（2026-12-22 更新）：** 本报告记录的 `course_motor_run.bin`/
+> `course_encoder_run.bin` 是按旧原理图映射（M2=TMR2 PB10/PB11、不使用 TMR1）
+> 编译的历史镜像；`motor_oen_fix.patch` 也只对应旧源码。`src-course/motor.c`
+> 现已按可工作 `iCar.bin` 修正为 TMR4/PD14–15、TMR9/PE5–6、TMR2/PA0–1、
+> TMR1 CH2C/CH1 PE10–PE9，并且只对高级定时器 TMR1 使用主输出 OEN；新映射与
+> 新构建需按 `PIN_MAPPING_AND_ALGORITHM.md` 与 openspec 的最新修正记录复核，
+> 不能再用旧 run 镜像或旧二进制校验直接代表修正后的引脚实现。
+
 ## 1. 问题与修复
 
 课程示例原有对 TMR2/4/9 的 `tmr_output_enable()` 调用（见
@@ -149,3 +157,15 @@ python3 /mnt/e/project_jetsonSmartCar/exp_2/task4/runfix/verify_run_firmware.py 
 - 未连接硬件、未打开串口、未烧录；`motor_init()` 的实际运行时成功仍需实板确认。
 - 本修复只针对 TMR2/4/9 的 OEN 误用；其他初始化失败（若有）需实板日志继续诊断。
 - 轮询日志的关中断时间与上一版相同；重日志下实时性仍需实板观察。
+
+## 7. 2026-12-22 iCar 引脚修正备注
+
+- iCar 实车通道：TMR4 CH4/CH3 PD15/PD14（id0）、TMR9 CH1/CH2 PE5/PE6（id1）、
+  TMR2 CH2/CH1 PA1/PA0（id2）、TMR1 CH2C/CH1 PE10/PE9（id3）；PB10/PB11 为
+  普通 GPIO（车头大灯），不启用 `TMR2_MUX_10`。
+- 新源码 `src-course/motor.c` 直接采用该映射：TMR1 使用 `TMR1_MUX_11`、CH1+CH2C
+  与主输出 OEN（CCTRL `0x41`）；TMR2/4/9 只校验 CCTRL 通道使能位
+  （`0x11`/`0x1100`/`0x11`），不再对 TMR2/4/9 调用 `tmr_output_enable` 或读取 OEN。
+- 旧 `motor_oen_fix.patch`、`verify_*_run.json` 与旧 run BIN 仍保留为历史证据；
+  本次 iCar 引脚/OEN 源码修正的差异补丁见 `runfix/motor_pin_mapping_fix.patch`；
+  未重新编译/烧录/串口操作；新映射构建与四轮实板验证仍待执行。

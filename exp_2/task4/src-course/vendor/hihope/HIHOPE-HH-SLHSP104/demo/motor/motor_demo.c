@@ -81,7 +81,7 @@ static void MotorEntry(void)
 {
     osThreadAttr_t attr = {0};
 
-    printf("[MOTOR] course task4 motor demo; schematic mapping; "
+    printf("[MOTOR] course task4 motor demo; iCar mapping; "
            "compile-verified only\n");
     if (motor_init() != 0) {
         printf("[MOTOR] motor_init NG; no thread created, outputs stopped\n");

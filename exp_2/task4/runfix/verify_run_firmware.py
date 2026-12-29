@@ -35,8 +35,8 @@ BOARD_H = "device/soc/artery/at32f4xx/liteos_m/include/at32f403a_407_board.h"
 TARGET_CONFIG = "device/soc/artery/at32f4xx/liteos_m/include/target_config.h"
 
 ORIGINAL_HASHES = {
-    MOTOR_C: "e72f9f2044d8e676f41a5cb36a9de4864efd44d1297dd3bb4900d1c1210a0d3e",
-    MOTOR_H: "47d67afa25127bbe216951365b87c047af1e9e12a3c3d817bba3a76240568066",
+    MOTOR_C: "aa6891232fcbd27aa2d4c3d28871be738fa3d45cb5c05805369ace64206648a5",
+    MOTOR_H: "47d7e36eb300fe7a89b1c35675f8a4416d5421e823b8c22a26c2858b4a7d8d59",
     ENCODER_C: "0016656cea473c48f19c165c2b529ea4eeb6e1ca59868fa460ff474ed25f3ee2",
     BSP_ENCODER_C: "3acef5205760cb06faf5fe43bfa29b84f79944357b10ae72d3e2e501928f2bed",
     BOARD_C: "c7af40edeb6fab73817799040a5e8749f6a9d784401c708d0965d5a888e0b948",
@@ -231,35 +231,40 @@ def main():
         r"\[r\d+, #32\]|;\s*0x20", new_verify))
     checks["new_verify_checks_channel_mask"] = (
         "ands" in new_verify and "cmp" in new_verify)
-    checks["new_tmr_init_has_no_tmr_output_enable_call"] = (
-        "tmr_output_enable" not in new_tmr_init)
+    checks["new_tmr_init_has_tmr1_oen_call"] = (
+        "tmr_output_enable" in new_tmr_init)
     checks["old_tmr_init_had_tmr_output_enable_calls"] = (
-        old_tmr_init.count("tmr_output_enable") >= 3)
+        old_tmr_init.count("tmr_output_enable") >= 1)
     checks["new_tmr_init_has_three_counter_enables"] = (
         new_tmr_init.count("tmr_counter_enable") >= 3)
-    checks["tmr_output_enable_symbol_absent"] = (
-        "tmr_output_enable" not in symbols)
+    checks["tmr_output_enable_symbol_present_for_tmr1"] = (
+        "tmr_output_enable" in symbols)
     checks["new_motor_init_uses_cctrl_masks"] = all(
         token in new_motor_init for token in
-        ["4369", "4352", "#17"])
-    checks["new_motor_init_calls_verify_three_times"] = (
-        new_motor_init.count("<motor_verify_timer>") == 3)
+        ["65", "4352", "#17"])
+    checks["new_motor_init_calls_verify_four_times"] = (
+        new_motor_init.count("<motor_verify_timer>") == 4)
 
-    checks["source_no_tmr_output_enable"] = (
-        "tmr_output_enable" not in motor_c)
-    checks["source_no_brk_oen"] = "brk_bit.oen" not in motor_c
+    checks["source_tmr_output_enable_only_tmr1"] = (
+        motor_c.count("tmr_output_enable(") == 1 and
+        "tmr_output_enable(TMR1, TRUE)" in motor_c)
+    checks["source_brk_oen_present_for_tmr1_only"] = (
+        motor_c.count("brk_bit.oen") == 1)
     checks["source_has_cctrl_check"] = (
         "tmr->cctrl" in motor_c and
         "(cctrl & channel_mask) != channel_mask" in motor_c)
     checks["source_has_channel_enable_masks"] = all(
         name in motor_c for name in
-        ["MOTOR_CCTRL_C1EN", "MOTOR_CCTRL_C2EN",
+        ["MOTOR_CCTRL_C1EN", "MOTOR_CCTRL_C2EN", "MOTOR_CCTRL_C2CEN",
          "MOTOR_CCTRL_C3EN", "MOTOR_CCTRL_C4EN"])
+    checks["source_uses_icar_pin_mapping"] = (
+        "TMR1_MUX_11" in motor_c and "TMR2_MUX_10" not in motor_c and
+        "PB10" not in motor_c)
     checks["source_output_channels_still_enabled"] = (
         motor_c.count("output.oc_output_state = TRUE;") == 1 and
         motor_c.count("tmr_output_channel_config(TMR") == 8)
     checks["source_counter_enable_count"] = (
-        motor_c.count("tmr_counter_enable(") == 3)
+        motor_c.count("tmr_counter_enable(") == 4)
 
     # ---- USART1 log path unchanged ---------------------------------------
     new_uart = dis["uart_print_init"]
@@ -362,8 +367,8 @@ def main():
         }
         serial_ok = serial_ok and actual == expected
     checks["usart1_fix_sources_unchanged"] = serial_ok
-    checks["motor_c_was_changed"] = (
-        digest(ROOT / MOTOR_C) != ORIGINAL_HASHES[MOTOR_C])
+    checks["motor_c_matches_corrected_source"] = (
+        digest(ROOT / MOTOR_C) == ORIGINAL_HASHES[MOTOR_C])
     checks["encoder_sources_unchanged"] = all(
         digest(ROOT / rel) == ORIGINAL_HASHES[rel]
         for rel in [ENCODER_C, BSP_ENCODER_C, MOTOR_H])
@@ -397,9 +402,9 @@ def main():
             "problem": "motor_verify_timer() read TMRx->brk_bit.oen (+0x44) "
                        "and motor_tmr_init() called tmr_output_enable() for "
                        "TMR2/4/9; these APIs only apply to TMR1/TMR8.",
-            "change": "removed the OEN write/read; verify PR/DIV/TMREN and "
-                      "the real CCTRL CxEN bits (TMR2 0x1111, TMR4 0x1100, "
-                      "TMR9 0x0011).",
+            "change": "iCar pin mapping (TMR4/TMR9/TMR2/TMR1) and TMR1-only OEN; "
+                      "verify PR/DIV/TMREN and CCTRL bits (TMR1 0x41, TMR2 0x11, "
+                      "TMR4 0x1100, TMR9 0x11).",
             "scope": "motor.c only; USART1 log and heapfix untouched.",
         },
         "image": {
@@ -431,7 +436,7 @@ def main():
         "notes": [
             "No hardware, serial, reset, erase or flash operation was performed.",
             "This is static ELF/source evidence; motor_init runtime success still needs a bench run.",
-            "TMR2/4/9 have no TMR1/8 BRK.OEN gate; CCTRL CxEN bits are the real output enables.",
+            "Only TMR1 uses BRK.OEN; TMR2/4/9 use CCTRL CxEN bits. PB10/PB11 are not motor pins.",
         ],
     }
 

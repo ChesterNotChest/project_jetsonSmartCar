@@ -1,5 +1,11 @@
 # 课程任务 4：电机与编码器固件交付报告
 
+> **2026-12-22 引脚修正：** 可工作 `iCar.bin` 的静态分析证实电机通道为
+> TMR4/PD14–15、TMR9/PE5–6、TMR2/PA0–1、TMR1/PE9–10（CH1+CH2C），PB10/PB11
+> 是普通 GPIO（车头大灯线索）而不是电机 PWM。本文 6.1/10 节中“以原理图为准、
+> M2=PB10/PB11、不使用 TMR1”的旧结论已被 `PIN_MAPPING_AND_ALGORITHM.md` 与
+> `src-course` 源码取代；正文历史数据保持原样，详见第 12 节。
+
 ## 1. 结论摘要
 
 > **2026-12-08 交付后更正：** 当前最新静态镜像是
@@ -195,7 +201,7 @@ python build.py --python-dir "$HOME/miniconda3/envs/jetson/bin" \
 
 完整表格和证据链见 [`PIN_MAPPING_AND_ALGORITHM.md`](PIN_MAPPING_AND_ALGORITHM.md)。最重要的差异：
 
-### 6.1 电机
+### 6.1 电机（2026-12-08 历史记录；已被第 12 节 iCar 修正取代）
 
 原理图（AT32F403A 第 3/6 页）给出：
 
@@ -392,7 +398,7 @@ python exp_2\task4\make_build_summary.py
 本轮完成了“用真实课程包 vendor/device 编译电机与编码器固件”的离线部分：
 
 - 两个产品均从真实课程包构建成功，产物、日志、源码、ELF/HEX/MAP、符号、哈希齐全；
-- 引脚以原理图为准，教程代码中的 M1/M2/M3 电机映射、M1/M2/M3 编码器映射和 TMR1_CH2C 问题已记录；
+- 引脚以原理图为准（2026-12-22 已按可工作 iCar 实车通道修正，见第 12 节），教程代码中的 M1/M2/M3 电机映射、M1/M2/M3 编码器映射和 TMR1_CH2C 问题已记录；
 - 中断路径按课程包实际的 `LOSCFG_USE_SYSTEM_DEFINED_INTERRUPT=0` 选择，并做了向量级静态校验；
 - 暂定算法（死区抬升、1232 计数、A==B 方向、实际 tick 速度）已明确标注为待实板标定；
 - 旧固件完整保留，`~/ohos` 未被修改，没有进行任何硬件操作。
@@ -429,3 +435,26 @@ python exp_2\task4\make_build_summary.py
 - **教程命名差异**：教程的 `main.c`/`ExampleEntry` 对应交付的
   `motor_demo.c`/`MotorEntry`；`User_main_task_create` 对应 `EncoderEntry`。
   这是文件/入口改名，不是目录不一致。
+
+## 12. 2026-12-22 iCar 引脚修正
+
+根据对可工作 `iCar.bin` 的 GPIO/IOMUX 与 CCR 路由静态分析（用户验证 iCar 能控制
+四轮；旧综合固件 FR→M2→PB10/PB11 实测闪车头大灯），四路电机通道修正为：
+
+| 逻辑编号 | iCar 编号 | 正脉冲 CCR（引脚） | 负脉冲 CCR（引脚） | TMR/通道与复用 |
+| --- | --- | --- | --- | --- |
+| M1 | id0 | TMR4 CCR4 → PD15 | TMR4 CCR3 → PD14 | TMR4 CH4/CH3；`TMR4_MUX` |
+| M2 | id1 | TMR9 CCR1 → PE5 | TMR9 CCR2 → PE6 | TMR9 CH1/CH2；`TMR9_MUX` |
+| M3 | id2 | TMR2 CCR2 → PA1 | TMR2 CCR1 → PA0 | TMR2 CH2/CH1；默认映射，无 `TMR2_MUX_10` |
+| M4 | id3 | TMR1 CCR2(CH2C) → PE10 | TMR1 CCR1 → PE9 | TMR1 CH2C/CH1；`TMR1_MUX_11` + TMR1 主输出 OEN |
+
+- PB10/PB11 移出电机映射，保留为待确认的灯类 GPIO 网络；不再启用 `TMR2_MUX_10`。
+- TMR1 是高级定时器：CCTRL `0x41`（C1EN+C2CEN）并启用 OEN；TMR2/4/9 只用
+  CCTRL 通道使能位校验（TMR2 `0x11`、TMR4 `0x1100`、TMR9 `0x11`），不得读取/
+  调用 BRK.OEN / `tmr_output_enable`。
+- `src-course` 的 `motor.c`/`motor.h`、`motor_demo.c` 与
+  `PIN_MAPPING_AND_ALGORITHM.md` 已更新；旧的 `course_motor*.bin` /
+  `course_encoder*.bin` 及 `runfix` 报告对应旧映射，作为历史产物原样保留，
+  不作为修正后引脚映射的验证依据。
+- 本次只做源码/文档静态修正；未重新编译、未烧录、未打开串口。修正后的四轮
+  实际响应、车头大灯是否不再闪、编码器对应关系仍需重新构建后按实板流程确认。
