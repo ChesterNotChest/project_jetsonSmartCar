@@ -7,30 +7,35 @@
 static void GPS_TASK(void *argument)
 {
     (void)argument;
+#if GPS_DEBUG
     uint32_t iterations = 0;
+#endif
 
     while (1)
     {
-        parseGpsBuffer();
-        printGpsBuffer();
+        for (unsigned int i = 0; i < GPS_QUEUE_DEPTH && Save_Data.isGetData; ++i)
+        {
+            parseGpsBuffer();
+            printGpsBuffer();
+        }
         gps_probe_step(100U);
+#if GPS_DEBUG
         if (++iterations % 20U == 0U) {
             gps_print_rx_status();
             printf("[GPS RX] PE7_level=%u\n",
                    (unsigned int)gpio_input_data_bit_read(GPIOE, GPIO_PINS_7));
         }
+#endif
         osDelay(100);
     }
 }
 
 static void GpsExampleEntry(void)
 {
-    printf("[GPS] build=rx-diag-4 UART7 PE7/RX PE8/TX passive-baud-probe\n");
     gps_probe_start();
-    clrStruct();
     printf("GPS START!\n");
 
-    osThreadAttr_t attr;
+    osThreadAttr_t attr = {0};
     attr.name = "GPS_TASK";
     attr.attr_bits = 0U;
     attr.cb_mem = NULL;

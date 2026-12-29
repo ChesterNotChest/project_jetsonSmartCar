@@ -168,7 +168,7 @@ void usart_data_transmit(usart_type *usart_x, uint16_t data)
     last_tx_data = data;
 }
 
-extern unsigned char GPSRX_BUFF[80];
+extern unsigned char GPSRX_BUFF[GPS_Buffer_Length];
 extern unsigned char GPSRX_LEN;
 
 static void feed_item(uint8_t byte, uint32_t flags)
@@ -203,7 +203,7 @@ static void feed_string(const char *s)
 }
 
 static const char valid_frame[] =
-    "$GNRMC,123519,A,4807.038,N,01131.000,E,022.4,084.4,230394,003.1,W*6A\r\n";
+    "$GNRMC,123519,A,4807.038,N,01131.000,E,022.4,084.4,230394,003.1,W*74\r\n";
 
 static void fill_prefixed_fields(void)
 {
@@ -261,7 +261,7 @@ static void test_valid_frame(void)
 static void test_invalid_status_frame(void)
 {
     static const char invalid_status[] =
-        "$GNRMC,123520,V,4807.038,N,01131.000,E,022.4,084.4,230394,003.1,W*6B\r\n";
+        "$GNRMC,123520,V,4807.038,N,01131.000,E,022.4,084.4,230394,003.1,W*69\r\n";
 
     clrStruct();
     CLR_Buf();
@@ -291,10 +291,10 @@ static void test_empty_fix_fields(void)
 
 static void test_short_frames(void)
 {
-    static const char short_missing_fields[] = "$GNRMC,123\r\n";
+    static const char short_missing_fields[] = "$GNRMC,123*49\r\n";
     static const char short_no_comma[] = "$GNRMC\r\n";
     static const char short_empty_status[] =
-        "$GNRMC,123519,,4807.038,N,01131.000,E,022.4,084.4,230394,003.1,W*6A\r\n";
+        "$GNRMC,123519,,4807.038,N,01131.000,E,022.4,084.4,230394,003.1,W*35\r\n";
 
     clrStruct();
     CLR_Buf();
@@ -339,7 +339,7 @@ static void test_long_frames(void)
     long_frame[181] = '\n';
     long_frame[182] = '\0';
     feed_string(long_frame);
-    assert(GPSRX_LEN < 80);
+    assert(GPSRX_LEN < GPS_Buffer_Length);
     assert(GPSRX_LEN == 0);
     assert(Save_Data.isGetData == 0);
     assert(Save_Data.isParseData == 0);
@@ -349,7 +349,7 @@ static void test_long_frames(void)
     {
         feed_byte((uint8_t)('A' + (i % 20)));
     }
-    assert(GPSRX_LEN < 80);
+    assert(GPSRX_LEN < GPS_Buffer_Length);
     CLR_Buf();
     assert(GPSRX_LEN == 0);
 
@@ -365,7 +365,7 @@ static void test_long_frames(void)
 static void test_long_field_bounds(void)
 {
     static const char long_utc_frame[] =
-        "$GNRMC,12345678901234567890,A,4807.038,N,01131.000,E\r\n";
+        "$GNRMC,12345678901234567890,A,4807.038,N,01131.000,E*2D\r\n";
 
     assert(strlen(long_utc_frame) < GPS_Buffer_Length);
     clrStruct();
@@ -507,6 +507,47 @@ static void test_baud_probe(void)
     printf("[PASS] GPS baud probe: error stream, partial reset, V lock, bounded no-lock\n");
 }
 
+static void test_report_stream(void)
+{
+    const char *gga = "$GNGGA,,,,,,0,00,99.99,,,,,,*56\r\n";
+    const char *gsv = "$GPGSV,1,1,00*79\r\n";
+    const char *waiting = "$GNRMC,,V,,,,,,,,,,N*4D\r\n";
+    gps_probe_start();
+    feed_string("$GNRMC,,V,,,,,,,,,,N*00\r\n");
+    assert(!Save_Data.isGetData);
+    feed_string(gga);
+    feed_string("$GNGSA,A,1,,,,,,,,,,,,,99.99,99.99,99.99*2E\r\n");
+    feed_string(gsv);
+    feed_string(waiting);
+    feed_string(valid_frame);
+    for (int i = 0; i < 5; ++i) {
+        assert(Save_Data.isGetData);
+        parseGpsBuffer();
+        assert(Save_Data.isParseData == (i >= 3));
+        if (i >= 3) assert(Save_Data.isUsefull == (i == 4));
+        printGpsBuffer();
+    }
+    assert(!Save_Data.isGetData);
+    gps_probe_step(100);
+    assert(gps_probe_locked() && gps_probe_baud() == 9600U);
+
+    for (unsigned int i = 0; i < GPS_QUEUE_DEPTH; ++i) feed_string(gsv);
+    gps_rx_stats_t stats;
+    gps_get_rx_stats(&stats);
+    assert(stats.overflows == 1);
+    for (unsigned int i = 0; i < GPS_QUEUE_DEPTH - 1; ++i) parseGpsBuffer();
+    assert(!Save_Data.isGetData);
+    feed_string(waiting);
+    parseGpsBuffer();
+    assert(Save_Data.isParseData && !Save_Data.isUsefull && !Save_Data.UTCTime[0]);
+    assert(!Save_Data.latitude[0] && !Save_Data.longitude[0]);
+    printGpsBuffer();
+    feed_string("$GNRMC,,X,,,,,,,,,,N*43\r\n");
+    parseGpsBuffer();
+    assert(!Save_Data.isParseData);
+    printf("[PASS] GPS mixed NMEA order, checksum, A/V and queue recovery\n");
+}
+
 int main(void)
 {
     gps_rx_stats_t before, after;
@@ -533,9 +574,12 @@ int main(void)
     assert(after.parity_errors >= 1);
     assert(after.noise_errors >= 1);
     assert(flag_clear_calls == 0);
+#if GPS_DEBUG
     gps_print_rx_status();
+#endif
     printf("[PASS] GPS RX diagnostics and IDLE interrupt configuration\n");
     test_baud_probe();
+    test_report_stream();
     printf("ALL GPS TESTS PASSED\n");
     return 0;
 }

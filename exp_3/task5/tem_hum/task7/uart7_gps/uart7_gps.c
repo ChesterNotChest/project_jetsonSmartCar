@@ -7,6 +7,12 @@
 #include "at32f403a_407_misc.h"
 #include "at32f403a_407_usart.h"
 
+#if GPS_DEBUG
+#define GPS_TRACE(...) printf(__VA_ARGS__)
+#else
+#define GPS_TRACE(...) ((void)0)
+#endif
+
 static volatile gps_rx_stats_t s_rx_stats;
 static const uint32_t s_bauds[] = {9600U, 38400U, 115200U, 4800U};
 static uint32_t s_probe_index, s_probe_ms, s_probe_good_base;
@@ -83,7 +89,7 @@ void gps_probe_start(void)
     s_probe_locked = s_probe_done = 0;
     uart7_init(s_bauds[0]);
     s_probe_good_base = s_rx_stats.checksum_frames;
-    printf("[GPS PROBE] baud=%lu 8N1 window=5000ms\n", (unsigned long)s_bauds[0]);
+    GPS_TRACE("[GPS PROBE] baud=%lu 8N1 window=5000ms\n", (unsigned long)s_bauds[0]);
 }
 
 uint32_t gps_probe_baud(void) { return s_bauds[s_probe_index]; }
@@ -94,7 +100,7 @@ void gps_probe_step(uint32_t elapsed_ms)
     if (s_probe_done) return;
     if (s_rx_stats.checksum_frames - s_probe_good_base >= 2U) {
         s_probe_done = s_probe_locked = 1;
-        printf("[GPS PROBE] locked baud=%lu checksum_frames>=2\n", (unsigned long)gps_probe_baud());
+        GPS_TRACE("[GPS PROBE] locked baud=%lu checksum_frames>=2\n", (unsigned long)gps_probe_baud());
         return;
     }
     s_probe_ms += elapsed_ms;
@@ -103,21 +109,35 @@ void gps_probe_step(uint32_t elapsed_ms)
     if (++s_probe_index == sizeof(s_bauds) / sizeof(s_bauds[0])) {
         s_probe_index--;
         s_probe_done = 1;
-        printf("[GPS PROBE] finished without lock; staying at baud=%lu\n", (unsigned long)gps_probe_baud());
+        GPS_TRACE("[GPS PROBE] finished without lock; staying at baud=%lu\n", (unsigned long)gps_probe_baud());
         return;
     }
     uart7_init(gps_probe_baud());
     s_probe_good_base = s_rx_stats.checksum_frames;
-    printf("[GPS PROBE] baud=%lu 8N1 window=5000ms\n", (unsigned long)gps_probe_baud());
+    GPS_TRACE("[GPS PROBE] baud=%lu 8N1 window=5000ms\n", (unsigned long)gps_probe_baud());
 }
 
 //串口7的中断函数
-#define GPSRX_LEN_MAX 80
+#define GPSRX_LEN_MAX GPS_Buffer_Length
 unsigned char GPSRX_BUFF[GPSRX_LEN_MAX];
 unsigned char GPSRX_LEN = 0;
 static unsigned char GPSRX_OVERFLOW = 0;
 
 _SaveData Save_Data;
+static char sentences[GPS_QUEUE_DEPTH][GPS_Buffer_Length];
+static volatile unsigned int read_index, write_index;
+
+static void queue_sentence(void)
+{
+    unsigned int next = (write_index + 1U) % GPS_QUEUE_DEPTH;
+    if (next == read_index) {
+        s_rx_stats.overflows++;
+        return;
+    }
+    memcpy(sentences[write_index], GPSRX_BUFF, GPSRX_LEN + 1U);
+    write_index = next;
+    Save_Data.isGetData = 1;
+}
 
 void UART7_IRQHandler(void)
 {
@@ -195,17 +215,9 @@ void UART7_IRQHandler(void)
 		s_rx_stats.lines++;
         if (!GPSRX_OVERFLOW && nmea_checksum_valid(GPSRX_BUFF, GPSRX_LEN)) {
             s_rx_stats.checksum_frames++;
+            if (memcmp(GPSRX_BUFF + 3, "RMC", 3) == 0) s_rx_stats.rmc_frames++;
+            queue_sentence();
         }
-		if (!GPSRX_OVERFLOW && GPSRX_LEN > 5 &&
-			GPSRX_BUFF[0] == '$' &&
-			GPSRX_BUFF[4] == 'M' && GPSRX_BUFF[5] == 'C' &&
-			GPSRX_LEN < GPS_Buffer_Length)
-		{
-			memset(Save_Data.GPS_Buffer, 0, GPS_Buffer_Length);
-			memcpy(Save_Data.GPS_Buffer, GPSRX_BUFF, GPSRX_LEN);
-			Save_Data.isGetData = 1;
-			s_rx_stats.rmc_frames++;
-		}
 		GPSRX_LEN = 0;
 		GPSRX_OVERFLOW = 0;
 		memset(GPSRX_BUFF, 0, GPSRX_LEN_MAX);
@@ -224,6 +236,7 @@ void gps_get_rx_stats(gps_rx_stats_t *stats)
     __set_PRIMASK(state);
 }
 
+#if GPS_DEBUG
 void gps_print_rx_status(void)
 {
     gps_rx_stats_t stats;
@@ -244,6 +257,7 @@ void gps_print_rx_status(void)
            (unsigned long)stats.parity_errors, (unsigned long)stats.noise_errors);
     printf("[GPS RX] first_bytes=%s\n", stats.sample_length ? sample : "none");
 }
+#endif
 
 //在GPS数据中，识别是否有想要的串口命令
 uint8_t Hand(char *a)                   
@@ -267,6 +281,7 @@ void CLR_Buf(void)
 //清除GPS结构体数据
 void clrStruct(void)
 {
+        read_index = write_index = 0;
         Save_Data.isGetData = 0;
         Save_Data.isParseData = 0;
         Save_Data.isUsefull = 0;
@@ -298,7 +313,7 @@ static int copyField(char *dst, size_t dstSize, const char *src, size_t len)
 //解析GPS发送过来的数据
 void parseGpsBuffer(void)
 {
-    char frame[GPS_Buffer_Length];
+    char *frame = Save_Data.GPS_Buffer;
     char utc[UTCTime_Length];
     char latitude[latitude_Length];
     char ns[N_S_Length];
@@ -315,8 +330,9 @@ void parseGpsBuffer(void)
     __disable_irq();
     if (Save_Data.isGetData)
     {
-        memcpy(frame, Save_Data.GPS_Buffer, sizeof(frame));
-        Save_Data.isGetData = 0;
+        memcpy(frame, sentences[read_index], GPS_Buffer_Length);
+        read_index = (read_index + 1U) % GPS_QUEUE_DEPTH;
+        Save_Data.isGetData = (read_index != write_index);
         have_data = 1;
     }
     __set_PRIMASK(irq_state);
@@ -326,9 +342,9 @@ void parseGpsBuffer(void)
         return;
     }
 
-    frame[sizeof(frame) - 1] = '\0';
-    printf("**************\r\n");
-    printf("%s\r\n", frame);
+    printf("%s", frame);
+    Save_Data.isParseData = 0;
+    if (memcmp(frame + 3, "RMC", 3) != 0) return;
 
     memset(utc, 0, sizeof(utc));
     memset(latitude, 0, sizeof(latitude));
@@ -386,7 +402,7 @@ void parseGpsBuffer(void)
                 copy_ret = copyField(utc, sizeof(utc), p, len);
                 break;
             case 2:
-                if (len != 1)
+                if (len != 1 || (*p != 'A' && *p != 'V'))
                 {
                     copy_ret = -1;
                 }
@@ -438,38 +454,17 @@ void parseGpsBuffer(void)
 //输出解析后的数据
 void printGpsBuffer(void)
 {
-	if (Save_Data.isParseData)
-	{
-		Save_Data.isParseData = 0;
-		printf("[GPS] status=%c\n", Save_Data.isUsefull ? 'A' : 'V');
-
-		printf("Save_Data.UTCTime = %s\r\n",
-               Save_Data.UTCTime[0] ? Save_Data.UTCTime : "waiting");
-
-		if (Save_Data.isUsefull)
-		{
-			Save_Data.isUsefull = 0;
-			// 串口显示纬度
-			printf("Save_Data.latitude = ");
-			printf("%s", Save_Data.latitude);
-
-			// 串口显示
-			printf("Save_Data.N_S = ");
-			printf("%s\r\n", Save_Data.N_S);
-
-			// 串口显示经度
-			printf("Save_Data.longitude = ");
-			printf("%s", Save_Data.longitude);
-			printf("\r\n");
-
-			// 串口显示
-			printf("Save_Data.E_W = ");
-			printf("%s", Save_Data.E_W);
-			printf("\r\n");
-		}
-		else
-		{
-			printf("GPS DATA is not usefull!\r\n");
-		}
-	}
+    if (!Save_Data.isParseData) return;
+    Save_Data.isParseData = 0;
+    printf("[GPS] status=%c\r\n", Save_Data.isUsefull ? 'A' : 'V');
+    printf("Save_Data.UTCTime = %s\r\n",
+           Save_Data.UTCTime[0] ? Save_Data.UTCTime : "waiting");
+    if (Save_Data.isUsefull)
+    {
+        Save_Data.isUsefull = 0;
+        printf("Save_Data.latitude = %s  Save_Data.N_S = %s\r\n",
+               Save_Data.latitude, Save_Data.N_S);
+        printf("Save_Data.longitude = %s  Save_Data.E_W = %s\r\n",
+               Save_Data.longitude, Save_Data.E_W);
+    }
 }

@@ -25,6 +25,12 @@ python3 exp_3/task5/build_ls.py
 
 第二版先开启 GPIO/I2C 时钟，固定 I2C1 默认映射，再在输入上拉模式下记录 PB6/PB7 电平。随后释放开漏输出，必要时发送最多 9 个 SCL 脉冲并尝试 STOP，再恢复 I2C 复用。`[I2C CLEAR] input` 是外设接管前的读数，`pulses` 行是清除后的读数。测试覆盖正常空闲、3 个时钟后释放、SDA 持续为低和 SCL 持续为低。
 
+## GPS 串口输出
+
+当前 `course_gps.bin` 在启动时打印 `GPS START!` 和任务创建结果。UART7 从 9600 bit/s 开始探测波特率，USART1 以 115200 bit/s、8N1 输出原始 NMEA 报文。RMC 状态为 A 时显示经纬度和方向，状态为 V 且 UTC 为空时显示 `waiting`。接收统计默认关闭，编译时定义 `GPS_DEBUG=1` 可启用诊断。
+
+历史固件按 BIN 的 SHA-256 前八位归档在 [firmware/versions](firmware/versions/)。其中 `4d34874e` 为第四版接收诊断固件，`250fc681` 为仅显示 RMC 的精简版。
+
 ## GPS 接收诊断
 
 `rx-diag-2` 保持 UART7 PE7/PE8、115200 配置。接收中断按 STS→DT 顺序读取并清除状态，记录 framing/overrun/parity/noise 错误。每约 2 秒输出接收量、有效字节、错误字节、换行数、RMC 帧数、溢出次数、错误计数和 PE7 电平。`first_bytes` 保留启动后最初 16 个字节的十六进制样本。

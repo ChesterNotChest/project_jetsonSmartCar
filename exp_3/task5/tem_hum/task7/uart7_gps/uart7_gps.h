@@ -11,10 +11,15 @@
 #include "at32f403a_407_gpio.h"
 #include "at32f403a_407_usart.h"
 
+#ifndef GPS_DEBUG
+#define GPS_DEBUG 0
+#endif
+
 #define recv_view 0 //回显接收的数据
 
 //定义数组长度
-#define GPS_Buffer_Length 80
+#define GPS_Buffer_Length 96
+#define GPS_QUEUE_DEPTH 12U
 #define UTCTime_Length 11
 #define latitude_Length 11
 #define N_S_Length 2
@@ -24,7 +29,7 @@
 typedef struct SaveData 
 {
         char GPS_Buffer[GPS_Buffer_Length];
-        char isGetData;                //是否获取到GPS数据
+        volatile char isGetData;                //是否获取到GPS数据
         char isParseData;        //是否解析完成
         char UTCTime[UTCTime_Length];                //UTC时间
         char latitude[latitude_Length];                //纬度
@@ -44,7 +49,9 @@ typedef struct {
     uint32_t sample_length;
 } gps_rx_stats_t;
 void gps_get_rx_stats(gps_rx_stats_t *stats);
+#if GPS_DEBUG
 void gps_print_rx_status(void);
+#endif
 void gps_probe_start(void);
 void gps_probe_step(uint32_t elapsed_ms);
 uint32_t gps_probe_baud(void);
