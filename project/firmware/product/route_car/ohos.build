@@ -1,0 +1,10 @@
+{
+  "parts": {
+    "product_route_car": {
+      "module_list": [
+        "//vendor/hihope/route_car:route_car"
+      ]
+    }
+  },
+  "subsystem": "product_route_car"
+}

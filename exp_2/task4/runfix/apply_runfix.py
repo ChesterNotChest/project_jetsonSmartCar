@@ -6,6 +6,10 @@ per-channel CxEN bits in CCTRL; BRK.OEN (offset +0x44) is only meaningful for
 the advanced timers TMR1/TMR8 and reads back as 0 on these timers.  The old
 verification therefore rejected every valid motor_init().
 
+2026-12-22 note: src-course/motor.c now includes the iCar pin remap
+(TMR4/TMR9/TMR2/TMR1) and the TMR1-only OEN rule; this script is kept for
+the historical 2026-12-08 serial tree and becomes a no-op on the new source.
+
 This script changes only motor.c:
   * drops the three tmr_output_enable(TMR2/4/9, TRUE) calls;
   * verifies PR/DIV/TMREN and the real CxEN bits in CCTRL instead of OEN.
@@ -109,6 +113,11 @@ def main():
     if "ohos-task4-serial" not in str(ROOT):
         raise SystemExit("refusing unexpected tree: " + str(ROOT))
     source = MOTOR_C.read_text(encoding="utf-8")
+    # 2026-12-22: src-course already carries the iCar pin mapping and the
+    # TMR1-only OEN rule; this legacy OEN-only patch step becomes a no-op.
+    if "MOTOR_CCTRL_C2CEN" in source and "TMR1_MUX_11" in source:
+        print("already fixed (iCar pin mapping + TMR1-only OEN in src-course)")
+        return 0
     if "tmr_output_enable" not in source and "brk_bit.oen" not in source:
         print("already fixed")
         return 0

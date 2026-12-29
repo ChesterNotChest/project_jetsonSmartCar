@@ -1,0 +1,32 @@
+# route_car 独立产品：单一应用入口、单一链接链。
+#
+# 布局镜像课程真实产品 vendor/hihope/HIHOPE-HH-SLHSP104/（at32f4xxx_firmware
+# 模板对 explicit_libs 使用 --whole-archive，保证 uart1_port / exint_stubs 等
+# 强符号 ISR 不会被归档丢弃）。课程 demo 静态库（led_demo 等）不链接。
+import("//device/soc/artery/at32f4xx/util/util.gni")
+
+# 定义一个名为 "route_car" 的固件构建目标，表示为特定硬件（AT32F4 系列微控制器）构建固件
+at32f4xxx_firmware("route_car") {
+  # 显式列出需要链接的库，这些库会在固件构建过程中被包含
+  explicit_libs = [
+    "bootstrap",
+    "broadcast",
+    #"hctest",
+    #"module_ActsUtilsFileTest",
+    #"module_ActsDfxFuncTest",
+    #"module_ActsHieventLiteTest",
+    #"module_ActsUpdaterFuncTest",
+    #"module_ActsBootstrapTest",
+    #"module_ActsParameterTest",
+    #"module_ActsSamgrTest",
+    #"module_ActsHuksHalFunctionTest"
+  ]
+  # 定义该固件的构建依赖项，表示构建过程中需要依赖的其他模块
+  deps = [ "//build/lite:ohos" ]
+
+  # demo_group：唯一应用静态库 route_car_app（whole-archive 链接）
+  deps += [ "demo:demo_group" ]
+  explicit_libs += [
+    "route_car_app",
+  ]
+}

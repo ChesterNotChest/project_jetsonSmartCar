@@ -29,13 +29,13 @@ static void encoder_edge(uint32_t line, gpio_type *port,
 static void EncoderLine0(ENCODER_IRQ_ARGUMENT)
 {
     ENCODER_IRQ_UNUSED;
-    encoder_edge(EXINT_LINE_0, GPIOB, GPIO_PINS_0, GPIO_PINS_1, MOTOR_ID_M3);
+    encoder_edge(EXINT_LINE_0, GPIOB, GPIO_PINS_0, GPIO_PINS_1, MOTOR_ID_M2);
 }
 
 static void EncoderLine2(ENCODER_IRQ_ARGUMENT)
 {
     ENCODER_IRQ_UNUSED;
-    encoder_edge(EXINT_LINE_2, GPIOA, GPIO_PINS_2, GPIO_PINS_3, MOTOR_ID_M2);
+    encoder_edge(EXINT_LINE_2, GPIOA, GPIO_PINS_2, GPIO_PINS_3, MOTOR_ID_M1);
 }
 
 static void EncoderLine9(ENCODER_IRQ_ARGUMENT)
@@ -44,10 +44,10 @@ static void EncoderLine9(ENCODER_IRQ_ARGUMENT)
     encoder_edge(EXINT_LINE_9, GPIOB, GPIO_PINS_9, GPIO_PINS_8, MOTOR_ID_M4);
 }
 
-static void EncoderLine14(ENCODER_IRQ_ARGUMENT)
+static void EncoderLine13(ENCODER_IRQ_ARGUMENT)
 {
     ENCODER_IRQ_UNUSED;
-    encoder_edge(EXINT_LINE_14, GPIOB, GPIO_PINS_14, GPIO_PINS_15, MOTOR_ID_M1);
+    encoder_edge(EXINT_LINE_13, GPIOB, GPIO_PINS_13, GPIO_PINS_12, MOTOR_ID_M3);
 }
 
 static int encoder_init(void)
@@ -63,21 +63,21 @@ static int encoder_init(void)
     gpio_configuration.gpio_pins = GPIO_PINS_2 | GPIO_PINS_3;
     gpio_init(GPIOA, &gpio_configuration);
     gpio_configuration.gpio_pins = GPIO_PINS_0 | GPIO_PINS_1 | GPIO_PINS_8 |
-        GPIO_PINS_9 | GPIO_PINS_14 | GPIO_PINS_15;
+        GPIO_PINS_9 | GPIO_PINS_12 | GPIO_PINS_13;
     gpio_init(GPIOB, &gpio_configuration);
     gpio_exint_line_config(GPIO_PORT_SOURCE_GPIOB, GPIO_PINS_SOURCE0);
     gpio_exint_line_config(GPIO_PORT_SOURCE_GPIOA, GPIO_PINS_SOURCE2);
     gpio_exint_line_config(GPIO_PORT_SOURCE_GPIOB, GPIO_PINS_SOURCE9);
-    gpio_exint_line_config(GPIO_PORT_SOURCE_GPIOB, GPIO_PINS_SOURCE14);
+    gpio_exint_line_config(GPIO_PORT_SOURCE_GPIOB, GPIO_PINS_SOURCE13);
     exint_default_para_init(&interrupt_configuration);
-    interrupt_configuration.line_select = EXINT_LINE_0 | EXINT_LINE_2 | EXINT_LINE_9 | EXINT_LINE_14;
+    interrupt_configuration.line_select = EXINT_LINE_0 | EXINT_LINE_2 | EXINT_LINE_9 | EXINT_LINE_13;
     interrupt_configuration.line_enable = FALSE;
     exint_init(&interrupt_configuration);
     exint_flag_clear(interrupt_configuration.line_select);
     if (LOS_HwiCreate(EXINT0_IRQn, 5, 0, EncoderLine0, NULL) != 0 ||
         LOS_HwiCreate(EXINT2_IRQn, 5, 0, EncoderLine2, NULL) != 0 ||
         LOS_HwiCreate(EXINT9_5_IRQn, 5, 0, EncoderLine9, NULL) != 0 ||
-        LOS_HwiCreate(EXINT15_10_IRQn, 5, 0, EncoderLine14, NULL) != 0) {
+        LOS_HwiCreate(EXINT15_10_IRQn, 5, 0, EncoderLine13, NULL) != 0) {
         printf("encoder interrupt registration NG; motors remain uninitialized\n");
         return 0;
     }

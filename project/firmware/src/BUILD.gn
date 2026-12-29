@@ -1,0 +1,31 @@
+# route_car_app：唯一应用静态库。
+# 由产品 BUILD.gn 通过 at32f4xxx_firmware 模板 whole-archive 链接，
+# 保证 USART1_IRQHandler 与四个 EXINT 强符号 ISR 不被归档丢弃。
+# 布局镜像课程 demo（led_demo）的 static_library 写法；不含任何课程 demo 源。
+static_library("route_car_app") {
+  sources = [
+    "app/route_car_main.c",
+    "platform/board_init.c",
+    "platform/route_car_resources.c",
+    "platform/exint_stubs.c",
+    "serial/uart1_port.c",
+  ]
+
+  include_dirs = [
+    # OHOS 3.2-Release/4.0-Release（课程 demo 相同配置）
+    "//commonlibrary/utils_lite/include",
+    "//kernel/liteos_m/kal/cmsis",
+    "//base/iothardware/peripheral/interfaces/inner_api",
+    # 应用自身目录（交叉编译时 gcc 只隐式搜索各源文件所在目录）
+    ".",
+    "platform",
+    "serial",
+  ]
+
+  cflags = [
+    "-Wall",
+    "-Wextra",
+    "-Werror=implicit-function-declaration",
+    "-Werror=return-type",
+  ]
+}

@@ -1,6 +1,6 @@
 # 工作状态总览（事后归类）
 
-> 2026-12-08 事后归类：按真实构建、用户实板现象和串口会话整理；本文只记录已保存证据。
+> 2026-12-08 事后归类：按真实构建、用户实板现象和串口会话整理；本文只记录已保存证据。2026-12-22 增补 task4 iCar 引脚修正（源码/文档静态更新，未重编/未烧录）。
 
 ## 0. 状态标记
 
@@ -18,7 +18,7 @@
 | --- | --- | --- | --- | --- | --- |
 | task2 OpenHarmony 构建与烧录 | [complete-task2-openharmony-build-flash](changes/complete-task2-openharmony-build-flash/proposal.md) | 课程附件 `HIHOPE-HH-SLHSP104` 固件已生成；工具链与官方产品构建有记录 | 用户已烧录，从观察孔看到 LED 频闪 | 完整构建日志、串口日志、完整 MCU 型号/Flash 容量/原固件备份未确认 | 课程现象已发生，验收材料不完整 |
 | task3 PC1 LED 控制 | [complete-task3-led-control](changes/complete-task3-led-control/proposal.md) | 课程 LED 835/835、18/18；堆修复版已构建并复核边界 | 用户已烧 `car_led` 成功 | 课程 LED 各版本是否烧录/500 ms 实测、USART2→CH340 串口路径未确认 | 部分完成；课程 LED 实板验收未完成 |
-| task4 电机与编码器 | [complete-task4-motor-encoder](changes/complete-task4-motor-encoder/proposal.md) | 电机/编码器 base、heapfix、serial、run 均构建；run 静态检查通过 | 两个 run 镜像已实际运行并抓取串口；三轮转、一轮停；编码器第二通道响应 | 停转根因、M2/M3 A/B 方向、其余编码器通道、1232 标定、持续稳定性未解决 | 部分完成；停转根因与方向待查 |
+| task4 电机与编码器 | [complete-task4-motor-encoder](changes/complete-task4-motor-encoder/proposal.md) | 电机/编码器 base、heapfix、serial、run 均构建；run 静态检查通过；2026-12-22 按 iCar 通道修正源码（未重编） | 两个 run 镜像已实际运行并抓取串口；三轮转、一轮停；编码器第二通道响应 | 修正后源码的重编与实板复核、M2/M3 A/B 方向、其余编码器通道、1232 标定、持续稳定性未解决 | 部分完成；停转根因定位为引脚映射错误并修正源码，待重编与实板复核 |
 | task6 四类传感器 | [complete-task6-sensors](changes/complete-task6-sensors/proposal.md) | 四产品均构建；33/33、33/33、39/39、35/35 | MQ2 与 PM2.5 用户确认实板通过；光照、BME280 有串口记录 | 光照首条 96%、随后 100% 并持续，LDR_ADC1→PA5 未知；BME280 189.30 °C 与 failed 6/10/1；N>2 尾部双 TDC 待修/验 | 部分完成；光照未通过，BME280 待稳定 |
 | task8 内核例程 | [complete-task8-kernel-routines](changes/complete-task8-kernel-routines/proposal.md) | 六变体 6/6 构建、126/126 静态通过 | `task8_msgq` 用户实板收发与删除成功 | demo done 后 `OsMemFree check error`；退出回收未定位；其余五变体未逐项实板验收 | 部分完成；回收异常未定位 |
 | task7 GPS/北斗 | 无新增 change；仅报告草稿 | 无已实现固件 | 无 | 无源码/固件/串口证据 | 只有示例预写，未实现 |
@@ -102,12 +102,13 @@
 - 两个 run 镜像已实际烧录/运行并抓到串口。电机会话 `20261208_161243_COM9` 显示 `cmd=100..500`、每步约 50 tick。
 - 用户观察：四轮中三轮转动、一轮停转。
 - 编码器会话 `20261208_161632_COM9` 中，手转停转轮后出现 `rps_milli=0,-193,0,0`（08:19:34.842），即第二通道有响应；其余三个通道多为 0。
-- OEN 预检是本次额外加入的错误阻断：对通用 TMR2/4/9 读 `BRK.OEN` 并拒绝启动，导致 `motor_init NG`。课程 PDF 也对通用 TMR2/4/9 调用 `tmr_output_enable`；现已删除该调用和 OEN 回读，改用 CCTRL 的有效通道使能位校验（TMR2 `0x1111`、TMR4 `0x1100`、TMR9 `0x0011`）。
+- OEN 预检是本次额外加入的错误阻断：对通用 TMR2/4/9 读 `BRK.OEN` 并拒绝启动，导致 `motor_init NG`。课程 PDF 也对通用 TMR2/4/9 调用 `tmr_output_enable`；现已删除该调用和 OEN 回读，改用 CCTRL 的有效通道使能位校验（旧映射历史实现：TMR2 `0x1111`、TMR4 `0x1100`、TMR9 `0x0011`；新映射见下一条）。
 - 堆修复保留：run 版堆由 `__heap_start..__heap_end` 决定，不再使用固定 200 KiB。
+- 2026-12-22 引脚修正：可工作 `iCar.bin` 分析确认四路通道为 TMR4/PD14–15、TMR9/PE5–6、TMR2/PA0–1、TMR1 CH2C/CH1 PE10–PE9；PB10/PB11 是普通 GPIO（车头大灯线索），旧源码把 PB10/PB11 当 M2 PWM 且未使用 TMR1。`src-course` 的 `motor.c`/`motor.h`/`motor_demo.c`、`PIN_MAPPING_AND_ALGORITHM.md` 及相关报告已更新；仅静态修正，未重编/未烧录。
 
 ### 4.3 未解决/未验证
 
-- 停转轮的根因未定位；静态检查没有发现足以解释“完全停转”的软件根因。
+- 停转轮根因已由 2026-12-22 iCar 通道分析定位为旧引脚映射错误（PB10/PB11 误作 M2 PWM、漏 TMR1/PE9/PE10）；修正源码尚未重编与实板逐轮复核。
 - M2/M3 的 A/B 相接与原理图相反，会影响方向判断；方向、相序、1232 计数/圈仍需逐轮标定。
 - 编码器只有第二通道有明确响应；其余通道、M1/M3/M4 的接线/中断/方向未逐项确认。
 - 电机 PWM 实际频率（15 kHz 或 30 kHz）、死区、刹车/滑行、四轮机械负载、持续运行稳定性未测。

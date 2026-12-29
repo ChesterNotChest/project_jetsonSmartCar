@@ -11,7 +11,7 @@
 
 一次选择一个 BIN 烧录；电机和编码器镜像是独立实验。运行版日志使用 USART1，115200、8N1、无流控。
 
-`course_encoder_run.bin` 当前用于手动转轮观察计数。每圈计数参数和整车轮位对应仍需实板标定。静态排查发现 M2/M3 的 A/B 顺序与原理图不同，影响方向；单轮停转的根因尚未确认。
+`course_encoder_run.bin` 当前用于手动转轮观察计数。每圈计数参数和整车轮位对应仍需实板标定。静态排查发现 M2/M3 的 A/B 顺序与原理图不同，影响方向；2026-12-22 经 iCar.bin 分析确认旧电机映射把 PB10/PB11 当作 M2 PWM（车头大灯），实际电机通道为 TMR4/PD14–15、TMR9/PE5–6、TMR2/PA0–1、TMR1/PE9–10，`src-course` 已修正；本目录旧 BIN 保留为历史产物，需重编后实板验证。
 
 课程系列已有 ELF、HEX、MAP 已统一收纳到本目录，与各自 BIN 同名。产物清单和校验值见 [manifest.json](manifest.json) 和 [SHA256SUMS](SHA256SUMS)。
 

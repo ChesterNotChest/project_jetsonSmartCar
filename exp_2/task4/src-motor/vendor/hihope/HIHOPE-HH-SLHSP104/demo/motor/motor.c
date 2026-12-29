@@ -62,10 +62,9 @@ tmr_output_struct.occ_output_state = TRUE;
 tmr_output_struct.occ_polarity = TMR_OUTPUT_ACTIVE_LOW;
 tmr_output_struct.occ_idle_state = TRUE;
 tmr_output_channel_config(TMR1, TMR_SELECT_CHANNEL_2, &tmr_output_struct);
+/* TMR1 is the only advanced timer with a main-output OEN gate; TMR2/4/9 are
+ * general-purpose timers and must not call tmr_output_enable(). */
 tmr_output_enable(TMR1, TRUE);
-tmr_output_enable(TMR2, TRUE);
-tmr_output_enable(TMR4, TRUE);
-tmr_output_enable(TMR9, TRUE);
 tmr_counter_enable(TMR1, TRUE);
 tmr_counter_enable(TMR2, TRUE);
 tmr_counter_enable(TMR4, TRUE);

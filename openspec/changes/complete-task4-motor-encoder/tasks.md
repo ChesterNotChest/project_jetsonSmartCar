@@ -38,7 +38,7 @@
 - [x] 4.5 记录手转停轮得到 `rps_milli=0,-193,0,0`（08:19:34.842）；验证方式：Agent Log CLI 会话
 - [x] 4.6 记录编码器第二通道有响应、其余通道多为 0；验证方式：同会话 `raw/rps_milli` 序列
 - [x] 4.7 区分历史 OEN NG 会话与 run 版行为；验证方式：`20261208_160257_COM9` 只作历史阻断证据
-- [ ] 4.8 定位停转轮根因（电源/驱动/PWM/接线/机械/电机）；验证方式：逐轮测量与替换实验
+- [ ] 4.8 定位停转轮根因（电源/驱动/PWM/接线/机械/电机）；验证方式：逐轮测量与替换实验（2026-12-22 iCar 分析已定位引脚映射线索：PB10/PB11 误作 M2 PWM、缺 TMR1/PE9/PE10；见第 7 节，修正后实板逐轮复核仍未完成）
 - [ ] 4.9 逐轮确认 M1..M4 的 A/B 相序与方向，修正 M2/M3 反向；验证方式：手转计数符号 + 低速驱动观察
 - [ ] 4.10 让 M1/M3/M4 编码器通道也产生可解释计数；验证方式：四通道手转/驱动均有 `raw/rps_milli` 响应
 - [ ] 4.11 标定每圈 1232 计数、实际 PWM 频率（15/30 kHz）、死区/饱和/刹车；验证方式：示波器/多圈手转/台架记录
@@ -59,5 +59,13 @@
 - [x] 6.4 运行 `openspec validate complete-task4-motor-encoder --strict` 并通过；验证方式：退出码 0、无错误（2026-12-08 已通过）
 ## Workflow follow-up
 
-- 停转根因、四通道标定和方向问题解决前，task4 保持“部分完成”。
+- 修正源码重编与实板逐轮复核、四通道标定和方向问题解决前，task4 保持“部分完成”。
 - “三轮转一轮停”和“第二通道响应”的事实保留。
+
+## 7. 2026-12-22 iCar 引脚修正
+
+- [x] 7.1 依据可工作 `iCar.bin` 的 GPIO/IOMUX 与 CCR 路由分析，确认四路电机通道为 TMR4/PD14–15、TMR9/PE5–6、TMR2/PA0–1、TMR1 CH2C/CH1 PE10–PE9，并确认 PB10/PB11 不是电机 PWM（普通 GPIO/车头大灯线索）；验证方式：`PIN_MAPPING_AND_ALGORITHM.md`、`src-course/motor.c` 与 iCar 通道表逐项核对
+- [x] 7.2 修正 `exp_2/task4/src-course` 电机源码：移除 PB10/PB11 + `TMR2_MUX_10` 映射，加入 TMR1 CH2C/CH1 + `TMR1_MUX_11`，仅 TMR1 使用主输出 OEN（CCTRL 0x41），TMR2/4/9 以 CCTRL 0x11/0x1100/0x11 校验且不调用 `tmr_output_enable`；验证方式：`motor.c`/`motor.h` 静态检查与 ARM GCC 语法检查
+- [x] 7.3 同步历史副本 `src-motor`、`src-encoder`、`openharmony-car` 的引脚/OEN 一致性修改，并更新 `PIN_MAPPING_AND_ALGORITHM.md`、`COURSE_TASK4_REPORT.md`、`REPORT_CORRECTIONS.md`、`firmware/README.md`、`runfix/RUN_FIX_REPORT.md`；验证方式：源码/文档对照检查
+- [ ] 7.4 用修正后的 `src-course` 重新构建 `course_motor`/`course_encoder` 镜像并更新 BIN/ELF/HEX/MAP、manifest、SHA256 与 run 静态校验；验证方式：新构建退出码 0、新哈希和实板门禁记录
+- [ ] 7.5 实板架空逐轮验证修正后四轮均转动、PB10/PB11 不再被当作电机通道（大灯不随 FR 测试闪烁），并复核编码器通道/方向；验证方式：逐轮低速测试与串口记录

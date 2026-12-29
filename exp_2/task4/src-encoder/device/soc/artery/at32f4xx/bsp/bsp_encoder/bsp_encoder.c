@@ -16,11 +16,11 @@ crm_periph_clock_enable(CRM_GPIOB_PERIPH_CLOCK, TRUE);
 gpio_exint_line_config(GPIO_PORT_SOURCE_GPIOA, GPIO_PINS_SOURCE2);
 gpio_exint_line_config(GPIO_PORT_SOURCE_GPIOB, GPIO_PINS_SOURCE0);
 gpio_exint_line_config(GPIO_PORT_SOURCE_GPIOB, GPIO_PINS_SOURCE9);
-gpio_exint_line_config(GPIO_PORT_SOURCE_GPIOB, GPIO_PINS_SOURCE14);
+gpio_exint_line_config(GPIO_PORT_SOURCE_GPIOB, GPIO_PINS_SOURCE13);
 exint_default_para_init(&exint_init_struct);
 exint_init_struct.line_enable = TRUE;
 exint_init_struct.line_mode = EXINT_LINE_INTERRUPUT;
-exint_init_struct.line_select = EXINT_LINE_0 | EXINT_LINE_2 | EXINT_LINE_9 | EXINT_LINE_14;
+exint_init_struct.line_select = EXINT_LINE_0 | EXINT_LINE_2 | EXINT_LINE_9 | EXINT_LINE_13;
 exint_init_struct.line_polarity = EXINT_TRIGGER_BOTH_EDGE;
 exint_init(&exint_init_struct);
 nvic_priority_group_config(NVIC_PRIORITY_GROUP_4);
@@ -44,7 +44,7 @@ gpio_init_struct.gpio_pull = GPIO_PULL_NONE;
 gpio_init_struct.gpio_pins = GPIO_PINS_3|GPIO_PINS_2;
 gpio_init(GPIOA, &gpio_init_struct);
 // gpio_init_struct.gpio_pins = GPIO_PINS_0 | GPIO_PINS_9 | GPIO_PINS_15;
-gpio_init_struct.gpio_pins = GPIO_PINS_0 |GPIO_PINS_1|GPIO_PINS_8| GPIO_PINS_9 | GPIO_PINS_14|GPIO_PINS_15;
+gpio_init_struct.gpio_pins = GPIO_PINS_0 |GPIO_PINS_1|GPIO_PINS_8| GPIO_PINS_9 | GPIO_PINS_12|GPIO_PINS_13;
 gpio_init(GPIOB, &gpio_init_struct);
 }
 //电机初始化
@@ -82,7 +82,7 @@ gpio_init(GPIOD, &gpio_init_struct);
 gpio_init_struct.gpio_pins = GPIO_PINS_5 | GPIO_PINS_6 | GPIO_PINS_9 | GPIO_PINS_10;
 gpio_init(GPIOE, &gpio_init_struct);
 gpio_pin_remap_config(TMR1_MUX_11, TRUE);
-gpio_pin_remap_config(TMR2_MUX_10, TRUE);
+/* TMR2 keeps its default PA0/PA1 mapping; do NOT enable TMR2_MUX_10. */
 gpio_pin_remap_config(TMR4_MUX, TRUE);
 gpio_pin_remap_config(TMR9_MUX, TRUE);
 }
@@ -123,10 +123,8 @@ tmr_output_struct.occ_polarity = TMR_OUTPUT_ACTIVE_LOW;
 tmr_output_struct.occ_idle_state = TRUE;
 tmr_output_channel_config(TMR1, TMR_SELECT_CHANNEL_2, &tmr_output_struct);
 tmr_output_default_para_init(&tmr_output_struct);
+/* Only TMR1 (advanced timer) uses the main-output OEN gate. */
 tmr_output_enable(TMR1, TRUE);
-tmr_output_enable(TMR2, TRUE);
-tmr_output_enable(TMR4, TRUE);
-tmr_output_enable(TMR9, TRUE);
 tmr_counter_enable(TMR1, TRUE);
 tmr_counter_enable(TMR2, TRUE);
 tmr_counter_enable(TMR4, TRUE);
@@ -152,17 +150,17 @@ if(exint_flag_get(EXINT_LINE_0) != RESET) //中断触发
 exint_flag_clear(EXINT_LINE_0); //清除LINE上的中断标志位
 if (gpio_input_data_bit_read(GPIOB, GPIO_PINS_0) == RESET) { //这里判断检测到的是否是下降沿，A相电平为低，
 if (gpio_input_data_bit_read(GPIOB, GPIO_PINS_1) == RESET) { //B相的电平如果是低，电机就是正转加1
-encoder_cnt_t.l3_cnt++;
+encoder_cnt_t.l2_cnt++;
 }
 else {
-encoder_cnt_t.l3_cnt--; //否则就是反转减1
+encoder_cnt_t.l2_cnt--; //否则就是反转减1
 }
 } else {
 if (gpio_input_data_bit_read(GPIOB, GPIO_PINS_1) == SET) { //B相电平如果为高，电机就是正转加1
-encoder_cnt_t.l3_cnt++;
+encoder_cnt_t.l2_cnt++;
 }
 else {
-encoder_cnt_t.l3_cnt--; //否则就是反转减1
+encoder_cnt_t.l2_cnt--; //否则就是反转减1
 }
 }
 }
@@ -174,17 +172,17 @@ if(exint_flag_get(EXINT_LINE_2) != RESET)
 exint_flag_clear(EXINT_LINE_2);
 if (gpio_input_data_bit_read(GPIOA, GPIO_PINS_2) == RESET) {
 if (gpio_input_data_bit_read(GPIOA, GPIO_PINS_3) == RESET) {
-encoder_cnt_t.l2_cnt++;
+encoder_cnt_t.l1_cnt++;
 }
 else{
-encoder_cnt_t.l2_cnt--;
+encoder_cnt_t.l1_cnt--;
 }
 } else {
 if (gpio_input_data_bit_read(GPIOA, GPIO_PINS_3) == SET) {
-encoder_cnt_t.l2_cnt++;
+encoder_cnt_t.l1_cnt++;
 }
 else{
-encoder_cnt_t.l2_cnt--;
+encoder_cnt_t.l1_cnt--;
 }
 }
 }
@@ -214,22 +212,22 @@ encoder_cnt_t.l4_cnt--;
 }
 void EXINT15_10_IRQHandler(void)
 {
-if(exint_flag_get(EXINT_LINE_14) != RESET)
+if(exint_flag_get(EXINT_LINE_13) != RESET)
 {
-exint_flag_clear(EXINT_LINE_14);
-if (gpio_input_data_bit_read(GPIOB, GPIO_PINS_14) == RESET) {
-if (gpio_input_data_bit_read(GPIOB, GPIO_PINS_15) == RESET) {
-encoder_cnt_t.l1_cnt++;
+exint_flag_clear(EXINT_LINE_13);
+if (gpio_input_data_bit_read(GPIOB, GPIO_PINS_13) == RESET) {
+if (gpio_input_data_bit_read(GPIOB, GPIO_PINS_12) == RESET) {
+encoder_cnt_t.l3_cnt++;
 }
 else {
-encoder_cnt_t.l1_cnt--;
+encoder_cnt_t.l3_cnt--;
 }
 } else {
-if (gpio_input_data_bit_read(GPIOB, GPIO_PINS_15) == SET) {
-encoder_cnt_t.l1_cnt++;
+if (gpio_input_data_bit_read(GPIOB, GPIO_PINS_12) == SET) {
+encoder_cnt_t.l3_cnt++;
 }
 else {
-encoder_cnt_t.l1_cnt--;
+encoder_cnt_t.l3_cnt--;
 }
 }
 }

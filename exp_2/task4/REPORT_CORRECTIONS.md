@@ -249,3 +249,16 @@ lite_component("demo_group") {
   本次逐项复核 `serialfix` 42 项、`runfix` 47 项、`src-course` 20 项，
   全部匹配。
 - 未打开串口、未烧录、未连接硬件。
+
+## 8. 2026-12-22 iCar 引脚修正补充
+
+- 停转轮根因线索：旧 `src-course` 按原理图把 M2 接到 TMR2 CH3/CH4（PB10/PB11），
+  但可工作 `iCar.bin` 证明 PB10/PB11 是普通 GPIO（车头大灯），四路电机实际为
+  TMR4/PD14–15、TMR9/PE5–6、TMR2/PA0–1、TMR1/PE9–10（CH2C/CH1）。
+- 2026-12-22 起 `src-course` 的 `motor.c`/`motor.h` 与 `motor_demo.c` 已按 iCar
+  通道修正，`PIN_MAPPING_AND_ALGORITHM.md` 同步更新；旧 `course_*_run.bin`
+  和 `runfix` 历史报告仍按旧映射保留，不再代表当前源码。
+- `src-motor`、`src-encoder`、`openharmony-car` 历史副本仅做引脚/OEN 一致性
+  修补（encoder PB13/PB12/EXINT13；TMR1 以外不调用 `tmr_output_enable`）；
+  它们不是当前构建输入，历史 BIN 未覆盖。
+- 本次未重新编译/烧录/串口操作；新映射需重编后再做实板逐轮确认。
