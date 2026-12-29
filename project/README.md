@@ -6,7 +6,9 @@
 
 七个 change 的计划、实现任务与验收任务均列在各自 `tasks.md`；实板测量任务保持未勾选，待集中烧录后按 `docs/acceptance.md` 逐项填写真实数据。
 
-Windows 双击 **`start_ui.cmd`** 打开操作窗口，也可运行 `powershell -ExecutionPolicy Bypass -File .\start_ui.ps1`。当前电脑已准备 `project/.venv`（Python、Tk、pyserial）；在其他电脑先用 Windows Python 运行 `powershell -ExecutionPolicy Bypass -File .\setup_ui.ps1`，自动创建虚拟环境并安装固定依赖。综合烧录文件为 [dist/firmware/route_car.bin](dist/firmware/route_car.bin)。
+Windows 双击 **`start_ui.cmd`** 打开操作窗口，也可运行 `powershell -ExecutionPolicy Bypass -File .\start_ui.ps1`。当前电脑已准备 `project/.venv`（Python、Tk、pyserial）；在其他电脑先用 Windows Python 运行 `powershell -ExecutionPolicy Bypass -File .\setup_ui.ps1`，自动创建虚拟环境并安装固定依赖。实车路线实验使用 [R3 固件](dist/firmware-r3/route_car.bin)。
+
+本车实测采用 680 mm 等效轮距。R3 镜像和当前控制台的首次标定默认值为 200 mm，固件源码已将默认值更新为 680 mm。标定后先查看“板上等效轮距”。若显示 200 mm，在待机状态下输入 680，点击“试用轮距”，复测转角后再点“保存到 Flash”。
 
 完整软件验证入口为 `powershell -ExecutionPolicy Bypass -File .\verify.ps1`，依次执行 WSL 核心回归、Windows UI 回归、隔离树准备、诊断与发布构建，并生成证据索引。验证结果见 [evidence/acceptance-summary.md](evidence/acceptance-summary.md)。
 
