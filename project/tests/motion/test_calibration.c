@@ -49,7 +49,7 @@ static int test_defaults_and_get(void)
     CHECK(test_cmd("GET", (const char *const[]){"WHEEL", "0"}, 2U,
                    "WHEEL|0|5000|200|0|0", NULL) == 0);
     CHECK(test_cmd("GET", (const char *const[]){"TURN"}, 1U,
-                   "TURN|1000|200|1000", NULL) == 0);
+                   "TURN|1000|680|1000", NULL) == 0);
     CHECK(test_cmd("GET", (const char *const[]){"LIMITS"}, 1U,
                    "LIMITS|200|4000", NULL) == 0);
     CHECK(test_cmd("GET", (const char *const[]){"TEST"}, 1U,

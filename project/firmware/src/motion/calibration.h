@@ -107,7 +107,7 @@ typedef struct {
  * Defaults after calibration_init()/RESET:
  *   version=0, wheel_map=1..4, signs=+1, counts_per_m=5000,
  *   pwm_start=200, pwm_deadzone=0, speed_deadzone_mm_s=0,
- *   forward_scale_permille=1000, turn_effective_track_mm=200,
+ *   forward_scale_permille=1000, turn_effective_track_mm=680,
  *   turn_scale_permille=1000, max_speed_mm_s=200, pwm_max=4000,
  *   complete=0, verified_mask=0, calibrated=0, fault=NONE, test=IDLE.
  */
