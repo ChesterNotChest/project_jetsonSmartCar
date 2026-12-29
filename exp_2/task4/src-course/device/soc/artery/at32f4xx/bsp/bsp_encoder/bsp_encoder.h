@@ -1,21 +1,22 @@
 /*
  * Course task 17 quadrature encoder BSP for the real course package.
  *
- * Mapping source: exp_2/task4/media/16.../image7.png (MCU-AT32F403A sheet)
- *   M1_C1/C2: PA2 / PA3   EXINT2  (A = PA2)
- *   M2_C1/C2: PB0 / PB1   EXINT0  (A = PB0)
- *   M3_C1/C2: PB13 / PB12 EXINT13 (A = PB13)
- *   M4_C1/C2: PB9 / PB8   EXINT9  (A = PB9)
- *
- * The tutorial ISR uses PB14/PB15 for "M1" and PB0/PB1 for "M3"; the
- * schematic labels those nets M3_C1/C2 and M2_C1/C2.  This BSP follows the
- * schematic and records the difference in PIN_MAPPING_AND_ALGORITHM.md.
+ * Encoder M1..M4 follow the working route_car encoder mapping in
+ * project/firmware/src/motion/encoder.c:
+ *   M1: PB14 / PB15 EXINT14 (shared EXINT15_10)
+ *   M2: PB8  / PB9  EXINT8  (shared EXINT9_5)
+ *   M3: PA2  / PA3  EXINT2
+ *   M4: PB0  / PB1  EXINT0
+ * Only the A phase is on EXINT (both edges); B is sampled in the handler.
+ * The older schematic-derived PB13/PB12 and PB9/PB8 assignment for M1/M2
+ * is superseded by the working project mapping above.
  *
  * Count width: int32_t per channel, read and cleared inside a short
  * interrupt-locked critical section.  One second at the encoder's 100 kHz
  * response limit is 100000 counts, far below INT32_MAX.
  *
- * This code is compile-verified only.  It has NOT been run on the car.
+ * This code is compile-verified only.  It has NOT been run on the car in
+ * this adaptation revision.
  */
 #ifndef COURSE_TASK4_BSP_ENCODER_H
 #define COURSE_TASK4_BSP_ENCODER_H

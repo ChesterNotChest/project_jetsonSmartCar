@@ -52,6 +52,26 @@
       "sha256": "6989bb30e30a57d0bfc76fb98d083de775fea386fee94600df3c8e574fc7c5ba"
     },
     {
+      "file": "course_encoder_ls.bin",
+      "bytes": 154644,
+      "sha256": "f8410ab72850cd922343e67bf2f6da62d6c214513b36c3300d2d6ab8d412ab3e"
+    },
+    {
+      "file": "course_encoder_ls.elf",
+      "bytes": 1487204,
+      "sha256": "c1e62a308c69b1a972d2d76f50a891a81555061a038f7be11dd53a55e1f0e44e"
+    },
+    {
+      "file": "course_encoder_ls.hex",
+      "bytes": 435046,
+      "sha256": "344617f86f96fa8480fcdd2c2970d914771f75468a3f1593605322d75cc7d451"
+    },
+    {
+      "file": "course_encoder_ls.map",
+      "bytes": 995786,
+      "sha256": "87a6d070a58601aa5b5f0f3b10f984f1812570dddbbe4d03fb927e44373c4429"
+    },
+    {
       "file": "course_encoder_run.bin",
       "bytes": 154276,
       "sha256": "4023e9581cfdc1d74de3bd292aaf39b7aa225eda40c0ecb8ced488e200e2f8f1"
@@ -130,6 +150,26 @@
       "file": "course_motor_heapfix.map",
       "bytes": 992759,
       "sha256": "ebcd124361ca9fd6ed5c1110e5aa664042e69d5be59e303182f492a681bc20cb"
+    },
+    {
+      "file": "course_motor_ls.bin",
+      "bytes": 151748,
+      "sha256": "cebaf1ec5f747abd644340fbce37e3d7ff51fe1fb70e1c701f0d01b38ecd227f"
+    },
+    {
+      "file": "course_motor_ls.elf",
+      "bytes": 1472652,
+      "sha256": "4d61f29c31d558a22f125db1ae6e953136733d8baaa7a61a486600a224a0e4ce"
+    },
+    {
+      "file": "course_motor_ls.hex",
+      "bytes": 426914,
+      "sha256": "148a75db328f0349ea726afa0379150e111bff559a2d597ca18729c5b3c25983"
+    },
+    {
+      "file": "course_motor_ls.map",
+      "bytes": 990515,
+      "sha256": "4f58940e65a4b98b5690d3417972bb6ca5bc80872721960ab5c717fce9ac198c"
     },
     {
       "file": "course_motor_run.bin",

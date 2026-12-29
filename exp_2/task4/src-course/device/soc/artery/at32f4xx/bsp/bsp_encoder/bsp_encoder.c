@@ -1,6 +1,16 @@
 /*
  * Course task 17 encoder BSP, adapted to the real course package.
  *
+ * Encoder M1..M4 follow the working route_car encoder mapping in
+ * project/firmware/src/motion/encoder.c (verified on the car):
+ *   M1 = PB14 / PB15  EXINT14 (shared EXINT15_10)
+ *   M2 = PB8  / PB9   EXINT8  (shared EXINT9_5)
+ *   M3 = PA2  / PA3   EXINT2
+ *   M4 = PB0  / PB1   EXINT0
+ * Only the A phase is on EXINT (both edges); B is sampled in the handler.
+ * The older schematic/self-derived tables used PB13/PB12 and PB9/PB8 for
+ * M1/M2 and are superseded by the working project mapping above.
+ *
  * The interrupt path is deliberately the Flash-vector path:
  *   target_config.h in this package has
  *   LOSCFG_USE_SYSTEM_DEFINED_INTERRUPT = 0
@@ -24,7 +34,7 @@
 #error "This BSP targets LOSCFG_USE_SYSTEM_DEFINED_INTERRUPT=0; use LOS_HwiCreate for RAM-vector builds."
 #endif
 
-#define ENCODER_EXINT_LINES (EXINT_LINE_0 | EXINT_LINE_2 | EXINT_LINE_9 | EXINT_LINE_13)
+#define ENCODER_EXINT_LINES (EXINT_LINE_0 | EXINT_LINE_2 | EXINT_LINE_8 | EXINT_LINE_14)
 
 typedef struct {
     uint32_t line;
@@ -38,16 +48,16 @@ typedef struct {
 } Encoder_Map;
 
 static const Encoder_Map g_encoder_map[ENCODER_MAX] = {
-    {EXINT_LINE_2,  GPIOA, GPIO_PINS_2,  GPIO_PINS_3,  2,  3,  "M1", "EXINT2"},
-    {EXINT_LINE_0,  GPIOB, GPIO_PINS_0,  GPIO_PINS_1,  0,  1,  "M2", "EXINT0"},
-    {EXINT_LINE_13, GPIOB, GPIO_PINS_13, GPIO_PINS_12, 13, 12, "M3", "EXINT15_10"},
-    {EXINT_LINE_9,  GPIOB, GPIO_PINS_9,  GPIO_PINS_8,  9,  8,  "M4", "EXINT9_5"},
+    {EXINT_LINE_14, GPIOB, GPIO_PINS_14, GPIO_PINS_15, 14, 15, "M1", "EXINT15_10"},
+    {EXINT_LINE_8,  GPIOB, GPIO_PINS_8,  GPIO_PINS_9,  8,  9,  "M2", "EXINT9_5"},
+    {EXINT_LINE_2,  GPIOA, GPIO_PINS_2,  GPIO_PINS_3,  2,  3,  "M3", "EXINT2"},
+    {EXINT_LINE_0,  GPIOB, GPIO_PINS_0,  GPIO_PINS_1,  0,  1,  "M4", "EXINT0"},
 };
 
 static volatile int32_t g_encoder_counts[ENCODER_MAX];
 
 /*
- * Per-wheel calibration knob.  All +1 is the tutorial convention:
+ * Per-wheel calibration knob.  All +1 is the tutorial/project convention:
  *   A == B -> +1, A != B -> -1.
  * The actual forward phase order depends on the motor/encoder wiring and
  * has not been measured.  Change one entry to -1 after a bench direction
@@ -56,7 +66,7 @@ static volatile int32_t g_encoder_counts[ENCODER_MAX];
 static const int8_t g_encoder_sign[ENCODER_MAX] = {1, 1, 1, 1};
 
 /*
- * One A-phase edge.  The tutorial convention is:
+ * One A-phase edge.  The tutorial/project convention is:
  *   A == B -> +1, A != B -> -1
  * because only the A phase is on EXINT; B is sampled at the edge.
  * Swapping A/B or changing g_encoder_sign is the per-wheel calibration knob.
@@ -88,25 +98,25 @@ static inline void encoder_edge(uint32_t line, gpio_type *port,
 __attribute__((used)) void EXINT2_IRQHandler(void)
 {
     encoder_edge(EXINT_LINE_2, GPIOA, GPIO_PINS_2, GPIO_PINS_3,
-                 ENCODER_ID_M1);
+                 ENCODER_ID_M3);
 }
 
 __attribute__((used)) void EXINT0_IRQHandler(void)
 {
     encoder_edge(EXINT_LINE_0, GPIOB, GPIO_PINS_0, GPIO_PINS_1,
-                 ENCODER_ID_M2);
+                 ENCODER_ID_M4);
 }
 
 __attribute__((used)) void EXINT15_10_IRQHandler(void)
 {
-    encoder_edge(EXINT_LINE_13, GPIOB, GPIO_PINS_13, GPIO_PINS_12,
-                 ENCODER_ID_M3);
+    encoder_edge(EXINT_LINE_14, GPIOB, GPIO_PINS_14, GPIO_PINS_15,
+                 ENCODER_ID_M1);
 }
 
 __attribute__((used)) void EXINT9_5_IRQHandler(void)
 {
-    encoder_edge(EXINT_LINE_9, GPIOB, GPIO_PINS_9, GPIO_PINS_8,
-                 ENCODER_ID_M4);
+    encoder_edge(EXINT_LINE_8, GPIOB, GPIO_PINS_8, GPIO_PINS_9,
+                 ENCODER_ID_M2);
 }
 
 int encoder_init(void)
@@ -124,13 +134,13 @@ int encoder_init(void)
     gpio.gpio_pins = GPIO_PINS_2 | GPIO_PINS_3;
     gpio_init(GPIOA, &gpio);
     gpio.gpio_pins = GPIO_PINS_0 | GPIO_PINS_1 | GPIO_PINS_8 |
-                     GPIO_PINS_9 | GPIO_PINS_12 | GPIO_PINS_13;
+                     GPIO_PINS_9 | GPIO_PINS_14 | GPIO_PINS_15;
     gpio_init(GPIOB, &gpio);
 
-    gpio_exint_line_config(GPIO_PORT_SOURCE_GPIOA, GPIO_PINS_SOURCE2);
     gpio_exint_line_config(GPIO_PORT_SOURCE_GPIOB, GPIO_PINS_SOURCE0);
-    gpio_exint_line_config(GPIO_PORT_SOURCE_GPIOB, GPIO_PINS_SOURCE9);
-    gpio_exint_line_config(GPIO_PORT_SOURCE_GPIOB, GPIO_PINS_SOURCE13);
+    gpio_exint_line_config(GPIO_PORT_SOURCE_GPIOA, GPIO_PINS_SOURCE2);
+    gpio_exint_line_config(GPIO_PORT_SOURCE_GPIOB, GPIO_PINS_SOURCE8);
+    gpio_exint_line_config(GPIO_PORT_SOURCE_GPIOB, GPIO_PINS_SOURCE14);
 
     exint_default_para_init(&exint);
     exint.line_enable = TRUE;
@@ -156,7 +166,8 @@ int encoder_init(void)
         return -1;
     }
 
-    printf("[ENCODER] init OK (schematic mapping, compile-verified only)\n");
+    printf("[ENCODER] init OK (route_car project pin mapping, "
+           "compile-verified only)\n");
     return 0;
 }
 

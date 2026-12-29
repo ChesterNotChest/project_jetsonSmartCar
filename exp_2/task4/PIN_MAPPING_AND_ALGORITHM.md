@@ -1,6 +1,6 @@
 # 课程任务 16/17：引脚差异与暂定算法
 
-本文件记录 **原理图、教程代码、旧适配源码** 与 **可工作 iCar.bin 实车通道分析（2026-12-22）** 之间的引脚差异，以及本轮编译所采用的暂定算法。它不是实板测量记录；所有结论来自课程附件中的原理图/数据表/源码和 iCar.bin 静态分析，均待实板复核。
+本车的电机输出按原车 iCar 通道排序，编码器与综合项目采用同一顺序。2026-12-29，实验人员确认 `course_motor_ls.bin` 和 `course_encoder_ls.bin` 实车运行正常。早期引脚假设和版本差异用于对照。
 
 - 证据目录：`exp_2/task2/附件`（真实课程包，798 个文件）
 - 原理图：`exp_2/task4/media/16.机器人外设之电机转动/media/image7.png`（MCU-AT32F403A，第 3/6 页）
@@ -9,7 +9,7 @@
 - 教程：`16.机器人外设之电机转动.md`、`17.机器人外设之编码器的转速调整.md`
 - 旧适配源码：`exp_2/task4/src-motor`、`exp_2/task4/src-encoder`、`exp_2/openharmony-car/apps`
 - iCar 实车通道证据（2026-12-22）：对可工作 `iCar.bin`（本地分析，未入库；SHA-256 `7c914aa1d3cfecbd2533839a073c9f643b95cc22f4a4279d281f7c15b9ea1811`）的静态分析：GPIO/IOMUX 写入与四路 CCR 路由；用户旧 FR=PB10/PB11 映射实测闪车头大灯，iCar 可控制四轮。
-- 本轮没有连接、烧录、复位、擦除或串口操作任何硬件。`flash_approved=false`、`hardware_tested=false`。
+- 编译核验与实车记录分别归档。实车结果来自实验人员对两份固件的测试反馈。
 
 ## 1. 电机映射：iCar 实车通道（2026-12-22 修正）
 
@@ -67,29 +67,25 @@
 | --- | --- | --- | --- |
 | LED | PC1（LED） | task3 使用 PC1；`at32_board_init()` 中 LED/按键初始化已注释 | 不冲突 |
 | 蜂鸣器 | BEL = PC2，经 R32 1k 驱动 Q5（SS8050 NPN） | 教程思考题未给引脚 | 候选 PC2，高电平有效；本轮不实现，待确认蜂鸣器类型/极性/电流 |
-| 调试串口 | CH340_RX/TX 接 PA9/PA10（USART1） | 课程包 BSP 的 `printf` 走 USART2 PD5/PD6（`USART2_GMUX_0001`） | 串口日志不一定从 CH340 出来；本轮未改 BSP，复现时需注意 |
-| 编码器 M1 | PA2/PA3 | USART2 默认也是 PA2/PA3，但 BSP 已重映射到 PD5/PD6 | 软件上不冲突；硬件上以原理图为准 |
-| 编码器 M3 | PB13/PB12 | 可能与 SPI2 复用；本产品不启用 SPI2 | 软件上不冲突；外设扩展时需复核 |
+| 调试串口 | PA9/PA10 | 课程附件原设 USART2 PD5/PD6 | 修正版经 USART1 输出，115200 8N1 |
+| 编码器 M1、M2 | PB14/PB15、PB8/PB9 | 两轮分别使用 EXINT14、EXINT8 | 共享中断入口按标志位处理 |
+| 编码器 M3、M4 | PA2/PA3、PB0/PB1 | USART2 默认引脚含 PA2/PA3 | 本版日志走 USART1 |
 | 电机 M1（TMR4） | PD15/PD14 | 官方 AT-START 板把 PD15 当 LED4；本课程包 `at32_board_init()` 未初始化 LED | 不冲突 |
 | 电机 M4（TMR1 CH2C） | PE10/PE9 | 教程把 M3 指向 TMR1/PE10；iCar 证实 PE10/PE9 是电机第四路（CH2C/CH1） | 由驱动配置 `TMR1_MUX_11` + TMR1 OEN |
 | 车头大灯（PB10/PB11） | 原理图曾标 M2A/M2B | iCar 以普通 GPIO 翻转 PB10/PB11；旧 FR 映射实测闪车头大灯 | 不得分配给电机 PWM；电气归属待确认 |
 
-## 2. 编码器映射：原理图 vs 教程
+## 2. 编码器映射与车轮顺序
 
-原理图网络名：
+| 固件通道 | 车轮 | A 相 | B 相 | EXINT 线 | 中断入口 |
+| --- | --- | --- | --- | --- | --- |
+| M1 | 左前 | PB14 | PB15 | 14 | EXINT15_10_IRQHandler |
+| M2 | 左后 | PB8 | PB9 | 8 | EXINT9_5_IRQHandler |
+| M3 | 右前 | PA2 | PA3 | 2 | EXINT2_IRQHandler |
+| M4 | 右后 | PB0 | PB1 | 0 | EXINT0_IRQHandler |
 
-| 电机 | 原理图网络 | A / C1 | B / C2 | EXINT 线 | NVIC IRQ | 教程 17 代码 | 差异结论 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| M1 | M1_C1 / M1_C2 | PA2 | PA3 | EXINT2 | `EXINT2_IRQn`（8） | 教程把 PA2/PA3 计为 `l2`/M2 | 编号错位：原理图 M1，教程 M2 |
-| M2 | M2_C1 / M2_C2 | PB0 | PB1 | EXINT0 | `EXINT0_IRQn`（6） | 教程把 PB0/PB1 计为 `l3`/M3 | 编号错位：原理图 M2，教程 M3 |
-| M3 | M3_C1 / M3_C2 | PB13 | PB12 | EXINT13 | `EXINT15_10_IRQn`（40） | 教程用 PB14/PB15、EXINT14 | 引脚和中断线都不对 |
-| M4 | M4_C1 / M4_C2 | PB9 | PB8 | EXINT9 | `EXINT9_5_IRQn`（23） | 教程用 PB9/PB8、EXINT9 | 一致 |
-
-关键结论：
-
-1. 四路 A 相分别是 PA2、PB0、PB13、PB9；B 相只作电平采样，不占 EXINT。
-2. 教程 17 的 `EXINT15_10_IRQHandler` 检查的是 `EXINT_LINE_14`（PB14）；按原理图应检查 `EXINT_LINE_13`（PB13）。本轮改为 line 13。
-3. 教程 17 的 `EXINT0_IRQHandler` 对应 PB0/PB1，原理图是 M2；`EXINT2_IRQHandler` 对应 PA2/PA3，原理图是 M1。本轮按原理图把计数下标改为 M2/M1。
+1. A 相双边沿触发中断，读取 B 相电平判向。
+2. 第 17 篇示例的 PB9/PB8 在修正版中改为 PB8/PB9，使用 EXINT8。
+3. 计数器与电机通道一一对应，串口四列依次为 M1、M2、M3、M4。
 4. `LOSCFG_USE_SYSTEM_DEFINED_INTERRUPT` 在课程包中为 **0**（`device/soc/artery/at32f4xx/liteos_m/include/target_config.h:57`）。因此本轮使用 **Flash 向量表 + 强符号 `EXINTx_IRQHandler`**，不调用 `LOS_HwiCreate()`。旧 `openharmony-car` 适配针对的是另一个支持包（该值为 1），所以它用 `LOS_HwiCreate()`；不能照搬。
 5. 启动文件已经把 EXINT0/2/9_5/15_10 的向量位置留给弱符号；强符号覆盖后，向量表项应指向应用处理函数。`verify_course_firmware.py` 会解析 ELF 的 `.isr_vector` 并核对这四个表项。
 6. 四路处理函数都在 `--whole-archive` 链接的静态库里；否则“仅被弱向量引用”的 ISR 对象不会被链接器从归档中取出。
@@ -154,4 +150,4 @@
 5. 编码器 A/B 相序、每轮符号、1232 还是其它标定值；先手转车轮看计数，再低占空比驱动。
 6. 串口日志实际从 PD5/PD6（USART2）还是 PA9/PA10（USART1/CH340）输出。
 7. 架空四轮、电源限流、独立停止/断电通路；先验证停止和刹车，再谈闭环或落地。
-8. 任何烧录/擦除/解保护/复位都必须先满足以上门禁；本轮全部未执行。
+8. 任何烧录/擦除/解保护/复位都必须先满足以上门禁；实车记录见固件目录。

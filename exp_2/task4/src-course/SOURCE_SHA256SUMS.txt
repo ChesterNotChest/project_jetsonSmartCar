@@ -1,10 +1,10 @@
-105b21f7124442f041f0732c657c312baa64ae3bc4a6519dd6dafb03efb8bd88  ./README.md
+287b81378bd21760d125b49ca09a42455085bfa647cfe249f85bd6145d98833d  ./README.md
 b72cebd9b99cef2acde0fc635278a49308834189b31aebec488d7910e3411f56  ./device/soc/artery/at32f4xx/bsp/bsp_encoder/BUILD.gn
-3acef5205760cb06faf5fe43bfa29b84f79944357b10ae72d3e2e501928f2bed  ./device/soc/artery/at32f4xx/bsp/bsp_encoder/bsp_encoder.c
-1146713475d12cea1fcff8c78543db552a9798e510cac58afc70ffc0b9351f01  ./device/soc/artery/at32f4xx/bsp/bsp_encoder/bsp_encoder.h
+01faa16af12b49827102da499680dd116d45eb1bc59e43ef6bf31ea5bd8042a9  ./device/soc/artery/at32f4xx/bsp/bsp_encoder/bsp_encoder.c
+9d13a990c08d7830dbe9d95ef072ed3a531d42d78b451929c136b0d26495b4c9  ./device/soc/artery/at32f4xx/bsp/bsp_encoder/bsp_encoder.h
 9276e6ae083960071d33d5b97031676e81712d984ee99a7e9e8ad3a5c44ef77a  ./prepare_workspace.sh
 42fc01d4ee4b9a5e4b2365dff98b6af9e12dbf285648883a23433cbf658c9445  ./vendor/hihope/HIHOPE-HH-SLHSP104/demo/encoder/BUILD.gn
-0016656cea473c48f19c165c2b529ea4eeb6e1ca59868fa460ff474ed25f3ee2  ./vendor/hihope/HIHOPE-HH-SLHSP104/demo/encoder/encoder_demo.c
+6409b632e14d7badfbcb8b18feb32a28e8a02a231e06caee7677582af77be5cd  ./vendor/hihope/HIHOPE-HH-SLHSP104/demo/encoder/encoder_demo.c
 157a245f289ce9209bcc39e4863a7b3bf3872a310fccd1c10e834b0e0b596a72  ./vendor/hihope/HIHOPE-HH-SLHSP104/demo/encoder/encoder_demo_config.h
 5f3007e3126b5cb9b420f4a398e085b319f82cf7b16dbcf84afd58859fd10826  ./vendor/hihope/HIHOPE-HH-SLHSP104/demo/motor/BUILD.gn
 aa6891232fcbd27aa2d4c3d28871be738fa3d45cb5c05805369ace64206648a5  ./vendor/hihope/HIHOPE-HH-SLHSP104/demo/motor/motor.c

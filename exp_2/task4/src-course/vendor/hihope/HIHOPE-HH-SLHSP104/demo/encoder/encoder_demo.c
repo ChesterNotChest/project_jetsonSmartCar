@@ -7,8 +7,9 @@
  *   - raw 32-bit deltas, actual elapsed ticks, actual tick frequency and a
  *     non-truncated milli-r/s value using 56*11*2 = 1232 counts/output-rev.
  *
- * No hardware was operated when this file was compiled.  The mapping and
- * the 1232 calibration are schematic/theoretical and remain unverified.
+ * Encoder M1..M4 use the working route_car pin mapping (project encoder.c):
+ * M1 PB14/PB15 EXINT14, M2 PB8/PB9 EXINT8, M3 PA2/PA3 EXINT2,
+ * M4 PB0/PB1 EXINT0.  No hardware was operated when this file was compiled.
  */
 #include "bsp_encoder.h"
 #include "encoder_demo_config.h"
@@ -121,8 +122,8 @@ static void EncoderEntry(void)
 {
     osThreadAttr_t attr = {0};
 
-    printf("[ENCODER] course task4 encoder demo; schematic mapping; "
-           "compile-verified only\n");
+    printf("[ENCODER] course task4 encoder demo; route_car project pin "
+           "mapping; compile-verified only\n");
     printf("[ENCODER] WARNING: bench only; lift wheels and limit current "
            "before enabling drive\n");
 

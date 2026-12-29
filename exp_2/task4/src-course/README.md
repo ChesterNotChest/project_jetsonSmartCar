@@ -7,7 +7,7 @@
 ```
 device/soc/artery/at32f4xx/bsp/bsp_encoder/
   bsp_encoder.c / bsp_encoder.h / BUILD.gn
-    四路编码器 BSP：PA2、PB0、PB13、PB9 的 A 相 EXINT；
+    四路编码器 BSP：PB14、PB8、PA2、PB0 的 A 相 EXINT；
     Flash 向量强符号；32 位计数；LOS_IntLock 临界区。
 
 vendor/hihope/HIHOPE-HH-SLHSP104/demo/motor/
@@ -44,4 +44,4 @@ prepare_workspace.sh
   `COURSE_ENCODER_DRIVE_PULSE`（例如 400 = 10% 原始高电平时间），并确认车轮架空、限流、可立即断电后重编。
 - 引脚差异与暂定算法见上级目录的 `PIN_MAPPING_AND_ALGORITHM.md`；
   2026-12-22 已按可工作 `iCar.bin` 实测通道修正电机引脚（取代旧的 PB10/PB11 原理图假设）。
-- 未操作硬件；`flash_approved=false`、`hardware_tested=false`。
+- 2026-12-29 实车测试通过，固件及观测记录见 [任务四固件版本](../firmware/README.md)。
